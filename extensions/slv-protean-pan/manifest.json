@@ -1,12 +1,22 @@
 {
   "manifest_version": 3,
   "name": "SLV Protean PAN Detector",
-  "version": "0.1.0",
-  "description": "Detects a PAN acknowledgement number on an employee-selected Protean page and asks for confirmation before copying it to SLV.",
+  "version": "0.2.0",
+  "description": "Automatically detects the acknowledgement number on the Protean PAAM submission confirmation page.",
   "permissions": [
     "activeTab",
     "scripting",
     "clipboardWrite"
+  ],
+  "host_permissions": [
+    "https://onlineservices.proteantech.in/paam/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://onlineservices.proteantech.in/paam/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
   ],
   "action": {
     "default_popup": "popup.html",
