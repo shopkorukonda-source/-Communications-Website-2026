@@ -40,7 +40,7 @@ async function scanCurrentTab() {
         const successPattern = /application\s+(has\s+been\s+)?submitted|successfully\s+submitted|submission\s+successful|acknowledg(e)?ment\s+(number|no\.?)/i;
         const successText = lines.find(line => successPattern.test(line)) || "";
         const candidates = [];
-        const numberPattern = /\b\d{12,18}\b/g;
+        const numberPattern = /\b\d{15}\b/g;
         for (let i=0;i<lines.length;i++) {
           const line = lines[i];
           if (!/acknowledg|application\s*(no|number)|reference\s*(no|number)|token\s*(no|number)/i.test(line)) continue;
@@ -66,10 +66,10 @@ async function scanCurrentTab() {
     if (result.candidates.length === 1) {
       $("ack").value = result.candidates[0].value;
       setStatus(result.successDetected
-        ? "Submission confirmation found. Verify the ACK number, then confirm."
-        : "A possible ACK number was found. Verify it carefully before confirming.", "good");
+        ? "Submission confirmation found. Verify the 15-digit ACK, then confirm."
+        : "A possible 15-digit ACK was found. Verify it carefully before confirming.", "good");
     } else if (result.candidates.length > 1) {
-      setStatus("Multiple reference numbers found. Enter the correct acknowledgement number manually.");
+      setStatus("Multiple reference numbers found. Enter the correct 15-digit acknowledgement number manually.");
     } else {
       setStatus(result.successDetected
         ? "Submission text found, but no clear ACK number. Enter it manually."
@@ -88,8 +88,8 @@ $("ack").addEventListener("input", () => {
 });
 $("confirm").addEventListener("click", async () => {
   const ack = $("ack").value.trim();
-  if (!verifiedProteanPage || !scannedTabId || !/^\d{12,18}$/.test(ack)) {
-    setStatus("Enter a valid 12–18 digit ACK and scan the Protean page first.", "error");
+  if (!verifiedProteanPage || !scannedTabId || !/^\d{15}$/.test(ack)) {
+    setStatus("Enter a valid 15-digit ACK and scan the Protean page first.", "error");
     return;
   }
   try {
