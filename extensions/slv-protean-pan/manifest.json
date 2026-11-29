@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "SLV Protean PAN Detector",
+  "version": "0.1.0",
+  "description": "Detects a PAN acknowledgement number on an employee-selected Protean page and asks for confirmation before copying it to SLV.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "clipboardWrite"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "SLV PAN Detector"
+  }
+}
