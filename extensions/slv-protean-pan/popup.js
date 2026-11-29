@@ -10,7 +10,7 @@ function setStatus(message, kind = "") {
 }
 
 function isProteanHost(hostname) {
-  return hostname === "proteantech.in" || hostname.endsWith(".proteantech.in");
+  return hostname === "onlineservices.proteantech.in";
 }
 
 async function scanCurrentTab() {
@@ -27,8 +27,8 @@ async function scanCurrentTab() {
     setStatus("This tab does not have a valid website URL.", "error");
     return;
   }
-  if (parsed.protocol !== "https:" || !isProteanHost(parsed.hostname)) {
-    setStatus("Open an official Protean page (proteantech.in) before scanning.", "error");
+  if (parsed.protocol !== "https:" || !isProteanHost(parsed.hostname) || !parsed.pathname.startsWith("/paam")) {
+    setStatus("Open your Protean PAAM portal (onlineservices.proteantech.in/paam/) before scanning.", "error");
     return;
   }
   try {
