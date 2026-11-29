@@ -6,7 +6,7 @@ Chrome Manifest V3 extension for SLV Communications.
 - Runs only when the employee clicks **Scan current Protean page**.
 - Uses Chrome's `activeTab` permission; it does not continuously monitor browsing.
 - Accepts HTTPS pages under `*.proteantech.in`.
-- Looks for acknowledgement/reference labels and nearby 12–18 digit values in visible page text.
+- Looks for acknowledgement/reference labels and nearby 15-digit values in visible page text.
 - Shows the candidate for employee verification.
 - **Confirm & copy ACK** copies only the verified acknowledgement number.
 - **Open SLV Manager** opens the existing Shop Manager.
