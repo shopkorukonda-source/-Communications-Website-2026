@@ -5,7 +5,7 @@ Chrome Manifest V3 extension for SLV Communications.
 ## Current MVP behavior
 - Runs only when the employee clicks **Scan current Protean page**.
 - Uses Chrome's `activeTab` permission; it does not continuously monitor browsing.
-- Accepts HTTPS pages under `*.proteantech.in`.
+- Accepts HTTPS pages only on `onlineservices.proteantech.in` under `/paam`.
 - Looks for acknowledgement/reference labels and nearby 15-digit values in visible page text.
 - Shows the candidate for employee verification.
 - **Confirm & copy ACK** copies only the verified acknowledgement number.
@@ -33,7 +33,7 @@ Install the same version on all three PCs. The extension currently has no device
 
 ## Protean domains
 The official Protean PAN pages currently include:
-- `https://onlineservices.proteantech.in/`
-- `https://tinpan.proteantech.in/`
+- `https://onlineservices.proteantech.in/paam/` (the user-confirmed PAAM login portal)
+
 
 If Protean redirects to another domain, do not broaden permissions blindly. Verify the official destination first and update the host check deliberately.
