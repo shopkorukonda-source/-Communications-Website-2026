@@ -36,14 +36,14 @@ async function scanCurrentTab() {
       target:{tabId:tab.id},
       func:() => {
         const bodyText = document.body?.innerText || "";
-        const lines = bodyText.split(/\\r?\\n/).map(x => x.trim()).filter(Boolean);
-        const successPattern = /application\\s+(has\\s+been\\s+)?submitted|successfully\\s+submitted|submission\\s+successful|acknowledg(e)?ment\\s+(number|no\\.?)/i;
+        const lines = bodyText.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+        const successPattern = /application\s+(has\s+been\s+)?submitted|successfully\s+submitted|submission\s+successful|acknowledg(e)?ment\s+(number|no\.?)/i;
         const successText = lines.find(line => successPattern.test(line)) || "";
         const candidates = [];
-        const numberPattern = /\\b\\d{12,18}\\b/g;
+        const numberPattern = /\b\d{12,18}\b/g;
         for (let i=0;i<lines.length;i++) {
           const line = lines[i];
-          if (!/acknowledg|application\\s*(no|number)|reference\\s*(no|number)|token\\s*(no|number)/i.test(line)) continue;
+          if (!/acknowledg|application\s*(no|number)|reference\s*(no|number)|token\s*(no|number)/i.test(line)) continue;
           const nearby = [line, lines[i+1] || "", lines[i-1] || ""].join(" ");
           for (const match of nearby.matchAll(numberPattern)) {
             const value = match[0];
@@ -88,7 +88,7 @@ $("ack").addEventListener("input", () => {
 });
 $("confirm").addEventListener("click", async () => {
   const ack = $("ack").value.trim();
-  if (!verifiedProteanPage || !scannedTabId || !/^\\d{12,18}$/.test(ack)) {
+  if (!verifiedProteanPage || !scannedTabId || !/^\d{12,18}$/.test(ack)) {
     setStatus("Enter a valid 12–18 digit ACK and scan the Protean page first.", "error");
     return;
   }
