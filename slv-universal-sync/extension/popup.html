@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SLV Universal Sync</title>
+  <style>
+    body{font:14px Arial,sans-serif;width:320px;margin:0;padding:16px;color:#18212f}
+    h2{margin:0 0 6px;font-size:18px}p{color:#5d6878;line-height:1.45}
+    .stat{background:#f2f5f9;border-radius:10px;padding:12px;margin:12px 0}
+    .count{font-size:28px;font-weight:700}.muted{font-size:12px;color:#667085}
+    button{width:100%;padding:10px;border:0;border-radius:8px;background:#173b63;color:white;font-weight:600}
+    #latest{max-height:180px;overflow:auto;font-size:12px}
+    .item{padding:8px 0;border-bottom:1px solid #e5e9ef}
+  </style>
+</head>
+<body>
+  <h2>SLV Universal Sync</h2>
+  <p>Local transaction candidates detected by supported web pages.</p>
+  <div class="stat"><div class="count" id="count">0</div><div class="muted">Awaiting review on this PC</div></div>
+  <div id="latest"></div>
+  <p class="muted">Version 0.1 stores limited evidence locally only. Cloud sync and wallet posting are not enabled yet. Verify every candidate against the provider's transaction history.</p>
+  <button id="clear">Clear local candidates</button>
+  <script src="popup.js"></script>
+</body>
+</html>
