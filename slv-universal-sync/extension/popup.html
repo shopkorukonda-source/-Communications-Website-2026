@@ -3,24 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>SLV Universal Sync</title>
+  <title>SLV Universal Sync - PC 1</title>
   <style>
-    body{font:14px Arial,sans-serif;width:320px;margin:0;padding:16px;color:#18212f}
-    h2{margin:0 0 6px;font-size:18px}p{color:#5d6878;line-height:1.45}
-    .stat{background:#f2f5f9;border-radius:10px;padding:12px;margin:12px 0}
-    .count{font-size:28px;font-weight:700}.muted{font-size:12px;color:#667085}
-    button{width:100%;padding:10px;border:0;border-radius:8px;background:#173b63;color:white;font-weight:600}
-    #latest{max-height:180px;overflow:auto;font-size:12px}
-    .item{padding:8px 0;border-bottom:1px solid #e5e9ef}
+    *{box-sizing:border-box}body{font:14px Arial,sans-serif;width:370px;max-height:560px;overflow:auto;margin:0;padding:16px;color:#18212f;background:#fff}
+    h2{margin:0 0 5px;font-size:18px}.sub{color:#5d6878;line-height:1.4;margin:0 0 12px}
+    .stat{background:#f2f5f9;border-radius:10px;padding:12px;margin:12px 0}.count{font-size:27px;font-weight:700}.muted{font-size:11px;color:#667085}
+    .item{padding:11px 0;border-bottom:1px solid #e5e9ef}.head{display:flex;justify-content:space-between;gap:8px}.amount{font-size:16px;font-weight:700}
+    .meta{font-size:12px;color:#5d6878;margin:5px 0;overflow-wrap:anywhere}.status{font-size:11px;font-weight:700;text-transform:uppercase;color:#805b13}
+    .actions{display:flex;gap:7px;margin-top:8px}.actions button, #clear{padding:8px 10px;border:0;border-radius:7px;font-weight:600;cursor:pointer}
+    .verify{background:#e5f4ea;color:#176534}.reject{background:#fcebea;color:#9b2525}#clear{width:100%;margin-top:12px;background:#edf0f4;color:#344054}
+    .notice{padding:9px;background:#fff7e6;border:1px solid #f1d49a;border-radius:8px;font-size:11px;line-height:1.4;margin-top:12px}
+    #empty{padding:18px 0;color:#667085;text-align:center}
   </style>
 </head>
 <body>
-  <h2>SLV Universal Sync</h2>
-  <p>Local transaction candidates detected by supported web pages.</p>
-  <div class="stat"><div class="count" id="count">0</div><div class="muted">Awaiting review on this PC</div></div>
+  <h2>SLV Universal Sync · PC 1</h2>
+  <p class="sub">CSC transaction candidates detected in Chrome on this PC.</p>
+  <div class="stat"><div class="count" id="count">0</div><div class="muted">Waiting for your review</div></div>
   <div id="latest"></div>
-  <p class="muted">Version 0.1 stores limited evidence locally only. Cloud sync and wallet posting are not enabled yet. Verify every candidate against the provider's transaction history.</p>
-  <button id="clear">Clear local candidates</button>
+  <div class="notice"><b>Important:</b> This PC 1 build only collects limited visible CSC page evidence and stores it locally. Verify each transaction in CSC. Marking verified here does not credit/debit any SLV wallet yet. PhonePe regular Android app notifications will be connected through the separate Android companion.</div>
+  <button id="clear">Clear reviewed / rejected records</button>
   <script src="popup.js"></script>
 </body>
 </html>
