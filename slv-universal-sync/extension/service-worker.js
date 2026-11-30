@@ -8,6 +8,21 @@ const MAX_QUEUE = 300;
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (sender.tab?.url && !sender.tab.url.startsWith("https://digitalseva.csc.gov.in/")) return false;
+  if (message?.type === "SLV_CSC_REFUND_REFERENCES" && Array.isArray(message.references)) {
+    (async () => {
+      const REFUND_KEY = "slv_csc_refund_references";
+      const old = await chrome.storage.local.get([REFUND_KEY, QUEUE_KEY]);
+      const refs = new Set(Array.isArray(old[REFUND_KEY]) ? old[REFUND_KEY] : []);
+      for (const ref of message.references) if (typeof ref === "string" && ref.length >= 6) refs.add(ref);
+      const queue = Array.isArray(old[QUEUE_KEY]) ? old[QUEUE_KEY] : [];
+      const updated = queue.map(item => item.external_reference && refs.has(item.external_reference)
+        ? {...item, review_status:"excluded_refund", exclusion_reason:"Reference appears in CSC Refunds page"}
+        : item);
+      await chrome.storage.local.set({[REFUND_KEY]:Array.from(refs).slice(-1000),[QUEUE_KEY]:updated});
+      sendResponse({ok:true,refund_references:refs.size});
+    })().catch(error => sendResponse({ok:false,error:String(error)}));
+    return true;
+  }
   if (message?.type === "SLV_CSC_WALLET_SNAPSHOT" && message.snapshot) {
     (async () => {
       const old = await chrome.storage.local.get([WALLET_KEY, HISTORY_KEY, LOW_ALERT_KEY]);
