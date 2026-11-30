@@ -1,53 +1,55 @@
 (() => {
   "use strict";
   let lastSignature = "", lastSentAt = 0, timer;
-  const visible = el => !!el && !!el.getClientRects().length &&
-    getComputedStyle(el).visibility !== "hidden" && getComputedStyle(el).display !== "none";
-
+  const visible = el => {
+    if (!el || !el.getClientRects || !el.getClientRects().length) return false;
+    const style = getComputedStyle(el);
+    return style.visibility !== "hidden" && style.display !== "none" &&
+      Number(style.opacity || 1) > 0;
+  };
+  const clean = value => String(value || "").replace(/\s+/g, " ").trim();
   function parseAmounts(text) {
-    const cleaned = String(text || "").replace(/\s+/g, " ").trim();
     const matches = [];
-    const re = /(?:₹\s*)?([0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/g;
-    let m;
-    while ((m = re.exec(cleaned)) !== null) {
-      const value = Number(m[1].replace(/,/g, ""));
+    const re = /(?:₹|Rs\.?\s*)?\s*([0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/gi;
+    let match;
+    while ((match = re.exec(clean(text))) !== null) {
+      const value = Number(match[1].replace(/,/g, ""));
       if (Number.isFinite(value) && value >= 0 && value <= 100000000) matches.push(value);
     }
     return matches;
   }
-
-  function normalizedText(el) {
-    return (el?.innerText || el?.textContent || "").replace(/\s+/g, " ").trim();
+  function textOf(el) {
+    return clean(el?.innerText || el?.textContent || "");
   }
-
   function findBalance() {
-    // Find the exact visible BALANCE caption first; do not scan the whole dashboard.
-    const labels = Array.from(document.querySelectorAll("body *"))
-      .filter(el => visible(el) && el.children.length <= 2)
-      .filter(el => /^balance$/i.test(normalizedText(el)));
-
+    // CSC Summary renders the amount and the BALANCE caption as separate
+    // elements inside one coloured tile. Search the caption, then inspect
+    // its nearest compact card and sibling content.
+    const all = Array.from(document.querySelectorAll("body *")).filter(visible);
+    const labels = all.filter(el => {
+      const t = textOf(el);
+      return /^(?:wallet\s*)?balance$/i.test(t) ||
+        (/\bbalance\b/i.test(t) && t.length <= 35 && el.children.length <= 1);
+    });
     const candidates = [];
     for (const label of labels) {
       let node = label;
-      for (let depth = 0; depth < 5 && node; depth++, node = node.parentElement) {
+      for (let depth = 0; depth < 7 && node; depth++, node = node.parentElement) {
         if (!visible(node)) continue;
-        const text = normalizedText(node);
-        if (!text || text.length > 180 || !/\bbalance\b/i.test(text)) continue;
-
-        // Exclude other dashboard tiles and numbers such as Allocated / Recovery / TDS.
-        if (/\b(allocated|recovery|tentative|tds|operators)\b/i.test(text)) continue;
-
-        const amounts = parseAmounts(text);
-        if (amounts.length) {
-          const amount = amounts[0];
-          candidates.push({ amount, textLength: text.length, depth, node });
-        }
+        const ownText = textOf(node);
+        if (!ownText || ownText.length > 260 || !/\bbalance\b/i.test(ownText)) continue;
+        if (/\b(allocated|recovery|tentative|tds|operators)\b/i.test(ownText)) continue;
+        const nearby = [node, ...Array.from(node.children || []), node.previousElementSibling, node.nextElementSibling].filter(Boolean);
+        const amounts = nearby.flatMap(part => parseAmounts(textOf(part)));
+        if (!amounts.length) continue;
+        // Prefer the smallest container that contains the balance caption
+        // and the amount; larger dashboard rows may contain other tile values.
+        candidates.push({ amount: amounts[0], textLength: ownText.length, depth });
       }
     }
-    candidates.sort((a,b) => a.textLength - b.textLength || a.depth - b.depth);
+    candidates.sort((a, b) => a.textLength - b.textLength || a.depth - b.depth);
     const best = candidates[0];
     if (!best) return null;
-
     return {
       amount: best.amount,
       label: "CSC Wallet Balance",
@@ -58,9 +60,9 @@
       confidence: "candidate"
     };
   }
-
   function publish() {
-    if (location.hostname !== "digitalseva.csc.gov.in" || !location.pathname.startsWith("/wallet/")) return;
+    if (location.hostname !== "digitalseva.csc.gov.in" ||
+        !location.pathname.startsWith("/wallet/")) return;
     const snapshot = findBalance();
     if (!snapshot) return;
     const signature = snapshot.amount + "|" + snapshot.page_path;
@@ -68,17 +70,20 @@
     if (signature === lastSignature && now - lastSentAt < 60000) return;
     lastSignature = signature;
     lastSentAt = now;
-    chrome.runtime.sendMessage({ type: "SLV_CSC_WALLET_SNAPSHOT", snapshot }, () => void chrome.runtime.lastError);
+    chrome.runtime.sendMessage({ type: "SLV_CSC_WALLET_SNAPSHOT", snapshot },
+      () => void chrome.runtime.lastError);
   }
-
   function schedule() {
     clearTimeout(timer);
     timer = setTimeout(publish, 1200);
   }
-
   const observer = new MutationObserver(schedule);
-  if (document.body) observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  if (document.body) observer.observe(document.body,
+    { childList: true, subtree: true, characterData: true, attributes: true });
   window.addEventListener("load", schedule, { once: true });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) schedule(); });
   schedule();
+  // Re-check periodically because the CSC dashboard may update the tile
+  // without replacing the observed DOM node.
+  setInterval(schedule, 15000);
 })();
