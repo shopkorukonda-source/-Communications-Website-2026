@@ -1,33 +1,23 @@
 {
   "manifest_version": 3,
-  "name": "SLV Universal Sync",
-  "version": "0.1.0",
-  "description": "Capture limited transaction evidence from supported CSC and PhonePe web pages for review in SLV.",
+  "name": "SLV Universal Sync - PC 1",
+  "version": "0.2.0",
+  "description": "Detect limited CSC transaction evidence on this PC and place it in a local manual-review queue.",
   "permissions": ["storage"],
   "host_permissions": [
-    "https://digitalseva.csc.gov.in/*",
-    "https://business.phonepe.com/*",
-    "https://dashboard.phonepe.com/*"
+    "https://digitalseva.csc.gov.in/*"
   ],
   "background": {
     "service_worker": "service-worker.js"
   },
   "action": {
-    "default_title": "SLV Universal Sync",
+    "default_title": "SLV Universal Sync - PC 1",
     "default_popup": "popup.html"
   },
   "content_scripts": [
     {
       "matches": ["https://digitalseva.csc.gov.in/*"],
       "js": ["capture-core.js", "csc-adapter.js"],
-      "run_at": "document_idle"
-    },
-    {
-      "matches": [
-        "https://business.phonepe.com/*",
-        "https://dashboard.phonepe.com/*"
-      ],
-      "js": ["capture-core.js", "phonepe-web-adapter.js"],
       "run_at": "document_idle"
     }
   ]
