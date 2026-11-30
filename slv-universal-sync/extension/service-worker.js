@@ -64,7 +64,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     const current = await chrome.storage.local.get(QUEUE_KEY);
     const queue = Array.isArray(current[QUEUE_KEY]) ? current[QUEUE_KEY] : [];
     const event = {...message.event,device_id:"pc1",device_type:"pc_extension",
-      tab_id:sender.tab?.id ?? null,review_status:"awaiting_review",received_at:new Date().toISOString()};
+      tab_id:sender.tab?.id ?? null,review_status:message.event.review_status || "awaiting_review",received_at:new Date().toISOString()};
     const duplicate = queue.some(item => item.event_fingerprint === event.event_fingerprint &&
       item.source === event.source && item.amount === event.amount &&
       item.external_reference === event.external_reference);
