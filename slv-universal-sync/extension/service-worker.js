@@ -31,7 +31,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         await chrome.storage.local.set({[LOW_ALERT_KEY]:true});
         chrome.notifications.create("slv-csc-low-balance", {
           type:"basic",
-          iconUrl:"icons/icon128.png",
           title:"SLV Alert: CSC Wallet Balance Low",
           message:"CSC wallet balance is ₹" + Number(next.amount).toLocaleString("en-IN") +
             ". Balance is below ₹5,000. Please recharge the CSC wallet.",
