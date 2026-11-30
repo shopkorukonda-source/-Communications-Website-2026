@@ -5,13 +5,14 @@
     getComputedStyle(el).visibility !== "hidden" && getComputedStyle(el).display !== "none";
 
   function parseAmount(text) {
+    const cleaned = String(text || "").replace(/\s+/g, " ").trim();
     const patterns = [
       /(?:₹|INR|Rs\.?)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i,
-      /(?:^|\s)([0-9][0-9,]*\.[0-9]{1,2})(?=\s|$)/,
-      /(?:^|\s)([0-9][0-9,]{2,})(?=\s|$)/
+      /(?:^|\s)([0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]{1,2})?)(?=\s|$)/,
+      /(?:^|\s)([0-9]+(?:\.[0-9]{1,2})?)(?=\s|$)/
     ];
     for (const pattern of patterns) {
-      const m = String(text).replace(/\s+/g, " ").match(pattern);
+      const m = cleaned.match(pattern);
       if (m?.[1]) {
         const n = Number(m[1].replace(/,/g, ""));
         if (Number.isFinite(n) && n >= 0 && n <= 100000000) return n;
@@ -26,9 +27,9 @@
       .filter(el => /\bbalance\b/i.test((el.innerText || el.textContent || "").trim()));
     for (const label of labels) {
       let node = label;
-      for (let depth = 0; depth < 5 && node; depth++, node = node.parentElement) {
+      for (let depth = 0; depth < 6 && node; depth++, node = node.parentElement) {
         const text = (node.innerText || "").replace(/\s+/g, " ").trim();
-        if (!text || text.length > 260 || !/\bbalance\b/i.test(text)) continue;
+        if (!text || text.length > 320 || !/\bbalance\b/i.test(text)) continue;
         const amount = parseAmount(text);
         if (amount !== null) return {
           amount, label: "CSC Wallet Balance", page_path: location.pathname,
