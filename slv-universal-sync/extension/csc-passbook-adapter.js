@@ -1,11 +1,11 @@
 (() => {
   "use strict";
   const DOMAIN = "digitalseva.csc.gov.in";
-  const clean = value => String(value || "").replace(/\\s+/g, " ").trim();
+  const clean = value => String(value || "").replace(/\s+/g, " ").trim();
   const visible = el => !!(el && el.getClientRects && el.getClientRects().length &&
     getComputedStyle(el).visibility !== "hidden" && getComputedStyle(el).display !== "none");
-  const refPattern = /\\b(?:TXN|REF|UTR|RRN)?[- ]?[A-Z0-9]{8,}\\b/i;
-  const amountPattern = /(?:₹|Rs\\.?\\s*)?([0-9]{1,3}(?:,[0-9]{3})*(?:\\.[0-9]{1,2})?)/;
+  const refPattern = /\b(?:TXN|REF|UTR|RRN)?[- ]?[A-Z0-9]{8,}\b/i;
+  const amountPattern = /(?:₹|Rs\.?\s*)?([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/;
   const sent = new Set();
   function rowCandidates() {
     const nodes = Array.from(document.querySelectorAll("tr,[role=row],li,.list-group-item,.card,.panel,div"));
@@ -13,7 +13,7 @@
       if (!visible(el)) return false;
       const t = clean(el.innerText || el.textContent);
       return t.length >= 12 && t.length <= 500 && amountPattern.test(t) &&
-        (refPattern.test(t) || /\\b(?:credit|debit|success|refund|recharge)\\b/i.test(t));
+        (refPattern.test(t) || /\b(?:credit|debit|success|refund|recharge)\b/i.test(t));
     }).filter(el => !Array.from(el.children || []).some(child =>
       clean(child.innerText || child.textContent).length >= 12 &&
       clean(child.innerText || child.textContent).length < clean(el.innerText || el.textContent).length));
@@ -27,7 +27,7 @@
     const ref = (text.match(refPattern) || [])[0] || null;
     const isRefundPage = location.pathname === "/passbook/refunds" || location.pathname.startsWith("/passbook/refunds/");
     const isLedgerPage = location.pathname === "/passbook/ledger" || location.pathname.startsWith("/passbook/ledger/");
-    const isCredit = /(?:^|\\s)\\+\\s*(?:₹|Rs)?|\\bcredit\\b/i.test(text) ||
+    const isCredit = /(?:^|\s)\+\s*(?:₹|Rs)?|\bcredit\b/i.test(text) ||
       !!el.querySelector('[class*="success"],[class*="credit"],[class*="green"]');
     if (isRefundPage) return {kind:"refund", reference:ref};
     if (!isLedgerPage || !isCredit) return null;
