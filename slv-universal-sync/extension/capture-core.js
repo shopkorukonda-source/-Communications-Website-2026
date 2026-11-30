@@ -8,6 +8,7 @@
   const REF_PATTERNS = [
     /(?:transaction\s*(?:id|ref(?:erence)?|no\.?|number)|utr|rrn|reference\s*(?:id|no\.?))\s*[:#\-]?\s*([A-Z0-9][A-Z0-9\-]{5,})/i
   ];
+  const recentlySent = new Map();
 
   function visibleText() {
     return (document.body?.innerText || "").slice(0, 50000);
@@ -57,6 +58,7 @@
 
     const reference = parseReference(text);
     const safePage = new URL(location.href);
+    const timeBucket = Math.floor(Date.now() / 120000);
     const event = {
       source,
       source_domain: safePage.hostname,
@@ -68,11 +70,18 @@
       detected_at: new Date().toISOString(),
       event_fingerprint: fingerprint([
         source, safePage.hostname, safePage.pathname, amount,
-        reference || "", status
+        reference || "", status, reference ? "" : timeBucket
       ].join("|"))
     };
 
-    window.dispatchEvent(new CustomEvent("slv-sync-candidate", { detail: event }));
+    const lastSent = recentlySent.get(event.event_fingerprint) || 0;
+    if (Date.now() - lastSent < 30000) return;
+    recentlySent.set(event.event_fingerprint, Date.now());
+
+    chrome.runtime.sendMessage(
+      { type: "SLV_CAPTURE_CANDIDATE", event },
+      () => { void chrome.runtime.lastError; }
+    );
   }
 
   window.SLVTransactionCapture = { capture };
