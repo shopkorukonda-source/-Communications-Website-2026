@@ -4,72 +4,86 @@
   const clean = value => String(value || "").replace(/\s+/g, " ").trim();
   const visible = el => !!(el && el.getClientRects && el.getClientRects().length &&
     getComputedStyle(el).visibility !== "hidden" && getComputedStyle(el).display !== "none");
-  const refPattern = /\b(?:TXN|REF|UTR|RRN)?[- ]?[A-Z0-9]{8,}\b/i;
-  const amountPattern = /(?:₹|Rs\.?\s*)?([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/;
+  const amountAfterCurrency = /₹\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)\s*(?:Cr|Dr)?\b/i;
+  const amountBeforeCr = /([0-9][0-9,]*(?:\.[0-9]{1,2})?)\s*Cr\b/i;
+  const idPattern = /\b[0-9]{12,24}\b/;
   const sent = new Set();
-  function rowCandidates() {
+
+  function candidates() {
     const nodes = Array.from(document.querySelectorAll("tr,[role=row],li,.list-group-item,.card,.panel,div"));
     return nodes.filter(el => {
       if (!visible(el)) return false;
       const t = clean(el.innerText || el.textContent);
-      return t.length >= 12 && t.length <= 500 && amountPattern.test(t) &&
-        (refPattern.test(t) || /\b(?:credit|debit|success|refund|recharge)\b/i.test(t));
-    }).filter(el => !Array.from(el.children || []).some(child =>
-      clean(child.innerText || child.textContent).length >= 12 &&
-      clean(child.innerText || child.textContent).length < clean(el.innerText || el.textContent).length));
+      return t.length >= 15 && t.length <= 500 &&
+        (/\bTOPUP\b/i.test(t) || /\bREFUND\b/i.test(t) || /\bCr\b/.test(t));
+    }).filter(el => !Array.from(el.children || []).some(child => {
+      const ct = clean(child.innerText || child.textContent);
+      return ct.length >= 15 && ct.length < clean(el.innerText || el.textContent).length &&
+        (/\bTOPUP\b/i.test(ct) || /\bREFUND\b/i.test(ct) || /\bCr\b/.test(ct));
+    }));
   }
-  function parseRow(el) {
+
+  function parseAmount(text) {
+    const match = text.match(amountAfterCurrency) || text.match(amountBeforeCr);
+    if (!match) return null;
+    const value = Number(match[1].replace(/,/g, ""));
+    return Number.isFinite(value) && value > 0 && value <= 10000000 ? value : null;
+  }
+
+  function parseEntry(el, page) {
     const text = clean(el.innerText || el.textContent);
-    const amt = text.match(amountPattern);
-    if (!amt) return null;
-    const amount = Number(amt[1].replace(/,/g, ""));
-    if (!Number.isFinite(amount) || amount <= 0) return null;
-    const ref = (text.match(refPattern) || [])[0] || null;
-    const isRefundPage = location.pathname === "/passbook/refunds" || location.pathname.startsWith("/passbook/refunds/");
-    const isLedgerPage = location.pathname === "/passbook/ledger" || location.pathname.startsWith("/passbook/ledger/");
-    const isCredit = /(?:^|\s)\+\s*(?:₹|Rs)?|\bcredit\b/i.test(text) ||
-      !!el.querySelector('[class*="success"],[class*="credit"],[class*="green"]');
-    if (isRefundPage) return {kind:"refund", reference:ref};
-    if (!isLedgerPage || !isCredit) return null;
-    return {kind:"credit", amount, reference:ref, text:text.slice(0,220)};
+    const amount = parseAmount(text);
+    if (!amount) return null;
+    const reference = (text.match(idPattern) || [])[0] || null;
+    const isRefundPage = page.startsWith("/passbook/refunds");
+    const isLedgerPage = page.startsWith("/passbook/ledger");
+    const isTopup = /\bTOPUP\b/i.test(text);
+    const isRefund = isRefundPage || /\bREFUND\b/i.test(text);
+    const isCredit = /\bCr\b/.test(text) || !!el.querySelector('[class*="success"],[class*="credit"],[class*="green"]');
+    if (isRefund) return {kind:"refund", amount, reference};
+    if (!isLedgerPage || !isCredit || !isTopup) return null;
+    return {kind:"topup", amount, reference};
   }
-  function scan() {
+
+  async function scan() {
     if (location.hostname !== DOMAIN) return;
-    const rows = rowCandidates().map(parseRow).filter(Boolean);
-    const refunds = rows.filter(x => x.kind === "refund" && x.reference).map(x => x.reference);
-    if (location.pathname.startsWith("/passbook/refunds")) {
-      if (refunds.length) chrome.runtime.sendMessage({type:"SLV_CSC_REFUND_REFERENCES",references:refunds},()=>void chrome.runtime.lastError);
+    const page = location.pathname;
+    if (!page.startsWith("/passbook/ledger") && !page.startsWith("/passbook/refunds")) return;
+    const entries = candidates().map(el => parseEntry(el, page)).filter(Boolean);
+    if (page.startsWith("/passbook/refunds")) {
+      const refs = entries.filter(x => x.reference).map(x => x.reference);
+      if (refs.length) chrome.runtime.sendMessage({type:"SLV_CSC_REFUND_REFERENCES",references:refs},()=>void chrome.runtime.lastError);
       return;
     }
-    if (!location.pathname.startsWith("/passbook/ledger")) return;
-    const key = "slv_csc_refund_references";
-    chrome.storage.local.get(key).then(data => {
-      const knownRefunds = new Set(Array.isArray(data[key]) ? data[key] : []);
-      for (const item of rows.filter(x => x.kind === "credit")) {
-        const excluded = item.reference && knownRefunds.has(item.reference);
-        const fingerprint = [item.reference || "",item.amount,location.pathname].join("|");
-        if (sent.has(fingerprint)) continue;
-        sent.add(fingerprint);
-        const hash = fingerprint.split("").reduce((h,c)=>Math.imul(h ^ c.charCodeAt(0),16777619)>>>0,2166136261).toString(16);
-        chrome.runtime.sendMessage({type:"SLV_CAPTURE_CANDIDATE",event:{
-          source:"csc_wallet_ledger_credit",
-          source_domain:DOMAIN,
-          page_path:location.pathname,
-          amount:item.amount,
-          currency:"INR",
-          external_reference:item.reference,
-          detected_status:excluded?"refund_excluded":"credit_recharge_candidate",
-          review_status:excluded?"excluded_refund":"awaiting_review",
-          exclusion_reason:excluded?"Reference also appears on CSC Refunds page":null,
-          detected_at:new Date().toISOString(),
-          event_fingerprint:"csc-ledger-"+hash
-        }},()=>void chrome.runtime.lastError);
-      }
-    }).catch(()=>{});
+    const storageKey = "slv_csc_refund_references";
+    const stored = await chrome.storage.local.get(storageKey);
+    const refundRefs = new Set(Array.isArray(stored[storageKey]) ? stored[storageKey] : []);
+    for (const entry of entries.filter(x => x.kind === "topup")) {
+      const excluded = !!(entry.reference && refundRefs.has(entry.reference));
+      const identity = [entry.reference || "no-ref", entry.amount, "TOPUP"].join("|");
+      if (sent.has(identity)) continue;
+      sent.add(identity);
+      let hash = 2166136261;
+      for (const ch of identity) hash = Math.imul(hash ^ ch.charCodeAt(0), 16777619);
+      chrome.runtime.sendMessage({type:"SLV_CAPTURE_CANDIDATE",event:{
+        source:"csc_wallet_ledger_topup",
+        source_domain:DOMAIN,
+        page_path:page,
+        amount:entry.amount,
+        currency:"INR",
+        external_reference:entry.reference,
+        detected_status:excluded ? "refund_excluded" : "topup_candidate",
+        review_status:excluded ? "excluded_refund" : "awaiting_review",
+        exclusion_reason:excluded ? "Reference also appears on CSC Refunds page" : null,
+        detected_at:new Date().toISOString(),
+        event_fingerprint:"csc-topup-"+(hash>>>0).toString(16)
+      }},()=>void chrome.runtime.lastError);
+    }
   }
+
   let timer;
-  const schedule=()=>{clearTimeout(timer);timer=setTimeout(scan,1000);};
-  if(document.body)new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,characterData:true});
+  const schedule = () => { clearTimeout(timer); timer = setTimeout(() => scan().catch(()=>{}), 900); };
+  if (document.body) new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,characterData:true});
   window.addEventListener("load",schedule,{once:true});
   schedule();
   setInterval(schedule,10000);
