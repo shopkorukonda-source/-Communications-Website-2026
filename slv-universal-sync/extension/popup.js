@@ -1,6 +1,6 @@
 "use strict";
 const QUEUE_KEY = "slv_capture_queue";
-const WALLET_KEY = "slv_csc_wallet_snapshot";
+const WALLET_KEY = "slv_csc_wallet_snapshot";\nconst LOW_BALANCE_THRESHOLD = 5000;
 function make(tag, cls, value) {
   const node=document.createElement(tag);
   if(cls) node.className=cls;
@@ -11,7 +11,7 @@ async function render() {
   const data=await chrome.storage.local.get([QUEUE_KEY,WALLET_KEY]);
   const queue=Array.isArray(data[QUEUE_KEY])?data[QUEUE_KEY]:[];
   const wallet=data[WALLET_KEY]||null;
-  const pending=queue.filter(x=>x.review_status==="awaiting_review");
+  const lowAlert=document.getElementById("low-alert");\n  lowAlert.hidden=!(wallet && Number(wallet.amount)<LOW_BALANCE_THRESHOLD);\n  const pending=queue.filter(x=>x.review_status==="awaiting_review");
   document.getElementById("count").textContent=String(pending.length);
   const wh=document.getElementById("wallet"); wh.replaceChildren();
   if(wallet) {
