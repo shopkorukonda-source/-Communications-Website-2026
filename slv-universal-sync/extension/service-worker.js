@@ -1,42 +1,50 @@
 "use strict";
-
 const QUEUE_KEY = "slv_capture_queue";
+const WALLET_KEY = "slv_csc_wallet_snapshot";
+const HISTORY_KEY = "slv_csc_wallet_history";
 const MAX_QUEUE = 300;
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message?.type !== "SLV_CAPTURE_CANDIDATE" || !message.event) return false;
   if (sender.tab?.url && !sender.tab.url.startsWith("https://digitalseva.csc.gov.in/")) return false;
-
+  if (message?.type === "SLV_CSC_WALLET_SNAPSHOT" && message.snapshot) {
+    (async () => {
+      const old = await chrome.storage.local.get([WALLET_KEY, HISTORY_KEY]);
+      const previous = old[WALLET_KEY] || null;
+      const next = {...message.snapshot, device_id:"pc1", device_type:"pc_extension",
+        delta_from_previous: previous && Number.isFinite(previous.amount)
+          ? Number((message.snapshot.amount - previous.amount).toFixed(2)) : null,
+        review_status:"observation_only", received_at:new Date().toISOString()};
+      const history = Array.isArray(old[HISTORY_KEY]) ? old[HISTORY_KEY] : [];
+      const changed = !previous || previous.amount !== next.amount || previous.page_path !== next.page_path;
+      if (changed) {
+        history.unshift(next);
+        await chrome.storage.local.set({[WALLET_KEY]:next,[HISTORY_KEY]:history.slice(0,50)});
+      } else {
+        await chrome.storage.local.set({[WALLET_KEY]:{...previous,observed_at:next.observed_at,received_at:next.received_at}});
+      }
+      sendResponse({ok:true,changed});
+    })().catch(error => sendResponse({ok:false,error:String(error)}));
+    return true;
+  }
+  if (message?.type !== "SLV_CAPTURE_CANDIDATE" || !message.event) return false;
   (async () => {
     const current = await chrome.storage.local.get(QUEUE_KEY);
     const queue = Array.isArray(current[QUEUE_KEY]) ? current[QUEUE_KEY] : [];
-    const event = {
-      ...message.event,
-      device_id: "pc1",
-      device_type: "pc_extension",
-      tab_id: sender.tab?.id ?? null,
-      review_status: "awaiting_review",
-      received_at: new Date().toISOString()
-    };
-
-    const duplicate = queue.some(item =>
-      item.event_fingerprint === event.event_fingerprint &&
-      item.source === event.source &&
-      item.amount === event.amount &&
-      item.external_reference === event.external_reference
-    );
-
-    if (!duplicate) {
-      queue.unshift(event);
-      await chrome.storage.local.set({ [QUEUE_KEY]: queue.slice(0, MAX_QUEUE) });
-    }
-    sendResponse({ ok: true, duplicate, queued: !duplicate });
-  })().catch(error => sendResponse({ ok: false, error: String(error) }));
+    const event = {...message.event,device_id:"pc1",device_type:"pc_extension",
+      tab_id:sender.tab?.id ?? null,review_status:"awaiting_review",received_at:new Date().toISOString()};
+    const duplicate = queue.some(item => item.event_fingerprint === event.event_fingerprint &&
+      item.source === event.source && item.amount === event.amount &&
+      item.external_reference === event.external_reference);
+    if (!duplicate) { queue.unshift(event); await chrome.storage.local.set({[QUEUE_KEY]:queue.slice(0,MAX_QUEUE)}); }
+    sendResponse({ok:true,duplicate,queued:!duplicate});
+  })().catch(error => sendResponse({ok:false,error:String(error)}));
   return true;
 });
-
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.storage.local.get(QUEUE_KEY).then(result => {
-    if (!Array.isArray(result[QUEUE_KEY])) chrome.storage.local.set({ [QUEUE_KEY]: [] });
+  chrome.storage.local.get([QUEUE_KEY,HISTORY_KEY]).then(result => {
+    const defaults = {};
+    if (!Array.isArray(result[QUEUE_KEY])) defaults[QUEUE_KEY] = [];
+    if (!Array.isArray(result[HISTORY_KEY])) defaults[HISTORY_KEY] = [];
+    if (Object.keys(defaults).length) chrome.storage.local.set(defaults);
   });
 });
