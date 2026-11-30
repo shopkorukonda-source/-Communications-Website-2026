@@ -25,7 +25,8 @@
       "js": [
         "capture-core.js",
         "csc-adapter.js",
-        "csc-wallet-adapter.js"
+        "csc-wallet-adapter.js",
+        "csc-passbook-adapter.js"
       ],
       "run_at": "document_idle"
     }
