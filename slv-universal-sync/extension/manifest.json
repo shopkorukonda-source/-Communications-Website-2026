@@ -1,15 +1,33 @@
 {
   "manifest_version": 3,
   "name": "SLV Universal Sync - PC 1",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Detect visible CSC transaction evidence and wallet balance on this PC for local manual review.",
-  "permissions": ["storage"],
-  "host_permissions": ["https://digitalseva.csc.gov.in/*"],
-  "background": {"service_worker": "service-worker.js"},
-  "action": {"default_title": "SLV Universal Sync - PC 1", "default_popup": "popup.html"},
-  "content_scripts": [{
-    "matches": ["https://digitalseva.csc.gov.in/*"],
-    "js": ["capture-core.js", "csc-adapter.js", "csc-wallet-adapter.js"],
-    "run_at": "document_idle"
-  }]
+  "permissions": [
+    "storage",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://digitalseva.csc.gov.in/*"
+  ],
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "action": {
+    "default_title": "SLV Universal Sync - PC 1",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://digitalseva.csc.gov.in/*"
+      ],
+      "js": [
+        "capture-core.js",
+        "csc-adapter.js",
+        "csc-wallet-adapter.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
 }
