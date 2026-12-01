@@ -279,7 +279,7 @@ $("forgot-password-btn").addEventListener("click",async()=>{
   if(/^\d{10}$/.test(email)){setMessage("Employee password reset is managed by Admin. Please contact your administrator.");return;}
   if(!email||!email.includes("@")){setMessage("Enter your Admin email address first.");$("email").focus();return;}
   const btn=$("forgot-password-btn");btn.disabled=true;btn.textContent="Sending recovery email…";
-  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:"https://slv-shop-manager-v2.onrender.com/"});
+  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:"https://onlineslv.com/shop/"});
   if(error)setMessage(error.message);
   else setMessage("Password reset link sent. Check your inbox and Spam folder.",false);
   btn.disabled=false;btn.textContent="Forgot password?";
