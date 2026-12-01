@@ -2,13 +2,38 @@ import {createClient} from "https://esm.sh/@supabase/supabase-js@2.57.0";
 import {FaceLandmarker,FilesetResolver} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 const db=createClient("https://fvjtbefsuzhrjimpmdop.supabase.co","sb_publishable_ntLQ0BhfjcRnkxjt6xmRAQ_tBl5LtGD");
 const $=id=>document.getElementById(id),form=$("pan-customer-form"),msg=$("pan-form-message"),btn=$("pan-submit-btn");
-const selected={},faceState={valid:false,checking:false};let detector=null;
+const selected={},faceState={valid:false,checking:false};let detector=null,poseDetector=null;
 const slots=["applicant_photo","applicant_signature","dob_proof","aadhaar_front","aadhaar_back","guardian_signature","supporting_doc_1","supporting_doc_2","supporting_doc_3"];
 const maxBytes=8*1024*1024;
 function ageIsMinor(dob){if(!dob)return false;const d=new Date(dob+"T00:00:00"),now=new Date();const cut=new Date(now.getFullYear()-18,now.getMonth(),now.getDate());return d>cut;}
 function updateMinor(){const minor=ageIsMinor($("pan-dob").value);$("pan-guardian-section").hidden=!minor;$("guardian-signature-card").hidden=!minor;$("dob-proof-card").hidden=minor;$("dob_proof").required=!minor;$("signature-title").textContent=minor?"Applicant signature (optional)":"Applicant signature *";$("applicant_signature").required=!minor;$("guardian_signature").required=minor;for(const n of ["guardian_name","guardian_relationship","guardian_mobile"])form.elements[n].required=minor;}
 $("pan-dob").max=new Date().toISOString().slice(0,10);$("pan-dob").addEventListener("change",()=>{updateMinor();if(selected.dob_proof)verifyDobProof(selected.dob_proof);});
 async function getDetector(){if(detector)return detector;const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");detector=await FaceLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",delegate:"CPU"},runningMode:"IMAGE",numFaces:2,outputFaceBlendshapes:false,outputFacialTransformationMatrixes:true});return detector;}
+async function getPoseDetector(){
+ if(poseDetector)return poseDetector;
+ const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+ poseDetector=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",delegate:"CPU"},runningMode:"IMAGE",numPoses:1});
+ return poseDetector;
+}
+function headShouldersCheck(img,faceResult,poseResult){
+ if(img.naturalHeight/img.naturalWidth<1.15)return {ok:false,reason:"Use a portrait-oriented passport photo, not a landscape or full-body photo."};
+ const face=faceResult?.[0];if(!face?.length)return {ok:false,reason:"Face framing could not be checked. Upload a passport-style head-and-shoulders photo."};
+ const top=Math.min(...face.map(p=>p.y)),bottom=Math.max(...face.map(p=>p.y)),left=Math.min(...face.map(p=>p.x)),right=Math.max(...face.map(p=>p.x));
+ const faceH=bottom-top,faceW=right-left,centerY=(top+bottom)/2;
+ if(top<.015||top>.22||faceH<.28||faceH>.62||faceW<.18||faceW>.62||centerY<.22||centerY>.58)
+  return {ok:false,reason:"Photo must show the head clearly with shoulders and upper chest, passport-photo framing. Avoid distant or full-body photos."};
+ const pose=poseResult?.[0];if(!pose||pose.length<25)return {ok:false,reason:"Both shoulders are not clearly visible. Upload a head-and-shoulders photo."};
+ const ls=pose[11],rs=pose[12],lh=pose[23],rh=pose[24];
+ const visible=p=>p&&Number(p.visibility??1)>.5&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1;
+ if(!visible(ls)||!visible(rs))return {ok:false,reason:"Both shoulders must be visible. Upload a passport-style head-and-shoulders photo."};
+ const shoulderY=(ls.y+rs.y)/2,shoulderWidth=Math.abs(ls.x-rs.x);
+ if(shoulderY<.42||shoulderY>.86||shoulderWidth<.35||shoulderWidth>.95)
+  return {ok:false,reason:"Frame the photo from the head to the shoulders and upper chest. Keep both shoulders visible."};
+ if(centerY>shoulderY-.10)return {ok:false,reason:"Keep the full head above the shoulders in the photo."};
+ const hipsVisible=visible(lh)&&visible(rh)&&((lh.y+rh.y)/2)<.96;
+ if(hipsVisible)return {ok:false,reason:"Photo shows too much body. Upload a closer head-and-shoulders passport-style photo, not a half-body or full-body photo."};
+ return {ok:true,reason:"Passport-style head-and-shoulders framing detected."};
+}
 function faceCheck(input,w,h){
   let faces=Array.isArray(input)?input:[];
   // MediaPipe normally returns an array of faces, each containing landmark points.
@@ -147,7 +172,7 @@ async function verifyAadhaarClarity(file,slot){
  finally{state.checking=false;}
 }
 
-async function checkPhoto(file){const status=$("pan-face-status"),preview=$("applicant_photo_preview");faceState.valid=false;if(!file){status.textContent="Face check pending";status.className="pan-face-status";return}if(file.size>5*1024*1024){status.textContent="Photo must be 5 MB or less.";status.className="pan-face-status bad";return}status.textContent="Checking face… please wait";status.className="pan-face-status";faceState.checking=true;try{const img=new Image(),url=URL.createObjectURL(file);await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url});const landmarker=await getDetector(),result=landmarker.detect(img),check=faceCheck(result.faceLandmarks,img.naturalWidth,img.naturalHeight),quality=check.ok?photoQualityCheck(img,result.faceLandmarks):{ok:false};URL.revokeObjectURL(url);if(check.ok&&!quality.ok){status.textContent="✕ "+quality.reason;status.className="pan-face-status bad";$("applicant_photo").value="";$("applicant_photo_state").textContent="Rejected — photo clarity is insufficient";return}if(check.ok){faceState.valid=true;preview.src=URL.createObjectURL(file);preview.style.display="block";status.textContent="✓ "+check.reason;status.className="pan-face-status ok"}else{status.textContent="✕ "+check.reason;status.className="pan-face-status bad";$("applicant_photo").value="";$("applicant_photo_state").textContent="Rejected — please choose another photo";}}catch(e){console.error(e);status.textContent="Face check could not run. Check internet and choose the photo again.";status.className="pan-face-status bad";$("applicant_photo").value="";$("applicant_photo_state").textContent="Face check failed";}finally{faceState.checking=false;}}
+async function checkPhoto(file){const status=$("pan-face-status"),preview=$("applicant_photo_preview");faceState.valid=false;if(!file){status.textContent="Face check pending";status.className="pan-face-status";return}if(file.size>5*1024*1024){status.textContent="Photo must be 5 MB or less.";status.className="pan-face-status bad";return}status.textContent="Checking face… please wait";status.className="pan-face-status";faceState.checking=true;try{const img=new Image(),url=URL.createObjectURL(file);await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url});const landmarker=await getDetector(),result=landmarker.detect(img),check=faceCheck(result.faceLandmarks,img.naturalWidth,img.naturalHeight),poseCheck=check.ok?headShouldersCheck(img,result.faceLandmarks,(await (await getPoseDetector()).detect(img)).landmarks):{ok:false},quality=check.ok&&poseCheck.ok?photoQualityCheck(img,result.faceLandmarks):{ok:false};URL.revokeObjectURL(url);if(check.ok&&!poseCheck.ok){status.textContent="✕ "+poseCheck.reason;status.className="pan-face-status bad";$("applicant_photo").value="";$("applicant_photo_state").textContent="Rejected — not a passport-style head-and-shoulders photo";return}if(check.ok&&!quality.ok){status.textContent="✕ "+quality.reason;status.className="pan-face-status bad";$("applicant_photo").value="";$("applicant_photo_state").textContent="Rejected — photo clarity is insufficient";return}if(check.ok){faceState.valid=true;preview.src=URL.createObjectURL(file);preview.style.display="block";status.textContent="✓ "+check.reason;status.className="pan-face-status ok"}else{status.textContent="✕ "+check.reason;status.className="pan-face-status bad";$("applicant_photo").value="";$("applicant_photo_state").textContent="Rejected — please choose another photo";}}catch(e){console.error(e);status.textContent="Face check could not run. Check internet and choose the photo again.";status.className="pan-face-status bad";$("applicant_photo").value="";$("applicant_photo_state").textContent="Face check failed";}finally{faceState.checking=false;}}
 for(const slot of slots){const input=$(slot);if(!input)continue;input.addEventListener("change",async()=>{const file=input.files?.[0];selected[slot]=file||null;$(slot+"_state").textContent=file?file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB":"Not selected";if(file&&file.size>maxBytes){msg.textContent="Each file must be 8 MB or smaller.";input.value="";selected[slot]=null;$(slot+"_state").textContent="File too large";return}if(file&&slot==="applicant_photo")await checkPhoto(file);if(file&&slot==="dob_proof")await verifyDobProof(file);if(file&&(slot==="aadhaar_front"||slot==="aadhaar_back"))await verifyAadhaarClarity(file,slot);});}
 function uploadMetadata(){return slots.filter(s=>selected[s]).map(s=>({slot:s,type:selected[s].type,size:selected[s].size}));}
 async function uploadOne(info,upload){const file=selected[info.slot];const {data,error}=await db.storage.from("pan-private-documents").uploadToSignedUrl(upload.path,upload.token,file,{contentType:file.type,upsert:false});if(error)throw new Error("Upload failed for "+info.slot+": "+error.message);return {slot:info.slot,path:upload.path};}
