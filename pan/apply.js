@@ -167,7 +167,17 @@ async function verifyDobProof(file){
 }
 async function verifyAadhaarClarity(file,slot){
  const state=documentChecks[slot],status=$(slot+"_state");state.valid=false;state.checking=true;
- try{const pages=await filePagesForCheck(file,1),result=assessDocumentCanvas(pages[0]);if(!result.ok)throw new Error(result.reason);state.valid=true;status.textContent=file.name+" · clarity OK";}
+ try{
+  const pages=await filePagesForCheck(file,1),quality=assessDocumentCanvas(pages[0]);
+  if(!quality.ok)throw new Error(quality.reason);
+  // Aadhaar fields must contain Aadhaar-specific identifiers; clarity alone is not enough.
+  // Do not extract, store, or compare Aadhaar DOB or Aadhaar number.
+  const worker=await getOcrWorker(),ocr=await worker.recognize(pages[0]),text=String(ocr.data.text||"").toLowerCase();
+  const normalized=text.replace(/[|!]/g,"i").replace(/[^a-z0-9]+/g," ");
+  const aadhaarMarker=/\baadhaar\b|\baadhar\b|\buidai\b|unique identification authority/.test(normalized);
+  if(!aadhaarMarker)throw new Error("This document does not appear to be an Aadhaar card. Upload the correct Aadhaar "+(slot==="aadhaar_front"?"front":"back")+" side.");
+  state.valid=true;status.textContent="✓ Aadhaar document detected · clarity OK";
+ }
  catch(e){status.textContent="Rejected — "+e.message;$(slot).value="";selected[slot]=null;state.valid=false;}
  finally{state.checking=false;}
 }
