@@ -1,15 +1,11 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f7f8f5"><title>PAN Customer Application | SLV Communications</title>
-<meta name="description" content="Submit your PAN service request to SLV Communications. Official PAN processing is completed separately through Protean.">
-<link rel="stylesheet" href="../portal.css">
-</head>
-<body>
-<main class="wrap">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f8f5"><title>PAN Customer Application | SLV Communications</title><meta name="description" content="Register a PAN service request with SLV Communications."><link rel="stylesheet" href="../portal.css">
+<style>
+.pan-upload-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0}.pan-upload-card{border:1px solid #e6e0d5;border-radius:13px;padding:14px;background:#fff}.pan-upload-card strong{display:block;font-size:13px;margin-bottom:5px}.pan-upload-card small{display:block;color:#707a72;font-size:11px;line-height:1.5;margin-bottom:10px}.pan-upload-card input{font-size:12px!important;padding:9px!important}.pan-file-state{font-size:11px;color:#8a641f;margin-top:7px;min-height:16px}.pan-preview{display:none;max-width:140px;max-height:160px;object-fit:contain;border:1px solid #eee;border-radius:8px;margin-top:8px}.pan-face-status{font-size:12px;font-weight:700;margin:10px 0;color:#8a641f}.pan-face-status.ok{color:#21834b}.pan-face-status.bad{color:#b33b34}.pan-guardian{padding:16px;border:1px solid #d9c9a8;border-radius:14px;background:#fcf8ef;margin-top:16px}.pan-guardian h3{margin:0 0 12px;font-size:16px}.pan-private-note{font-size:11px;line-height:1.6;color:#6b756d;background:#f3f6f2;padding:13px;border-radius:10px;margin:14px 0}.pan-guardian[hidden]{display:none!important}@media(max-width:640px){.pan-upload-grid{grid-template-columns:1fr}}
+</style></head>
+<body><main class="wrap">
 <header class="top"><a class="brand brand-box" href="../">SLV <span>COMMUNICATIONS</span></a><div class="pill portal-box">PAN CUSTOMER REQUEST</div></header>
-<section class="pan-hero"><div class="pan-kicker">SLV COMMUNICATIONS · CUSTOMER SERVICE DESK</div><h1>PAN <em>APPLICATION</em></h1><p>Fill in your details to register a PAN service request. After submission, your request reference will be displayed. This is an SLV customer intake form, not an official Protean form.</p></section>
+<section class="pan-hero"><div class="pan-kicker">SLV COMMUNICATIONS · CUSTOMER SERVICE DESK</div><h1>PAN <em>APPLICATION</em></h1><p>Enter the applicant details and upload the required documents. This is an SLV customer intake form, not an official Protean form.</p></section>
 <section class="pan-form-shell">
 <form id="pan-customer-form" class="pan-customer-form">
 <div class="pan-form-heading"><span>01 · SERVICE DETAILS</span><h2>Application information</h2></div>
@@ -19,30 +15,43 @@
 </div>
 <div class="pan-form-heading"><span>02 · APPLICANT DETAILS</span><h2>Personal information</h2></div>
 <div class="pan-form-grid">
-<label class="pan-span-2">Full name (as per supporting documents) <input name="applicant_name" maxlength="120" required autocomplete="name" placeholder="Enter full name"></label>
-<label>Date of birth <input type="date" name="date_of_birth"></label>
+<label class="pan-span-2">Full name (as per supporting documents) <input name="applicant_name" maxlength="120" required autocomplete="name"></label>
+<label>Date of birth <input type="date" name="date_of_birth" id="pan-dob" required></label>
 <label>Gender <select name="gender"><option value="not_specified">Prefer not to specify</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select></label>
-<label>Father's name <input name="father_name" maxlength="120" placeholder="Father's full name"></label>
-<label>Mother's name <input name="mother_name" maxlength="120" placeholder="Mother's full name"></label>
+<label>Father's name <input name="father_name" maxlength="120"></label><label>Mother's name <input name="mother_name" maxlength="120"></label>
 </div>
-<div class="pan-form-heading"><span>03 · CONTACT DETAILS</span><h2>Contact and address</h2></div>
+<section id="pan-guardian-section" class="pan-guardian" hidden><h3>Parent / Guardian details — Minor applicant</h3><div class="pan-form-grid">
+<label>Parent / Guardian full name <input name="guardian_name" maxlength="120"></label>
+<label>Relationship <select name="guardian_relationship"><option value="">Select relationship</option><option value="father">Father</option><option value="mother">Mother</option><option value="legal_guardian">Legal Guardian</option></select></label>
+<label>Guardian mobile number <input name="guardian_mobile" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}"></label>
+<label>Guardian email ID <input name="guardian_email" type="email" maxlength="160"></label>
+<label class="pan-span-2">Guardian address (if different) <textarea name="guardian_address" rows="2" maxlength="500"></textarea></label>
+</div><p class="pan-private-note">For a minor, the parent / legal guardian's signature is required in the signature upload section below.</p></section>
+<div class="pan-form-heading"><span>03 · CONTACT DETAILS</span><h2>Mobile, email and address</h2></div>
 <div class="pan-form-grid">
-<label>Mobile number <input name="mobile" inputmode="numeric" autocomplete="tel" maxlength="10" pattern="[6-9][0-9]{9}" required placeholder="10-digit mobile number"></label>
-<label>Email address <input name="email" type="email" maxlength="160" autocomplete="email" placeholder="name@example.com"></label>
-<label class="pan-span-2">Full address <textarea name="address_line" rows="2" maxlength="500" required placeholder="House / Door No., Street, Area"></textarea></label>
-<label>City / Town <input name="city" maxlength="100" required></label>
-<label>State <input name="state" maxlength="100" value="Andhra Pradesh" required></label>
-<label>PIN code <input name="pincode" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" required></label>
-<label class="pan-span-2">Additional notes (optional) <textarea name="notes" rows="2" maxlength="1000" placeholder="Any additional information for SLV staff"></textarea></label>
+<label>Applicant mobile number <input name="mobile" inputmode="numeric" autocomplete="tel" maxlength="10" pattern="[6-9][0-9]{9}" required placeholder="10-digit mobile"></label>
+<label>Email ID <input name="email" type="email" maxlength="160" autocomplete="email" required placeholder="name@example.com"></label>
+<label class="pan-span-2">Full address <textarea name="address_line" rows="2" maxlength="500" required></textarea></label>
+<label>City / Town <input name="city" maxlength="100" required></label><label>State <input name="state" maxlength="100" value="Andhra Pradesh" required></label><label>PIN code <input name="pincode" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" required></label>
+<label class="pan-span-2">Additional notes (optional) <textarea name="notes" rows="2" maxlength="1000"></textarea></label>
 </div>
-<div class="pan-consent"><label class="pan-check"><input type="checkbox" name="consent" required><span>I confirm that the details entered above are correct and allow SLV Communications to contact me about this service request.</span></label></div>
-<div class="pan-form-actions"><button type="submit" id="pan-submit-btn" class="pan-action pan-submit">SUBMIT APPLICATION REQUEST <span>→</span></button></div>
-<div id="pan-form-message" class="pan-form-message" role="status" aria-live="polite"></div>
+<div class="pan-form-heading"><span>04 · DOCUMENT UPLOADS</span><h2>Photo, signature and Aadhaar</h2></div>
+<p class="pan-private-note">Uploads are stored in a private SLV document area. Only active Admin accounts can view them. Maximum 8 MB per file. Aadhaar is sensitive personal data: upload it only if you have the applicant's authority and consent. Do not upload OTPs or passwords.</p>
+<div class="pan-upload-grid">
+<div class="pan-upload-card"><strong>Applicant photo <span style="color:#b33">*</span></strong><small>JPG / PNG / WEBP. One face, front-facing, straight, clear and well lit. Face check runs in your browser.</small><input id="applicant_photo" type="file" accept="image/jpeg,image/png,image/webp" required><div id="applicant_photo_state" class="pan-file-state">Not selected</div><img id="applicant_photo_preview" class="pan-preview" alt="Applicant photo preview"><div id="pan-face-status" class="pan-face-status">Face check pending</div></div>
+<div class="pan-upload-card"><strong id="signature-title">Applicant signature <span style="color:#b33">*</span></strong><small>Clear signature image on plain background. For minors, upload parent / guardian signature instead.</small><input id="applicant_signature" type="file" accept="image/jpeg,image/png,image/webp"><div id="applicant_signature_state" class="pan-file-state">Not selected</div></div>
+<div class="pan-upload-card"><strong>Aadhaar front side <span style="color:#b33">*</span></strong><small>Upload clear image or PDF of front side.</small><input id="aadhaar_front" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required><div id="aadhaar_front_state" class="pan-file-state">Not selected</div></div>
+<div class="pan-upload-card"><strong>Aadhaar back side <span style="color:#b33">*</span></strong><small>Upload clear image or PDF of back side.</small><input id="aadhaar_back" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required><div id="aadhaar_back_state" class="pan-file-state">Not selected</div></div>
+<div class="pan-upload-card" id="guardian-signature-card" hidden><strong>Parent / Guardian signature <span style="color:#b33">*</span></strong><small>Required for minor applicant. Upload parent / legal guardian's signature.</small><input id="guardian_signature" type="file" accept="image/jpeg,image/png,image/webp"><div id="guardian_signature_state" class="pan-file-state">Not selected</div></div>
+<div class="pan-upload-card"><strong>Other supporting document 1</strong><small>Optional: supporting proof image or PDF.</small><input id="supporting_doc_1" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"><div id="supporting_doc_1_state" class="pan-file-state">Not selected</div></div>
+<div class="pan-upload-card"><strong>Other supporting document 2</strong><small>Optional: supporting proof image or PDF.</small><input id="supporting_doc_2" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"><div id="supporting_doc_2_state" class="pan-file-state">Not selected</div></div>
+<div class="pan-upload-card"><strong>Other supporting document 3</strong><small>Optional: supporting proof image or PDF.</small><input id="supporting_doc_3" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"><div id="supporting_doc_3_state" class="pan-file-state">Not selected</div></div>
+</div>
+<div class="pan-consent"><label class="pan-check"><input type="checkbox" name="consent" required><span>I confirm that I am authorised to provide these details and documents, and consent to SLV Communications using them only to assist with this PAN service request and contacting me about it.</span></label></div>
+<div class="pan-form-actions"><button type="submit" id="pan-submit-btn" class="pan-action pan-submit">SUBMIT PAN REQUEST <span>→</span></button></div><div id="pan-form-message" class="pan-form-message" role="status" aria-live="polite"></div>
 </form>
-<div id="pan-success" class="pan-success" hidden><div class="pan-success-icon">✓</div><div class="pan-kicker">REQUEST REGISTERED</div><h2>Application submitted successfully</h2><p>Your customer request has been recorded with SLV Communications.</p><div class="pan-reference" id="pan-reference"></div><p class="pan-success-note">Please save this reference number. This confirms registration with SLV only; it does not mean the PAN application has been submitted to Protean or approved by the Income Tax Department.</p><button type="button" class="pan-action" onclick="window.location.reload()">SUBMIT ANOTHER REQUEST</button></div>
+<div id="pan-success" class="pan-success" hidden><div class="pan-success-icon">✓</div><div class="pan-kicker">REQUEST REGISTERED</div><h2>Application submitted successfully</h2><p>Your details and documents have been received by SLV Communications.</p><div class="pan-reference" id="pan-reference"></div><p class="pan-success-note">Save this reference number. It confirms registration with SLV only; it does not mean your PAN application has been submitted to Protean or approved by the Income Tax Department.</p><button type="button" class="pan-action" onclick="window.location.reload()">SUBMIT ANOTHER REQUEST</button></div>
 </section>
-<section class="pan-info"><h2>Important information</h2><ul><li>Do not enter Aadhaar number, PAN number, OTP, passwords or payment credentials in this form.</li><li>SLV staff will review your request and assist you with the official Protean process separately.</li><li>Final submission, verification, payment and PAN allotment are handled by Protean / the Income Tax Department on their official systems.</li></ul><p class="pan-disclaimer">This is an independent SLV Communications customer information sheet. It is not issued by, affiliated with, or an official form of Protean / NSDL or the Income Tax Department.</p><a class="back" href="../">← Back to SLV home</a></section>
+<section class="pan-info"><h2>Important information</h2><ul><li>This page is an independent SLV customer intake form, not an official Protean / NSDL or Income Tax Department form.</li><li>Face detection is an automated photo quality check only; it is not identity verification or official PAN photo validation.</li><li>Official PAN application, verification, payment and allotment are completed separately through authorised systems.</li></ul><p class="pan-disclaimer">SLV Communications is not affiliated with Protean / NSDL or the Income Tax Department. Ask SLV staff about document retention and deletion before submitting sensitive documents.</p><a class="back" href="../">← Back to SLV home</a></section>
 <footer class="footer">SLV Communications · PAN customer request registration</footer>
-</main>
-<script type="module" src="./apply.js?v=1"></script>
-</body></html>
+</main><script type="module" src="./apply.js?v=2"></script></body></html>
