@@ -15,3 +15,14 @@
 /* Category headings above each service tile */
 .tile-top{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 .category-label{display:block;width:100%;text-align:center;color:#111;font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px}
+
+/* Premium boxed masthead and highlighted uppercase homepage headline */
+.top{align-items:flex-start;padding:10px 0 30px}
+.brand-box,.portal-box{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:11px 16px;border:1px solid #e4d3ad;border-radius:12px;background:#fff;box-shadow:0 4px 14px #17211d0a}
+.brand-box{font-size:13px;letter-spacing:.13em;color:#17211d}
+.brand-box span{color:var(--gold);margin-left:5px}
+.portal-box{background:#fff8e9;color:#8b621d;border-color:#e8d4a9;font-size:11px;font-weight:800;letter-spacing:.1em;text-align:center}
+.hero .eyebrow{display:none}
+.hero h1{text-transform:uppercase;letter-spacing:.025em;font-size:clamp(30px,5.8vw,58px);line-height:1.16;margin:0 auto 20px;color:#222;text-decoration:none}
+.hero h1 em{display:inline-block;color:#a9771f;font-style:normal;text-decoration:underline;text-decoration-color:#d3a64d;text-decoration-thickness:3px;text-underline-offset:9px}
+@media(max-width:640px){.top{align-items:center;gap:10px;padding-bottom:26px}.brand-box,.portal-box{min-height:40px;padding:9px 10px}.brand-box{font-size:10px;letter-spacing:.08em}.portal-box{font-size:9px;letter-spacing:.05em;max-width:48%}.hero h1{font-size:clamp(27px,8vw,40px);line-height:1.2}.hero h1 em{text-underline-offset:6px}}
