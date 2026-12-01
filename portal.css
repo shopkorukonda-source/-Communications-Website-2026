@@ -26,3 +26,25 @@
 .hero h1{text-transform:uppercase;letter-spacing:.025em;font-size:clamp(30px,5.8vw,58px);line-height:1.16;margin:0 auto 20px;color:#222;text-decoration:none}
 .hero h1 em{display:inline-block;color:#a9771f;font-style:normal;text-decoration:underline;text-decoration-color:#d3a64d;text-decoration-thickness:3px;text-underline-offset:9px}
 @media(max-width:640px){.top{align-items:center;gap:10px;padding-bottom:26px}.brand-box,.portal-box{min-height:40px;padding:9px 10px}.brand-box{font-size:10px;letter-spacing:.08em}.portal-box{font-size:9px;letter-spacing:.05em;max-width:48%}.hero h1{font-size:clamp(27px,8vw,40px);line-height:1.2}.hero h1 em{text-underline-offset:6px}}
+
+/* Protean PAN service landing page */
+.pan-hero{max-width:850px;margin:18px auto 30px;text-align:center;padding:34px 20px 24px}
+.pan-kicker{font-size:11px;font-weight:800;letter-spacing:.18em;color:#9b6b1b}
+.pan-hero h1{font-size:clamp(42px,7vw,66px);margin:12px 0;color:#20251f;letter-spacing:.02em}
+.pan-hero h1 em{font-style:normal;color:#ad7b24;text-decoration:underline;text-decoration-color:#d9b66d;text-decoration-thickness:3px;text-underline-offset:8px}
+.pan-hero p{max-width:650px;margin:0 auto;color:var(--muted);font-size:16px;line-height:1.7}
+.pan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:0 auto;max-width:980px}
+.pan-card{background:#fff;border:1px solid #e8dcc5;border-top:4px solid #c28a28;border-radius:20px;padding:23px;display:flex;flex-direction:column;align-items:center;text-align:center;min-height:270px;box-shadow:0 6px 20px #17211d08}
+.pan-symbol{width:52px;height:52px;border-radius:15px;background:#fff5df;color:#966817;display:grid;place-items:center;font-size:11px;font-weight:900;letter-spacing:.04em;margin-bottom:14px}
+.pan-tag{font-size:10px;letter-spacing:.14em;color:#916b2b;font-weight:800}
+.pan-card h2{font-size:22px;margin:10px 0 8px;color:#20251f}
+.pan-card p{font-size:14px;line-height:1.55;color:var(--muted);margin:0;max-width:330px}
+.pan-note{font-size:12px;line-height:1.5;color:#765d32;background:#fbf7ee;border-radius:10px;padding:9px 11px;margin:15px 0;width:100%}
+.pan-action{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:auto;background:#c28a28;color:white;padding:13px 15px;border-radius:11px;font-size:13px;font-weight:800;box-shadow:0 4px 12px #c28a2820}
+.pan-action:hover{background:#a8731d}
+.pan-action span{font-size:17px}
+.pan-info{max-width:980px;margin:28px auto 0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px 28px}
+.pan-info h2{margin:0 0 12px;font-size:20px;text-align:center}
+.pan-info ul{padding-left:21px;color:#56635c;font-size:14px;line-height:1.75}
+.pan-disclaimer{border-left:3px solid #c28a28;background:#fbf8f0;padding:13px 15px;color:#665b46;font-size:12px;line-height:1.65;margin:20px 0 0}
+@media(max-width:640px){.pan-hero{padding:24px 8px 18px}.pan-hero p{font-size:14px}.pan-grid{grid-template-columns:1fr;gap:14px}.pan-card{min-height:250px;padding:21px}.pan-info{padding:20px 18px}.pan-info ul{font-size:13px}}
