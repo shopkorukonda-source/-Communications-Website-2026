@@ -91,6 +91,7 @@ function photoQualityCheck(img,input){
 }
 
 const documentChecks={dob_proof:{valid:false,checking:false},aadhaar_front:{valid:false,checking:false},aadhaar_back:{valid:false,checking:false}};
+let aadhaarFrontNumber=null,aadhaarNeedsBack=true;
 let ocrWorkerPromise=null,pdfjsPromise=null;
 async function getOcrWorker(){
  if(!ocrWorkerPromise)ocrWorkerPromise=import("https://esm.sh/tesseract.js@5.1.1").then(async m=>m.createWorker("eng"));
@@ -165,18 +166,43 @@ async function verifyDobProof(file){
  }catch(e){status.textContent="✕ "+e.message;const input=$("dob_proof");input.value="";selected.dob_proof=null;state.valid=false;}
  finally{state.checking=false;}
 }
+function extractAadhaarNumber(text){
+ const found=new Set();
+ for(const line of String(text||"").split(/\r?\n/)){
+  for(const m of line.matchAll(/(?:\d[\\s-]*){12}/g)){
+   const digits=m[0].replace(/\D/g,"");
+   if(digits.length===12&&!/^([0-9])\\1{11}$/.test(digits))found.add(digits);
+  }
+ }
+ return found.size===1?[...found][0]:null;
+}
 async function verifyAadhaarClarity(file,slot){
  const state=documentChecks[slot],status=$(slot+"_state");state.valid=false;state.checking=true;
  try{
   const pages=await filePagesForCheck(file,1),quality=assessDocumentCanvas(pages[0]);
   if(!quality.ok)throw new Error(quality.reason);
-  // Aadhaar fields must contain Aadhaar-specific identifiers; clarity alone is not enough.
-  // Do not extract, store, or compare Aadhaar DOB or Aadhaar number.
-  const worker=await getOcrWorker(),ocr=await worker.recognize(pages[0]),text=String(ocr.data.text||"").toLowerCase();
-  const normalized=text.replace(/[|!]/g,"i").replace(/[^a-z0-9]+/g," ");
-  const aadhaarMarker=/\baadhaar\b|\baadhar\b|\buidai\b|unique identification authority/.test(normalized);
-  if(!aadhaarMarker)throw new Error("This document does not appear to be an Aadhaar card. Upload the correct Aadhaar "+(slot==="aadhaar_front"?"front":"back")+" side.");
-  state.valid=true;status.textContent="✓ Aadhaar document detected · clarity OK";
+  const worker=await getOcrWorker(),ocr=await worker.recognize(pages[0]),text=String(ocr.data.text||"");
+  const normalized=text.toLowerCase().replace(/[|!]/g,"i").replace(/[^a-z0-9]+/g," ");
+  const aadhaarMarker=/\\baadhaar\\b|\\baadhar\\b|\\buidai\\b|unique identification authority/.test(normalized);
+  if(!aadhaarMarker)throw new Error("This document does not appear to be Aadhaar. Upload a clear Aadhaar image.");
+  const number=extractAadhaarNumber(text);
+  if(!number)throw new Error("A clear, complete 12-digit Aadhaar number could not be read. Retake the Aadhaar image without blur or glare.");
+  if(slot==="aadhaar_front"){
+   aadhaarFrontNumber=number;
+   documentChecks.aadhaar_back.valid=false;
+   selected.aadhaar_back=null;$("aadhaar_back").value="";
+   $("aadhaar_back_state").textContent="Not required yet";
+   const hasAddressCue=/\\b(address|s\\/o|w\\/o|d\\/o|c\\/o|house|village|street|district|mandal|road)\\b/i.test(text)&&/\\b[1-9][0-9]{5}\\b/.test(text);
+   aadhaarNeedsBack=!hasAddressCue;
+   $("aadhaar_back_card").hidden=!aadhaarNeedsBack;
+   $("aadhaar_back").required=aadhaarNeedsBack;
+   state.valid=true;
+   status.textContent=aadhaarNeedsBack?"✓ Aadhaar front detected. Please upload the back side too.":"✓ Full Aadhaar with address detected. Back side is not required.";
+  }else{
+   if(!aadhaarFrontNumber)throw new Error("Upload and verify the Aadhaar front side first.");
+   if(number!==aadhaarFrontNumber)throw new Error("Aadhaar number mismatch. Front and back sides must show the same Aadhaar number.");
+   state.valid=true;status.textContent="✓ Aadhaar number matches the front side · clarity OK";
+  }
  }
  catch(e){status.textContent="Rejected — "+e.message;$(slot).value="";selected[slot]=null;state.valid=false;}
  finally{state.checking=false;}
@@ -186,4 +212,4 @@ async function checkPhoto(file){const status=$("pan-face-status"),preview=$("app
 for(const slot of slots){const input=$(slot);if(!input)continue;input.addEventListener("change",async()=>{const file=input.files?.[0];selected[slot]=file||null;$(slot+"_state").textContent=file?file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB":"Not selected";if(file&&file.size>maxBytes){msg.textContent="Each file must be 8 MB or smaller.";input.value="";selected[slot]=null;$(slot+"_state").textContent="File too large";return}if(file&&slot==="applicant_photo")await checkPhoto(file);if(file&&slot==="dob_proof")await verifyDobProof(file);if(file&&(slot==="aadhaar_front"||slot==="aadhaar_back"))await verifyAadhaarClarity(file,slot);});}
 function uploadMetadata(){return slots.filter(s=>selected[s]).map(s=>({slot:s,type:selected[s].type,size:selected[s].size}));}
 async function uploadOne(info,upload){const file=selected[info.slot];const {data,error}=await db.storage.from("pan-private-documents").uploadToSignedUrl(upload.path,upload.token,file,{contentType:file.type,upsert:false});if(error)throw new Error("Upload failed for "+info.slot+": "+error.message);return {slot:info.slot,path:upload.path};}
-form.addEventListener("submit",async e=>{e.preventDefault();msg.textContent="";if(!form.reportValidity())return;if(faceState.checking||!faceState.valid){msg.textContent="Please upload a straight, front-facing applicant photo and pass the face check.";return}const minor=ageIsMinor($("pan-dob").value);if(minor&&!selected.guardian_signature){msg.textContent="Please upload parent / guardian signature for a minor applicant.";return}if(!minor&&!selected.applicant_signature){msg.textContent="Please upload applicant signature.";return}if(!minor&&!selected.dob_proof){msg.textContent="Please upload date of birth proof for an adult applicant.";return}if(!selected.aadhaar_front||!selected.aadhaar_back){msg.textContent="Please upload both Aadhaar front and back.";return}if(documentChecks.aadhaar_front.checking||documentChecks.aadhaar_back.checking||!documentChecks.aadhaar_front.valid||!documentChecks.aadhaar_back.valid){msg.textContent="Both Aadhaar sides must pass the document clarity check.";return}if(!minor&&(documentChecks.dob_proof.checking||!documentChecks.dob_proof.valid)){msg.textContent="Upload a DOB proof with a clearly readable full date of birth matching the application DOB.";return}const formData=new FormData(form),payload=Object.fromEntries(formData.entries());if(!payload.consent){msg.textContent="Please confirm the declaration.";return}delete payload.consent;payload.is_minor=minor;for(const k of ["notes","father_name","mother_name","guardian_email","guardian_address"])payload[k]=String(payload[k]||"").trim()||null;payload.mobile=String(payload.mobile).replace(/\D/g,"");payload.applicant_name=String(payload.applicant_name).trim();if(minor)payload.guardian_mobile=String(payload.guardian_mobile).replace(/\D/g,"");const meta=uploadMetadata();btn.disabled=true;btn.textContent="PREPARING SECURE UPLOAD…";try{const {data:prep,error:prepError}=await db.functions.invoke("pan-intake",{body:{action:"prepare",payload,files:meta}});if(prepError||!prep?.uploads)throw new Error(prep?.error||prepError?.message||"Could not start secure upload.");const uploaded=[];for(const info of meta){const target=prep.uploads.find(x=>x.slot===info.slot);if(!target)throw new Error("Secure upload token missing for "+info.slot);btn.textContent="UPLOADING "+(uploaded.length+1)+"/"+meta.length+"…";uploaded.push(await uploadOne(info,target));}btn.textContent="FINALISING APPLICATION…";const {data:done,error:finishError}=await db.functions.invoke("pan-intake",{body:{action:"finalize",id:prep.id,files:uploaded}});if(finishError||!done?.success)throw new Error(done?.error||finishError?.message||"Could not confirm document uploads.");form.hidden=true;$("pan-success").hidden=false;$("pan-reference").textContent=done.reference_no||prep.reference_no||"SLV PAN REQUEST";}catch(err){console.error(err);msg.textContent=err.message||"Submission failed. Please retry or contact SLV.";btn.disabled=false;btn.innerHTML='SUBMIT PAN REQUEST <span>→</span>';}});
+form.addEventListener("submit",async e=>{e.preventDefault();msg.textContent="";if(!form.reportValidity())return;if(faceState.checking||!faceState.valid){msg.textContent="Please upload a straight, front-facing applicant photo and pass the face check.";return}const minor=ageIsMinor($("pan-dob").value);if(minor&&!selected.guardian_signature){msg.textContent="Please upload parent / guardian signature for a minor applicant.";return}if(!minor&&!selected.applicant_signature){msg.textContent="Please upload applicant signature.";return}if(!minor&&!selected.dob_proof){msg.textContent="Please upload date of birth proof for an adult applicant.";return}if(!selected.aadhaar_front){msg.textContent="Please upload Aadhaar.";return}if(documentChecks.aadhaar_front.checking||!documentChecks.aadhaar_front.valid){msg.textContent="Please upload a clear Aadhaar document and complete verification.";return}if(aadhaarNeedsBack&&(!selected.aadhaar_back||documentChecks.aadhaar_back.checking||!documentChecks.aadhaar_back.valid)){msg.textContent="This looks like a pocket-size Aadhaar card. Please upload its back side and ensure both Aadhaar numbers match.";return}if(!minor&&(documentChecks.dob_proof.checking||!documentChecks.dob_proof.valid)){msg.textContent="Upload a DOB proof with a clearly readable full date of birth matching the application DOB.";return}const formData=new FormData(form),payload=Object.fromEntries(formData.entries());if(!payload.consent){msg.textContent="Please confirm the declaration.";return}delete payload.consent;payload.is_minor=minor;for(const k of ["notes","father_name","mother_name","guardian_email","guardian_address"])payload[k]=String(payload[k]||"").trim()||null;payload.mobile=String(payload.mobile).replace(/\D/g,"");payload.applicant_name=String(payload.applicant_name).trim();if(minor)payload.guardian_mobile=String(payload.guardian_mobile).replace(/\D/g,"");const meta=uploadMetadata();btn.disabled=true;btn.textContent="PREPARING SECURE UPLOAD…";try{const {data:prep,error:prepError}=await db.functions.invoke("pan-intake",{body:{action:"prepare",payload,files:meta}});if(prepError||!prep?.uploads)throw new Error(prep?.error||prepError?.message||"Could not start secure upload.");const uploaded=[];for(const info of meta){const target=prep.uploads.find(x=>x.slot===info.slot);if(!target)throw new Error("Secure upload token missing for "+info.slot);btn.textContent="UPLOADING "+(uploaded.length+1)+"/"+meta.length+"…";uploaded.push(await uploadOne(info,target));}btn.textContent="FINALISING APPLICATION…";const {data:done,error:finishError}=await db.functions.invoke("pan-intake",{body:{action:"finalize",id:prep.id,files:uploaded}});if(finishError||!done?.success)throw new Error(done?.error||finishError?.message||"Could not confirm document uploads.");form.hidden=true;$("pan-success").hidden=false;$("pan-reference").textContent=done.reference_no||prep.reference_no||"SLV PAN REQUEST";}catch(err){console.error(err);msg.textContent=err.message||"Submission failed. Please retry or contact SLV.";btn.disabled=false;btn.innerHTML='SUBMIT PAN REQUEST <span>→</span>';}});
