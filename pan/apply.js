@@ -30,7 +30,41 @@ function faceCheck(input,w,h){
   if(pitch<.25||pitch>.68)return {ok:false,reason:"Keep your head level and look directly at the camera."};
   return {ok:true,reason:"One front-facing, straight face detected."};
 }
-async function checkPhoto(file){const status=$("pan-face-status"),preview=$("applicant_photo_preview");faceState.valid=false;if(!file){status.textContent="Face check pending";status.className="pan-face-status";return}if(file.size>5*1024*1024){status.textContent="Photo must be 5 MB or less.";status.className="pan-face-status bad";return}status.textContent="Checking face… please wait";status.className="pan-face-status";faceState.checking=true;try{const img=new Image(),url=URL.createObjectURL(file);await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url});const landmarker=await getDetector(),result=landmarker.detect(img),check=faceCheck(result.faceLandmarks,img.naturalWidth,img.naturalHeight);URL.revokeObjectURL(url);if(check.ok){faceState.valid=true;preview.src=URL.createObjectURL(file);preview.style.display="block";status.textContent="✓ "+check.reason;status.className="pan-face-status ok"}else{status.textContent="✕ "+check.reason;status.className="pan-face-status bad";$("applicant_photo").value="";$("applicant_photo_state").textContent="Rejected — please choose another photo";}}catch(e){console.error(e);status.textContent="Face check could not run. Check internet and choose the photo again.";status.className="pan-face-status bad";$("applicant_photo").value="";$("applicant_photo_state").textContent="Face check failed";}finally{faceState.checking=false;}}
+function photoQualityCheck(img,input){
+  const faces=Array.isArray(input)?input:[];
+  const points=faces.length&&faces[0]&&typeof faces[0].x==="number"?faces:faces[0];
+  if(!points||!points.length)return {ok:false,reason:"Could not assess photo clarity. Please choose another photo."};
+  if(img.naturalWidth<250||img.naturalHeight<250)return {ok:false,reason:"Photo resolution is too low. Upload a larger, clear photo (at least 250 × 250 pixels)."};
+  const xs=points.map(p=>p.x*img.naturalWidth),ys=points.map(p=>p.y*img.naturalHeight);
+  const x0=Math.max(0,Math.min(...xs)),x1=Math.min(img.naturalWidth,Math.max(...xs));
+  const y0=Math.max(0,Math.min(...ys)),y1=Math.min(img.naturalHeight,Math.max(...ys));
+  const fw=x1-x0,fh=y1-y0;
+  if(fw<100||fh<100)return {ok:false,reason:"Face is too small or unclear. Upload a closer photo."};
+  const padX=fw*.10,padY=fh*.10,cx=Math.max(0,x0-padX),cy=Math.max(0,y0-padY);
+  const cw=Math.min(img.naturalWidth-cx,fw+padX*2),ch=Math.min(img.naturalHeight-cy,fh+padY*2);
+  const scale=Math.min(1,256/Math.max(cw,ch)),canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(cw*scale));canvas.height=Math.max(1,Math.round(ch*scale));
+  const ctx=canvas.getContext("2d",{willReadFrequently:true});
+  ctx.drawImage(img,cx,cy,cw,ch,0,0,canvas.width,canvas.height);
+  const data=ctx.getImageData(0,0,canvas.width,canvas.height).data,w=canvas.width,h=canvas.height;
+  const gray=new Float32Array(w*h);let sum=0,sum2=0;
+  for(let i=0,j=0;i<data.length;i+=4,j++){
+    const v=.299*data[i]+.587*data[i+1]+.114*data[i+2];gray[j]=v;sum+=v;sum2+=v*v;
+  }
+  const count=gray.length,mean=sum/count,contrast=Math.sqrt(Math.max(0,sum2/count-mean*mean));
+  if(mean<42)return {ok:false,reason:"Photo is too dark. Upload a well-lit photo where the face is clearly visible."};
+  if(mean>224)return {ok:false,reason:"Photo is overexposed. Reduce the brightness and upload a clear photo."};
+  if(contrast<17)return {ok:false,reason:"Face details are not clear enough. Upload a sharper photo with better lighting."};
+  let lapSum=0,lapSum2=0,n=0;
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+    const i=y*w+x,v=4*gray[i]-gray[i-1]-gray[i+1]-gray[i-w]-gray[i+w];
+    lapSum+=v;lapSum2+=v*v;n++;
+  }
+  const blurScore=n?lapSum2/n-(lapSum/n)**2:0;
+  if(blurScore<45)return {ok:false,reason:"Photo is blurred or out of focus. Upload a sharp, high-clarity photo."};
+  return {ok:true,reason:"Photo clarity, lighting and resolution are acceptable."};
+}
+async function checkPhoto(file){const status=$("pan-face-status"),preview=$("applicant_photo_preview");faceState.valid=false;if(!file){status.textContent="Face check pending";status.className="pan-face-status";return}if(file.size>5*1024*1024){status.textContent="Photo must be 5 MB or less.";status.className="pan-face-status bad";return}status.textContent="Checking face… please wait";status.className="pan-face-status";faceState.checking=true;try{const img=new Image(),url=URL.createObjectURL(file);await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url});const landmarker=await getDetector(),result=landmarker.detect(img),check=faceCheck(result.faceLandmarks,img.naturalWidth,img.naturalHeight),quality=check.ok?photoQualityCheck(img,result.faceLandmarks):{ok:false};URL.revokeObjectURL(url);if(check.ok&&!quality.ok){status.textContent="✕ "+quality.reason;status.className="pan-face-status bad";$("applicant_photo").value="";$("applicant_photo_state").textContent="Rejected — photo clarity is insufficient";return}if(check.ok){faceState.valid=true;preview.src=URL.createObjectURL(file);preview.style.display="block";status.textContent="✓ "+check.reason;status.className="pan-face-status ok"}else{status.textContent="✕ "+check.reason;status.className="pan-face-status bad";$("applicant_photo").value="";$("applicant_photo_state").textContent="Rejected — please choose another photo";}}catch(e){console.error(e);status.textContent="Face check could not run. Check internet and choose the photo again.";status.className="pan-face-status bad";$("applicant_photo").value="";$("applicant_photo_state").textContent="Face check failed";}finally{faceState.checking=false;}}
 for(const slot of slots){const input=$(slot);if(!input)continue;input.addEventListener("change",async()=>{const file=input.files?.[0];selected[slot]=file||null;$(slot+"_state").textContent=file?file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB":"Not selected";if(file&&file.size>maxBytes){msg.textContent="Each file must be 8 MB or smaller.";input.value="";selected[slot]=null;$(slot+"_state").textContent="File too large";return}if(file&&slot==="applicant_photo")await checkPhoto(file);});}
 function uploadMetadata(){return slots.filter(s=>selected[s]).map(s=>({slot:s,type:selected[s].type,size:selected[s].size}));}
 async function uploadOne(info,upload){const file=selected[info.slot];const {data,error}=await db.storage.from("pan-private-documents").uploadToSignedUrl(upload.path,upload.token,file,{contentType:file.type,upsert:false});if(error)throw new Error("Upload failed for "+info.slot+": "+error.message);return {slot:info.slot,path:upload.path};}
