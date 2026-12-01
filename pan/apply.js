@@ -134,22 +134,26 @@ function assessDocumentCanvas(canvas){
  return {ok:true,reason:"Document clarity looks acceptable."};
 }
 function dateCandidates(text){
- const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),found=[];
+ const lines=String(text||"").replace(/\\n/g,"\n").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),found=[];
  const parse=m=>{
   let y,mo,d;
-  if(/^\d{4}[-/.]\d{1,2}[-/.]\d{1,2}$/.test(m)){[y,mo,d]=m.split(/[-/.]/).map(Number);}
-  else{[d,mo,y]=m.split(/[\/-]/).map(Number);if(y<100)y+=y>=50?1900:2000;}
+  if(/^\d{4}[.\/-]\d{1,2}[.\/-]\d{1,2}$/.test(m)){[y,mo,d]=m.split(/[.\/-]/).map(Number);}
+  else{[d,mo,y]=m.split(/[.\/-]/).map(Number);if(y<100)y+=y>=50?1900:2000;}
   if(y<1900||y>new Date().getFullYear()||mo<1||mo>12||d<1||d>31)return null;
   const dt=new Date(Date.UTC(y,mo-1,d));if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return null;
   return `${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
  };
- const rx=/\b(?:\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}|\d{4}[\/-]\d{1,2}[\/-]\d{1,2})\b/g;
+ const rx=/\b(?:\d{1,2}[.\/-]\d{1,2}[.\/-]\d{2,4}|\d{4}[.\/-]\d{1,2}[.\/-]\d{1,2})\b/g;
+ const label=/\b(?:d\s*\.?\s*o\s*\.?\s*b\s*\.?|date\s+of\s+birth|birth\s+date|date\s+born|born\s+on|birth)\b/i;
  for(let i=0;i<lines.length;i++){
   const line=lines[i],matches=[...line.matchAll(rx)];
-  for(const m of matches){const iso=parse(m[0]);if(iso)found.push({iso,context:/\b(dob|date of birth|birth|born)\b/i.test(line)||/\b(dob|date of birth|birth|born)\b/i.test(lines[i-1]||"")||/\b(dob|date of birth|birth|born)\b/i.test(lines[i+1]||"")});}
+  for(const m of matches){
+   const iso=parse(m[0]);if(!iso)continue;
+   const context=label.test(line)||label.test(lines[i-1]||"")||label.test(lines[i+1]||"");
+   if(context)found.push(iso);
+  }
  }
- const contextual=found.filter(x=>x.context),list=contextual.length?contextual:found;
- return [...new Set(contextual.map(x=>x.iso))];
+ return [...new Set(found)];
 }
 async function verifyDobProof(file){
  const state=documentChecks.dob_proof,status=$("dob_proof_state"),expected=$("pan-dob").value;
@@ -158,7 +162,7 @@ async function verifyDobProof(file){
   if(!expected)throw new Error("Enter the applicant's date of birth before uploading DOB proof.");
   const pages=await filePagesForCheck(file,3),worker=await getOcrWorker(),texts=[];
   for(let i=0;i<pages.length;i++){status.textContent=`Reading DOB proof… page ${i+1}/${pages.length}`;const result=await worker.recognize(pages[i]);texts.push(result.data.text||"");}
-  const dates=dateCandidates(texts.join("\\n"));
+  const dates=dateCandidates(texts.join("\n"));
   if(!dates.length)throw new Error("DOB not found. Upload a clear document that visibly prints the full Date of Birth (not age or birth year only).");
   if(dates.length>1)throw new Error("More than one possible date was found. Upload a clearer DOB proof where the applicant's Date of Birth is clearly labelled.");
   if(dates[0]!==expected)throw new Error(`DOB MISMATCH — document shows ${dates[0].split("-").reverse().join("/")}, but application DOB is ${expected.split("-").reverse().join("/")}. Application rejected. Correct the DOB or upload the correct proof.`);
