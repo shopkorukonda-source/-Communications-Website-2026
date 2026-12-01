@@ -169,9 +169,9 @@ async function verifyDobProof(file){
 function extractAadhaarNumber(text){
  const found=new Set();
  for(const line of String(text||"").split(/\r?\n/)){
-  for(const m of line.matchAll(/(?:\d[\\s-]*){12}/g)){
+  for(const m of line.matchAll(/(?:\d[\s-]*){12}/g)){
    const digits=m[0].replace(/\D/g,"");
-   if(digits.length===12&&!/^([0-9])\\1{11}$/.test(digits))found.add(digits);
+   if(digits.length===12&&!/^([0-9])\1{11}$/.test(digits))found.add(digits);
   }
  }
  return found.size===1?[...found][0]:null;
@@ -183,7 +183,7 @@ async function verifyAadhaarClarity(file,slot){
   if(!quality.ok)throw new Error(quality.reason);
   const worker=await getOcrWorker(),ocr=await worker.recognize(pages[0]),text=String(ocr.data.text||"");
   const normalized=text.toLowerCase().replace(/[|!]/g,"i").replace(/[^a-z0-9]+/g," ");
-  const aadhaarMarker=/\\baadhaar\\b|\\baadhar\\b|\\buidai\\b|unique identification authority/.test(normalized);
+  const aadhaarMarker=/\baadhaar\b|\baadhar\b|\buidai\b|unique identification authority/.test(normalized);
   if(!aadhaarMarker)throw new Error("This document does not appear to be Aadhaar. Upload a clear Aadhaar image.");
   const number=extractAadhaarNumber(text);
   if(!number)throw new Error("A clear, complete 12-digit Aadhaar number could not be read. Retake the Aadhaar image without blur or glare.");
@@ -192,7 +192,7 @@ async function verifyAadhaarClarity(file,slot){
    documentChecks.aadhaar_back.valid=false;
    selected.aadhaar_back=null;$("aadhaar_back").value="";
    $("aadhaar_back_state").textContent="Not required yet";
-   const hasAddressCue=/\\b(address|s\\/o|w\\/o|d\\/o|c\\/o|house|village|street|district|mandal|road)\\b/i.test(text)&&/\\b[1-9][0-9]{5}\\b/.test(text);
+   const hasAddressCue=/\b(address|s\/o|w\/o|d\/o|c\/o|house|village|street|district|mandal|road)\b/i.test(text)&&/\b[1-9][0-9]{5}\b/.test(text);
    aadhaarNeedsBack=!hasAddressCue;
    $("aadhaar_back_card").hidden=!aadhaarNeedsBack;
    $("aadhaar_back").required=aadhaarNeedsBack;
