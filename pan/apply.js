@@ -123,7 +123,7 @@ function dateCandidates(text){
   for(const m of matches){const iso=parse(m[0]);if(iso)found.push({iso,context:/\b(dob|date of birth|birth|born)\b/i.test(line)||/\b(dob|date of birth|birth|born)\b/i.test(lines[i-1]||"")||/\b(dob|date of birth|birth|born)\b/i.test(lines[i+1]||"")});}
  }
  const contextual=found.filter(x=>x.context),list=contextual.length?contextual:found;
- return [...new Set(list.map(x=>x.iso))];
+ return [...new Set(contextual.map(x=>x.iso))];
 }
 async function verifyDobProof(file){
  const state=documentChecks.dob_proof,status=$("dob_proof_state"),expected=$("pan-dob").value;
