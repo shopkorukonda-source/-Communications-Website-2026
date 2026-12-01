@@ -64,8 +64,91 @@ function photoQualityCheck(img,input){
   if(blurScore<45)return {ok:false,reason:"Photo is blurred or out of focus. Upload a sharp, high-clarity photo."};
   return {ok:true,reason:"Photo clarity, lighting and resolution are acceptable."};
 }
+
+const documentChecks={dob_proof:{valid:false,checking:false},aadhaar_front:{valid:false,checking:false},aadhaar_back:{valid:false,checking:false}};
+let ocrWorkerPromise=null,pdfjsPromise=null;
+async function getOcrWorker(){
+ if(!ocrWorkerPromise)ocrWorkerPromise=import("https://esm.sh/tesseract.js@5.1.1").then(async m=>m.createWorker("eng"));
+ return ocrWorkerPromise;
+}
+async function getPdfJs(){
+ if(!pdfjsPromise)pdfjsPromise=import("https://esm.sh/pdfjs-dist@4.10.38/legacy/build/pdf.mjs").then(m=>{m.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";return m;});
+ return pdfjsPromise;
+}
+async function filePagesForCheck(file,maxPages=3){
+ if(file.type==="application/pdf"){
+  const pdfjs=await getPdfJs(),pdf=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise,pages=[];
+  for(let n=1;n<=Math.min(pdf.numPages,maxPages);n++){
+   const page=await pdf.getPage(n),viewport=page.getViewport({scale:1.5}),canvas=document.createElement("canvas");
+   canvas.width=Math.round(viewport.width);canvas.height=Math.round(viewport.height);
+   await page.render({canvasContext:canvas.getContext("2d"),viewport}).promise;
+   pages.push(canvas);
+  }
+  return pages;
+ }
+ const img=new Image(),url=URL.createObjectURL(file);
+ try{await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url;});const canvas=document.createElement("canvas");canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;canvas.getContext("2d").drawImage(img,0,0);return [canvas];}
+ finally{URL.revokeObjectURL(url);}
+}
+function assessDocumentCanvas(canvas){
+ const w=canvas.width,h=canvas.height;
+ if(w<600||h<350)return {ok:false,reason:"Document resolution is too low. Upload a larger, clearer scan or photo."};
+ const scale=Math.min(1,700/Math.max(w,h)),cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale)),sample=document.createElement("canvas");
+ sample.width=cw;sample.height=ch;const ctx=sample.getContext("2d",{willReadFrequently:true});ctx.drawImage(canvas,0,0,cw,ch);
+ const d=ctx.getImageData(0,0,cw,ch).data,g=new Float32Array(cw*ch);let sum=0,sum2=0;
+ for(let i=0,j=0;i<d.length;i+=4,j++){const v=.299*d[i]+.587*d[i+1]+.114*d[i+2];g[j]=v;sum+=v;sum2+=v*v;}
+ const mean=sum/g.length,contrast=Math.sqrt(Math.max(0,sum2/g.length-mean*mean));
+ if(mean<35)return {ok:false,reason:"Document is too dark. Upload a well-lit, readable Aadhaar image."};
+ if(mean>238)return {ok:false,reason:"Document is overexposed. Upload a readable image without glare."};
+ if(contrast<20)return {ok:false,reason:"Document text is not clear enough. Upload a sharper scan or photo."};
+ let total=0,total2=0,n=0;
+ for(let y=1;y<ch-1;y++)for(let x=1;x<cw-1;x++){const i=y*cw+x,v=4*g[i]-g[i-1]-g[i+1]-g[i-cw]-g[i+cw];total+=v;total2+=v*v;n++;}
+ const blur=n?total2/n-(total/n)**2:0;
+ if(blur<24)return {ok:false,reason:"Document appears blurred. Retake the Aadhaar photo in focus."};
+ return {ok:true,reason:"Document clarity looks acceptable."};
+}
+function dateCandidates(text){
+ const lines=text.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean),found=[];
+ const parse=m=>{
+  let y,mo,d;
+  if(/^\\d{4}[-/.]\\d{1,2}[-/.]\\d{1,2}$/.test(m)){[y,mo,d]=m.split(/[-/.]/).map(Number);}
+  else{[d,mo,y]=m.split(/[\\/-]/).map(Number);if(y<100)y+=y>=50?1900:2000;}
+  if(y<1900||y>new Date().getFullYear()||mo<1||mo>12||d<1||d>31)return null;
+  const dt=new Date(Date.UTC(y,mo-1,d));if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return null;
+  return `${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+ };
+ const rx=/\\b(?:\\d{1,2}[\\/-]\\d{1,2}[\\/-]\\d{2,4}|\\d{4}[\\/-]\\d{1,2}[\\/-]\\d{1,2})\\b/g;
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i],matches=[...line.matchAll(rx)];
+  for(const m of matches){const iso=parse(m[0]);if(iso)found.push({iso,context:/\\b(dob|date of birth|birth|born)\\b/i.test(line)||/\\b(dob|date of birth|birth|born)\\b/i.test(lines[i-1]||"")||/\\b(dob|date of birth|birth|born)\\b/i.test(lines[i+1]||"")});}
+ }
+ const contextual=found.filter(x=>x.context),list=contextual.length?contextual:found;
+ return [...new Set(list.map(x=>x.iso))];
+}
+async function verifyDobProof(file){
+ const state=documentChecks.dob_proof,status=$("dob_proof_state"),expected=$("pan-dob").value;
+ state.valid=false;state.checking=true;
+ try{
+  if(!expected)throw new Error("Enter the applicant's date of birth before uploading DOB proof.");
+  const pages=await filePagesForCheck(file,3),worker=await getOcrWorker(),texts=[];
+  for(let i=0;i<pages.length;i++){status.textContent=`Reading DOB proof… page ${i+1}/${pages.length}`;const result=await worker.recognize(pages[i]);texts.push(result.data.text||"");}
+  const dates=dateCandidates(texts.join("\\n"));
+  if(!dates.length)throw new Error("DOB not found. Upload a clear document that visibly prints the full Date of Birth (not age or birth year only).");
+  if(dates.length>1)throw new Error("More than one possible date was found. Upload a clearer DOB proof where the applicant's Date of Birth is clearly labelled.");
+  if(dates[0]!==expected)throw new Error(`DOB MISMATCH — document shows ${dates[0].split("-").reverse().join("/")}, but application DOB is ${expected.split("-").reverse().join("/")}. Application rejected. Correct the DOB or upload the correct proof.`);
+  state.valid=true;status.textContent="✓ DOB matched with uploaded proof.";
+ }catch(e){status.textContent="✕ "+e.message;const input=$("dob_proof");input.value="";selected.dob_proof=null;state.valid=false;}
+ finally{state.checking=false;}
+}
+async function verifyAadhaarClarity(file,slot){
+ const state=documentChecks[slot],status=$(slot+"_state");state.valid=false;state.checking=true;
+ try{const pages=await filePagesForCheck(file,1),result=assessDocumentCanvas(pages[0]);if(!result.ok)throw new Error(result.reason);state.valid=true;status.textContent=file.name+" · clarity OK";}
+ catch(e){status.textContent="Rejected — "+e.message;$(slot).value="";selected[slot]=null;state.valid=false;}
+ finally{state.checking=false;}
+}
+
 async function checkPhoto(file){const status=$("pan-face-status"),preview=$("applicant_photo_preview");faceState.valid=false;if(!file){status.textContent="Face check pending";status.className="pan-face-status";return}if(file.size>5*1024*1024){status.textContent="Photo must be 5 MB or less.";status.className="pan-face-status bad";return}status.textContent="Checking face… please wait";status.className="pan-face-status";faceState.checking=true;try{const img=new Image(),url=URL.createObjectURL(file);await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url});const landmarker=await getDetector(),result=landmarker.detect(img),check=faceCheck(result.faceLandmarks,img.naturalWidth,img.naturalHeight),quality=check.ok?photoQualityCheck(img,result.faceLandmarks):{ok:false};URL.revokeObjectURL(url);if(check.ok&&!quality.ok){status.textContent="✕ "+quality.reason;status.className="pan-face-status bad";$("applicant_photo").value="";$("applicant_photo_state").textContent="Rejected — photo clarity is insufficient";return}if(check.ok){faceState.valid=true;preview.src=URL.createObjectURL(file);preview.style.display="block";status.textContent="✓ "+check.reason;status.className="pan-face-status ok"}else{status.textContent="✕ "+check.reason;status.className="pan-face-status bad";$("applicant_photo").value="";$("applicant_photo_state").textContent="Rejected — please choose another photo";}}catch(e){console.error(e);status.textContent="Face check could not run. Check internet and choose the photo again.";status.className="pan-face-status bad";$("applicant_photo").value="";$("applicant_photo_state").textContent="Face check failed";}finally{faceState.checking=false;}}
-for(const slot of slots){const input=$(slot);if(!input)continue;input.addEventListener("change",async()=>{const file=input.files?.[0];selected[slot]=file||null;$(slot+"_state").textContent=file?file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB":"Not selected";if(file&&file.size>maxBytes){msg.textContent="Each file must be 8 MB or smaller.";input.value="";selected[slot]=null;$(slot+"_state").textContent="File too large";return}if(file&&slot==="applicant_photo")await checkPhoto(file);});}
+for(const slot of slots){const input=$(slot);if(!input)continue;input.addEventListener("change",async()=>{const file=input.files?.[0];selected[slot]=file||null;$(slot+"_state").textContent=file?file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB":"Not selected";if(file&&file.size>maxBytes){msg.textContent="Each file must be 8 MB or smaller.";input.value="";selected[slot]=null;$(slot+"_state").textContent="File too large";return}if(file&&slot==="applicant_photo")await checkPhoto(file);if(file&&slot==="dob_proof")await verifyDobProof(file);if(file&&(slot==="aadhaar_front"||slot==="aadhaar_back"))await verifyAadhaarClarity(file,slot);});}
 function uploadMetadata(){return slots.filter(s=>selected[s]).map(s=>({slot:s,type:selected[s].type,size:selected[s].size}));}
 async function uploadOne(info,upload){const file=selected[info.slot];const {data,error}=await db.storage.from("pan-private-documents").uploadToSignedUrl(upload.path,upload.token,file,{contentType:file.type,upsert:false});if(error)throw new Error("Upload failed for "+info.slot+": "+error.message);return {slot:info.slot,path:upload.path};}
-form.addEventListener("submit",async e=>{e.preventDefault();msg.textContent="";if(!form.reportValidity())return;if(faceState.checking||!faceState.valid){msg.textContent="Please upload a straight, front-facing applicant photo and pass the face check.";return}const minor=ageIsMinor($("pan-dob").value);if(minor&&!selected.guardian_signature){msg.textContent="Please upload parent / guardian signature for a minor applicant.";return}if(!minor&&!selected.applicant_signature){msg.textContent="Please upload applicant signature.";return}if(!minor&&!selected.dob_proof){msg.textContent="Please upload date of birth proof for an adult applicant.";return}if(!selected.aadhaar_front||!selected.aadhaar_back){msg.textContent="Please upload both Aadhaar front and back.";return}const formData=new FormData(form),payload=Object.fromEntries(formData.entries());if(!payload.consent){msg.textContent="Please confirm the declaration.";return}delete payload.consent;payload.is_minor=minor;for(const k of ["notes","father_name","mother_name","guardian_email","guardian_address"])payload[k]=String(payload[k]||"").trim()||null;payload.mobile=String(payload.mobile).replace(/\D/g,"");payload.applicant_name=String(payload.applicant_name).trim();if(minor)payload.guardian_mobile=String(payload.guardian_mobile).replace(/\D/g,"");const meta=uploadMetadata();btn.disabled=true;btn.textContent="PREPARING SECURE UPLOAD…";try{const {data:prep,error:prepError}=await db.functions.invoke("pan-intake",{body:{action:"prepare",payload,files:meta}});if(prepError||!prep?.uploads)throw new Error(prep?.error||prepError?.message||"Could not start secure upload.");const uploaded=[];for(const info of meta){const target=prep.uploads.find(x=>x.slot===info.slot);if(!target)throw new Error("Secure upload token missing for "+info.slot);btn.textContent="UPLOADING "+(uploaded.length+1)+"/"+meta.length+"…";uploaded.push(await uploadOne(info,target));}btn.textContent="FINALISING APPLICATION…";const {data:done,error:finishError}=await db.functions.invoke("pan-intake",{body:{action:"finalize",id:prep.id,files:uploaded}});if(finishError||!done?.success)throw new Error(done?.error||finishError?.message||"Could not confirm document uploads.");form.hidden=true;$("pan-success").hidden=false;$("pan-reference").textContent=done.reference_no||prep.reference_no||"SLV PAN REQUEST";}catch(err){console.error(err);msg.textContent=err.message||"Submission failed. Please retry or contact SLV.";btn.disabled=false;btn.innerHTML='SUBMIT PAN REQUEST <span>→</span>';}});
+form.addEventListener("submit",async e=>{e.preventDefault();msg.textContent="";if(!form.reportValidity())return;if(faceState.checking||!faceState.valid){msg.textContent="Please upload a straight, front-facing applicant photo and pass the face check.";return}const minor=ageIsMinor($("pan-dob").value);if(minor&&!selected.guardian_signature){msg.textContent="Please upload parent / guardian signature for a minor applicant.";return}if(!minor&&!selected.applicant_signature){msg.textContent="Please upload applicant signature.";return}if(!minor&&!selected.dob_proof){msg.textContent="Please upload date of birth proof for an adult applicant.";return}if(!selected.aadhaar_front||!selected.aadhaar_back){msg.textContent="Please upload both Aadhaar front and back.";return}if(documentChecks.aadhaar_front.checking||documentChecks.aadhaar_back.checking||!documentChecks.aadhaar_front.valid||!documentChecks.aadhaar_back.valid){msg.textContent="Both Aadhaar sides must pass the document clarity check.";return}if(!minor&&(documentChecks.dob_proof.checking||!documentChecks.dob_proof.valid)){msg.textContent="Upload a DOB proof with a clearly readable full date of birth matching the application DOB.";return}const formData=new FormData(form),payload=Object.fromEntries(formData.entries());if(!payload.consent){msg.textContent="Please confirm the declaration.";return}delete payload.consent;payload.is_minor=minor;for(const k of ["notes","father_name","mother_name","guardian_email","guardian_address"])payload[k]=String(payload[k]||"").trim()||null;payload.mobile=String(payload.mobile).replace(/\D/g,"");payload.applicant_name=String(payload.applicant_name).trim();if(minor)payload.guardian_mobile=String(payload.guardian_mobile).replace(/\D/g,"");const meta=uploadMetadata();btn.disabled=true;btn.textContent="PREPARING SECURE UPLOAD…";try{const {data:prep,error:prepError}=await db.functions.invoke("pan-intake",{body:{action:"prepare",payload,files:meta}});if(prepError||!prep?.uploads)throw new Error(prep?.error||prepError?.message||"Could not start secure upload.");const uploaded=[];for(const info of meta){const target=prep.uploads.find(x=>x.slot===info.slot);if(!target)throw new Error("Secure upload token missing for "+info.slot);btn.textContent="UPLOADING "+(uploaded.length+1)+"/"+meta.length+"…";uploaded.push(await uploadOne(info,target));}btn.textContent="FINALISING APPLICATION…";const {data:done,error:finishError}=await db.functions.invoke("pan-intake",{body:{action:"finalize",id:prep.id,files:uploaded}});if(finishError||!done?.success)throw new Error(done?.error||finishError?.message||"Could not confirm document uploads.");form.hidden=true;$("pan-success").hidden=false;$("pan-reference").textContent=done.reference_no||prep.reference_no||"SLV PAN REQUEST";}catch(err){console.error(err);msg.textContent=err.message||"Submission failed. Please retry or contact SLV.";btn.disabled=false;btn.innerHTML='SUBMIT PAN REQUEST <span>→</span>';}});
