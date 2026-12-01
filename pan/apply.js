@@ -108,19 +108,19 @@ function assessDocumentCanvas(canvas){
  return {ok:true,reason:"Document clarity looks acceptable."};
 }
 function dateCandidates(text){
- const lines=text.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean),found=[];
+ const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),found=[];
  const parse=m=>{
   let y,mo,d;
-  if(/^\\d{4}[-/.]\\d{1,2}[-/.]\\d{1,2}$/.test(m)){[y,mo,d]=m.split(/[-/.]/).map(Number);}
-  else{[d,mo,y]=m.split(/[\\/-]/).map(Number);if(y<100)y+=y>=50?1900:2000;}
+  if(/^\d{4}[-/.]\d{1,2}[-/.]\d{1,2}$/.test(m)){[y,mo,d]=m.split(/[-/.]/).map(Number);}
+  else{[d,mo,y]=m.split(/[\/-]/).map(Number);if(y<100)y+=y>=50?1900:2000;}
   if(y<1900||y>new Date().getFullYear()||mo<1||mo>12||d<1||d>31)return null;
   const dt=new Date(Date.UTC(y,mo-1,d));if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return null;
   return `${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
  };
- const rx=/\\b(?:\\d{1,2}[\\/-]\\d{1,2}[\\/-]\\d{2,4}|\\d{4}[\\/-]\\d{1,2}[\\/-]\\d{1,2})\\b/g;
+ const rx=/\b(?:\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}|\d{4}[\/-]\d{1,2}[\/-]\d{1,2})\b/g;
  for(let i=0;i<lines.length;i++){
   const line=lines[i],matches=[...line.matchAll(rx)];
-  for(const m of matches){const iso=parse(m[0]);if(iso)found.push({iso,context:/\\b(dob|date of birth|birth|born)\\b/i.test(line)||/\\b(dob|date of birth|birth|born)\\b/i.test(lines[i-1]||"")||/\\b(dob|date of birth|birth|born)\\b/i.test(lines[i+1]||"")});}
+  for(const m of matches){const iso=parse(m[0]);if(iso)found.push({iso,context:/\b(dob|date of birth|birth|born)\b/i.test(line)||/\b(dob|date of birth|birth|born)\b/i.test(lines[i-1]||"")||/\b(dob|date of birth|birth|born)\b/i.test(lines[i+1]||"")});}
  }
  const contextual=found.filter(x=>x.context),list=contextual.length?contextual:found;
  return [...new Set(list.map(x=>x.iso))];
