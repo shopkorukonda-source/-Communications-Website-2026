@@ -10,7 +10,7 @@ body{background:radial-gradient(ellipse at 5% 0%,#e4faf5 0,transparent 34%),radi
 .pan-eyebrow{display:inline-flex;padding:8px 13px;border-radius:999px;background:#e3f7f2;color:#087e75;font-size:11px;font-weight:800;letter-spacing:.13em}
 .pan-hero h1{font-size:clamp(36px,6vw,58px);line-height:1.08;letter-spacing:-.045em;margin:18px 0 12px;color:#18333c}.pan-hero h1 span{background:linear-gradient(90deg,#0d9488,#8054c7);background-clip:text;-webkit-background-clip:text;color:transparent}
 .pan-hero p{max-width:600px;margin:auto;color:var(--pan-muted);font-size:15px;line-height:1.75}
-.pan-services{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:1040px;margin:0 auto}
+.pan-services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;max-width:1160px;margin:0 auto}
 .pan-service{--accent:var(--pan-teal);--tint:#e4f8f4;display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:290px;background:#fff;border:1px solid #e5eeed;border-radius:22px;padding:25px;box-shadow:0 10px 30px #1b51500b;transition:transform .2s,box-shadow .2s,border-color .2s}
 .pan-service:nth-child(2){--accent:var(--pan-purple);--tint:#f0eaff}
 .pan-service:nth-child(3){--accent:#397cc8;--tint:#e8f2ff}
@@ -25,8 +25,8 @@ body{background:radial-gradient(ellipse at 5% 0%,#e4faf5 0,transparent 34%),radi
 .pan-cta b{font-size:19px}
 .pan-footnote{max-width:900px;margin:28px auto 0;text-align:center;color:#7b898e;font-size:12px;line-height:1.6}
 .pan-footer{border-top:1px solid #e4edeb;margin-top:45px;padding-top:20px;text-align:center;color:#829097;font-size:12px}
-@media(max-width:760px){.pan-services{grid-template-columns:1fr;max-width:480px;gap:14px}.pan-service{min-height:0;padding:21px}.pan-service p{min-height:0}.pan-hero{margin:15px auto 22px;padding:20px 4px}.pan-top{padding-bottom:14px}}
-@media(prefers-reduced-motion:reduce){.pan-service{transition:none}}
+@media(max-width:900px){.pan-services{grid-template-columns:repeat(2,minmax(0,1fr));max-width:760px;gap:14px}.pan-service{min-height:0;padding:21px}.pan-service p{min-height:0}.pan-hero{margin:15px auto 22px;padding:20px 4px}.pan-top{padding-bottom:14px}}
+@media(max-width:560px){.pan-services{grid-template-columns:1fr;max-width:480px}}@media(prefers-reduced-motion:reduce){.pan-service{transition:none}}
 </style></head><body><main class="wrap">
 <header class="pan-top"><a class="pan-brand" href="../">SLV <span>COMMUNICATIONS</span></a><a class="pan-home" href="../">← Back to Home</a></header>
 <section class="pan-hero"><div class="pan-eyebrow">SLV COMMUNICATIONS · DIGITAL SERVICES</div><h1>PAN CARD <span>SERVICES</span></h1><p>Choose the PAN service you need. Select an option below to continue with clear guidance and secure document submission.</p></section>
@@ -34,6 +34,7 @@ body{background:radial-gradient(ellipse at 5% 0%,#e4faf5 0,transparent 34%),radi
 <a class="pan-service" href="./apply/?type=new_pan"><div class="pan-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6m-3 3h6"/></svg></div><div class="pan-step">01 · APPLY</div><h2>New PAN Card</h2><p>Start a fresh PAN application and provide the applicant details and required documents.</p><div class="pan-cta"><span>Apply for New PAN</span><b>→</b></div></a>
 <a class="pan-service" href="./apply/?type=correction"><div class="pan-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></div><div class="pan-step">02 · UPDATE</div><h2>PAN Correction</h2><p>Request changes to PAN details such as name, date of birth, photo or signature.</p><div class="pan-cta"><span>Correct PAN Details</span><b>→</b></div></a>
 <a class="pan-service" href="./find/"><div class="pan-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7.3"/><path d="m16.2 16.2 5 5"/></svg></div><div class="pan-step">03 · SEARCH</div><h2>Find PAN</h2><p>Check whether a PAN has already been allotted using the authorised verification process.</p><div class="pan-cta"><span>Check Existing PAN</span><b>→</b></div></a>
+<a class="pan-service" href="./status/"><div class="pan-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="pan-step">04 · TRACK</div><h2>PAN Status</h2><p>Enter your SLV Tracking ID to view the application status and official PAN acknowledgement number.</p><div class="pan-cta"><span>Track PAN Application</span><b>→</b></div></a>
 </section>
 <p class="pan-footnote">PAN application and correction requests are processed separately through authorised PAN service systems. PAN allotment and verification are subject to official records.</p>
 <footer class="pan-footer">© SLV Communications · PAN Card Services</footer></main></body></html>
