@@ -53,7 +53,7 @@
 
 
 /* SLV homepage — coordinated Teal, White and Purple theme */
-.home-page{background:radial-gradient(ellipse at 5% 0%,#e4faf5 0,transparent 34%),radial-gradient(ellipse at 100% 15%,#f0eaff 0,transparent 32%),#f8fbfc;color:#182b35}
+.home-page{background:radial-gradient(ellipse at 8% 4%,#dff8f1 0,transparent 38%),radial-gradient(ellipse at 96% 12%,#eee7ff 0,transparent 36%),radial-gradient(ellipse at 52% 100%,#eaf3ff 0,transparent 42%),linear-gradient(135deg,#f5fcfa 0%,#fbfaff 52%,#f5f9ff 100%);background-attachment:fixed;color:#182b35}
 .home-page .brand-box,.home-page .portal-box{border-color:#dcebe8;background:#fff;box-shadow:0 5px 18px #183b430b}
 .home-page .brand-box{color:#183b43}
 .home-page .brand-box span{color:#0d9488}
