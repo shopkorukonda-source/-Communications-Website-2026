@@ -233,7 +233,7 @@ $("photo-crop-confirm").addEventListener("click",()=>{
  if(!canvas){msg.textContent="Could not crop this image. Please choose another photo.";return;}
  canvas.toBlob(async blob=>{
   if(!blob){msg.textContent="Could not prepare the cropped photo. Please try again.";return;}
-  const original=$("applicant_photo").files?.[0],cropped=new File([blob],(original?.name||"applicant-photo").replace(/\\.[^.]+$/,"")+"_cropped.jpg",{type:"image/jpeg",lastModified:Date.now()});
+  const original=$("applicant_photo").files?.[0],cropped=new File([blob],(original?.name||"applicant-photo").replace(/\.[^.]+$/,"")+"_cropped.jpg",{type:"image/jpeg",lastModified:Date.now()});
   selected.applicant_photo=cropped;$("applicant_photo_state").textContent="Cropped photo · "+(cropped.size/1024/1024).toFixed(2)+" MB";
   closePhotoCropper(false);await checkPhoto(cropped);
  }, "image/jpeg",.92);
