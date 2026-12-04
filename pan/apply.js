@@ -254,7 +254,7 @@ form.addEventListener("submit",async e=>{
    body:{action:"create_order",reference_id:prep.id,service_code:serviceCode}
   });
   if(paymentError||!payment?.payment_session_id)throw new Error(payment?.error||paymentError?.message||"Application saved, but payment could not be started. Please contact SLV Communications with reference "+(done.reference_no||prep.reference_no||prep.id)+".");
-  const cashfree=await window.Cashfree({mode:"sandbox"});
+  const cashfree=await window.Cashfree({mode:payment.environment==="production"?"production":"sandbox"});
   btn.textContent="OPENING CASHFREE CHECKOUT…";
   await cashfree.checkout({paymentSessionId:payment.payment_session_id,redirectTarget:"_self"});
  }catch(err){
@@ -271,7 +271,7 @@ form.addEventListener("submit",async e=>{
     try{
      const {data:retryPayment,error:retryError}=await db.functions.invoke("cashfree-payments",{body:{action:"create_order",reference_id:finalizedRequestId,service_code:finalizedServiceCode}});
      if(retryError||!retryPayment?.payment_session_id)throw new Error(retryPayment?.error||retryError?.message||"Payment could not be resumed. No new application was created.");
-     const cf=await window.Cashfree({mode:"sandbox"});await cf.checkout({paymentSessionId:retryPayment.payment_session_id,redirectTarget:"_self"});
+     const cf=await window.Cashfree({mode:retryPayment.environment==="production"?"production":"sandbox"});await cf.checkout({paymentSessionId:retryPayment.payment_session_id,redirectTarget:"_self"});
     }catch(e){retry.disabled=false;retry.textContent="RETRY PAYMENT";retryStatus.textContent=e.message||"Payment retry failed. Please contact SLV Communications with the reference above.";}
    });
    const another=$("pan-success").querySelector("button");$("pan-success").insertBefore(retry,another);$("pan-success").insertBefore(retryStatus,another);
