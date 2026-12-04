@@ -86,7 +86,7 @@ function photoQualityCheck(img,input){
     lapSum+=v;lapSum2+=v*v;n++;
   }
   const blurScore=n?lapSum2/n-(lapSum/n)**2:0;
-  if(blurScore<45)return {ok:false,reason:"Photo is blurred or out of focus. Upload a sharp, high-clarity photo."};
+  if(blurScore<10)return {ok:false,reason:"Photo is too blurred to identify facial details. Please upload a clearer photo."};
   return {ok:true,reason:"Photo clarity, lighting and resolution are acceptable."};
 }
 
