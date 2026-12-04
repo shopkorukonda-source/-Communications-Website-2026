@@ -216,4 +216,47 @@ async function checkPhoto(file){const status=$("pan-face-status"),preview=$("app
 for(const slot of slots){const input=$(slot);if(!input)continue;input.addEventListener("change",async()=>{const file=input.files?.[0];selected[slot]=file||null;$(slot+"_state").textContent=file?file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB":"Not selected";if(file&&file.size>maxBytes){msg.textContent="Each file must be 8 MB or smaller.";input.value="";selected[slot]=null;$(slot+"_state").textContent="File too large";return}if(file&&slot==="applicant_photo")await checkPhoto(file);if(file&&slot==="dob_proof")await verifyDobProof(file);if(file&&(slot==="aadhaar_front"||slot==="aadhaar_back"))await verifyAadhaarClarity(file,slot);});}
 function uploadMetadata(){return slots.filter(s=>selected[s]).map(s=>({slot:s,type:selected[s].type,size:selected[s].size}));}
 async function uploadOne(info,upload){const file=selected[info.slot];const {data,error}=await db.storage.from("pan-private-documents").uploadToSignedUrl(upload.path,upload.token,file,{contentType:file.type,upsert:false});if(error)throw new Error("Upload failed for "+info.slot+": "+error.message);return {slot:info.slot,path:upload.path};}
-form.addEventListener("submit",async e=>{e.preventDefault();msg.textContent="";if(!form.reportValidity())return;if(faceState.checking||!faceState.valid){msg.textContent="Please upload a straight, front-facing applicant photo and pass the face check.";return}const minor=ageIsMinor($("pan-dob").value);if(minor&&!selected.guardian_signature){msg.textContent="Please upload parent / guardian signature for a minor applicant.";return}if(!minor&&!selected.applicant_signature){msg.textContent="Please upload applicant signature.";return}if(!minor&&!selected.dob_proof){msg.textContent="Please upload date of birth proof for an adult applicant.";return}if(!selected.aadhaar_front){msg.textContent="Please upload Aadhaar.";return}if(documentChecks.aadhaar_front.checking||!documentChecks.aadhaar_front.valid){msg.textContent="Please upload a clear Aadhaar document and complete verification.";return}if(aadhaarNeedsBack&&(!selected.aadhaar_back||documentChecks.aadhaar_back.checking||!documentChecks.aadhaar_back.valid)){msg.textContent="This looks like a pocket-size Aadhaar card. Please upload its back side and ensure both Aadhaar numbers match.";return}if(!minor&&(documentChecks.dob_proof.checking||!documentChecks.dob_proof.valid)){msg.textContent="Upload a DOB proof with a clearly readable full date of birth matching the application DOB.";return}const formData=new FormData(form),payload=Object.fromEntries(formData.entries());if(!payload.consent){msg.textContent="Please confirm the declaration.";return}delete payload.consent;payload.is_minor=minor;for(const k of ["notes","father_name","mother_name","guardian_email","guardian_address"])payload[k]=String(payload[k]||"").trim()||null;payload.mobile=String(payload.mobile).replace(/\D/g,"");payload.applicant_name=String(payload.applicant_name).trim();if(minor)payload.guardian_mobile=String(payload.guardian_mobile).replace(/\D/g,"");const meta=uploadMetadata();btn.disabled=true;btn.textContent="PREPARING SECURE UPLOAD…";try{const {data:prep,error:prepError}=await db.functions.invoke("pan-intake",{body:{action:"prepare",payload,files:meta}});if(prepError||!prep?.uploads)throw new Error(prep?.error||prepError?.message||"Could not start secure upload.");const uploaded=[];for(const info of meta){const target=prep.uploads.find(x=>x.slot===info.slot);if(!target)throw new Error("Secure upload token missing for "+info.slot);btn.textContent="UPLOADING "+(uploaded.length+1)+"/"+meta.length+"…";uploaded.push(await uploadOne(info,target));}btn.textContent="FINALISING APPLICATION…";const {data:done,error:finishError}=await db.functions.invoke("pan-intake",{body:{action:"finalize",id:prep.id,files:uploaded}});if(finishError||!done?.success)throw new Error(done?.error||finishError?.message||"Could not confirm document uploads.");form.hidden=true;$("pan-success").hidden=false;$("pan-reference").textContent=done.reference_no||prep.reference_no||"SLV PAN REQUEST";}catch(err){console.error(err);msg.textContent=err.message||"Submission failed. Please retry or contact SLV.";btn.disabled=false;btn.innerHTML='SUBMIT PAN REQUEST <span>→</span>';}});
+form.addEventListener("submit",async e=>{
+ e.preventDefault();msg.textContent="";
+ if(!form.reportValidity())return;
+ if(faceState.checking||!faceState.valid){msg.textContent="Please upload a straight, front-facing applicant photo and pass the face check.";return}
+ const minor=ageIsMinor($("pan-dob").value);
+ if(minor&&!selected.guardian_signature){msg.textContent="Please upload parent / guardian signature for a minor applicant.";return}
+ if(!minor&&!selected.applicant_signature){msg.textContent="Please upload applicant signature.";return}
+ if(!minor&&!selected.dob_proof){msg.textContent="Please upload date of birth proof for an adult applicant.";return}
+ if(!selected.aadhaar_front){msg.textContent="Please upload Aadhaar.";return}
+ if(documentChecks.aadhaar_front.checking||!documentChecks.aadhaar_front.valid){msg.textContent="Please upload a clear Aadhaar document and complete verification.";return}
+ if(aadhaarNeedsBack&&(!selected.aadhaar_back||documentChecks.aadhaar_back.checking||!documentChecks.aadhaar_back.valid)){msg.textContent="This looks like a pocket-size Aadhaar card. Please upload the back side and ensure both Aadhaar numbers match.";return}
+ if(!minor&&(documentChecks.dob_proof.checking||!documentChecks.dob_proof.valid)){msg.textContent="Upload a DOB proof with a clearly readable full date of birth matching the application DOB.";return}
+ const formData=new FormData(form),payload=Object.fromEntries(formData.entries());
+ if(!payload.consent){msg.textContent="Please confirm the declaration.";return}
+ delete payload.consent;payload.is_minor=minor;
+ for(const k of ["notes","father_name","mother_name","guardian_email","guardian_address"])payload[k]=String(payload[k]||"").trim()||null;
+ payload.mobile=String(payload.mobile).replace(/\D/g,"");payload.applicant_name=String(payload.applicant_name).trim();
+ if(minor)payload.guardian_mobile=String(payload.guardian_mobile).replace(/\D/g,"");
+ const meta=uploadMetadata();btn.disabled=true;btn.textContent="PREPARING SECURE UPLOAD…";
+ try{
+  const {data:prep,error:prepError}=await db.functions.invoke("pan-intake",{body:{action:"prepare",payload,files:meta}});
+  if(prepError||!prep?.uploads)throw new Error(prep?.error||prepError?.message||"Could not start secure upload.");
+  const uploaded=[];
+  for(const info of meta){const target=prep.uploads.find(x=>x.slot===info.slot);if(!target)throw new Error("Secure upload token missing for "+info.slot);btn.textContent="UPLOADING "+(uploaded.length+1)+"/"+meta.length+"…";uploaded.push(await uploadOne(info,target));}
+  btn.textContent="FINALISING APPLICATION…";
+  const {data:done,error:finishError}=await db.functions.invoke("pan-intake",{body:{action:"finalize",id:prep.id,files:uploaded}});
+  if(finishError||!done?.success)throw new Error(done?.error||finishError?.message||"Could not confirm document uploads.");
+
+  const serviceMap={new_pan:"pan_new",correction:"pan_correction",reprint:"pan_reprint"};
+  const serviceCode=serviceMap[payload.request_type];
+  if(!serviceCode)throw new Error("Selected PAN service is not supported for online payment.");
+  btn.textContent="CREATING SECURE PAYMENT…";
+  const {data:payment,error:paymentError}=await db.functions.invoke("cashfree-payments",{
+   body:{action:"create_order",reference_id:prep.id,service_code:serviceCode}
+  });
+  if(paymentError||!payment?.payment_session_id)throw new Error(payment?.error||paymentError?.message||"Application saved, but payment could not be started. Please contact SLV Communications with reference "+(done.reference_no||prep.reference_no||prep.id)+".");
+  const cashfree=await window.Cashfree({mode:"sandbox"});
+  btn.textContent="OPENING CASHFREE CHECKOUT…";
+  await cashfree.checkout({paymentSessionId:payment.payment_session_id,redirectTarget:"_self"});
+ }catch(err){
+  console.error(err);msg.textContent=err.message||"Submission failed. Please retry or contact SLV.";
+  btn.disabled=false;btn.innerHTML='SUBMIT PAN REQUEST <span>→</span>';
+ }
+});
