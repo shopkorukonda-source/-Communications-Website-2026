@@ -2,7 +2,7 @@ import {createClient} from "https://esm.sh/@supabase/supabase-js@2.57.0";
 import {FaceLandmarker,PoseLandmarker,FilesetResolver} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 const db=createClient("https://fvjtbefsuzhrjimpmdop.supabase.co","sb_publishable_ntLQ0BhfjcRnkxjt6xmRAQ_tBl5LtGD");
 const $=id=>document.getElementById(id),form=$("pan-customer-form"),msg=$("pan-form-message"),btn=$("pan-submit-btn");
-const selected={},faceState={valid:false,checking:false};let detector=null,poseDetector=null;
+const selected={},faceState={valid:false,checking:false};let detector=null,poseDetector=null,finalizedRequestId="",finalizedServiceCode="";
 const slots=["applicant_photo","applicant_signature","dob_proof","aadhaar_front","aadhaar_back","guardian_signature","supporting_doc_1","supporting_doc_2","supporting_doc_3"];
 const maxBytes=8*1024*1024;
 function ageIsMinor(dob){if(!dob)return false;const d=new Date(dob+"T00:00:00"),now=new Date();const cut=new Date(now.getFullYear()-18,now.getMonth(),now.getDate());return d>cut;}
@@ -247,6 +247,7 @@ form.addEventListener("submit",async e=>{
 
   const serviceMap={new_pan:"pan_new",correction:"pan_correction",reprint:"pan_reprint"};
   const serviceCode=serviceMap[payload.request_type];
+  finalizedRequestId=prep.id;finalizedServiceCode=serviceCode;
   if(!serviceCode)throw new Error("Selected PAN service is not supported for online payment.");
   btn.textContent="CREATING SECURE PAYMENT…";
   const {data:payment,error:paymentError}=await db.functions.invoke("cashfree-payments",{
@@ -262,7 +263,18 @@ form.addEventListener("submit",async e=>{
    form.hidden=true;$("pan-success").hidden=false;$("pan-reference").textContent=applicationReference;
    $("#pan-success h2").textContent="Application registered — payment pending";
    $("#pan-success p").textContent="Your details and documents are safely received by SLV Communications, but payment has not been confirmed. Please contact SLV Communications with the reference number below. Do not submit the same application again.";
-   $("#pan-success .pan-success-note").textContent="Payment status: not paid / pending. Your application is not treated as paid or completed until Cashfree verification succeeds.";
+   $("#pan-success .pan-success-note").textContent="Payment status: not paid / pending. Your application is not treated as paid or completed until Cashfree verification succeeds."; 
+   const retry=document.createElement("button");retry.type="button";retry.className="pan-action";retry.textContent="RETRY PAYMENT";
+   const retryStatus=document.createElement("p");retryStatus.className="pan-success-note";retryStatus.setAttribute("role","status");
+   retry.addEventListener("click",async()=>{
+    retry.disabled=true;retry.textContent="CHECKING PREVIOUS PAYMENT…";retryStatus.textContent="Checking the earlier Cashfree order before creating another payment attempt."; 
+    try{
+     const {data:retryPayment,error:retryError}=await db.functions.invoke("cashfree-payments",{body:{action:"create_order",reference_id:finalizedRequestId,service_code:finalizedServiceCode}});
+     if(retryError||!retryPayment?.payment_session_id)throw new Error(retryPayment?.error||retryError?.message||"Payment could not be resumed. No new application was created.");
+     const cf=await window.Cashfree({mode:"sandbox"});await cf.checkout({paymentSessionId:retryPayment.payment_session_id,redirectTarget:"_self"});
+    }catch(e){retry.disabled=false;retry.textContent="RETRY PAYMENT";retryStatus.textContent=e.message||"Payment retry failed. Please contact SLV Communications with the reference above.";}
+   });
+   const another=$("pan-success").querySelector("button");$("pan-success").insertBefore(retry,another);$("pan-success").insertBefore(retryStatus,another);
    return;
   }
   msg.textContent=err.message||"Submission failed. Please retry or contact SLV.";
