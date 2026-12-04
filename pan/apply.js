@@ -253,6 +253,9 @@ async function verifyAadhaarClarity(file,slot){
   }
   if(!number)throw new Error("A clear, complete 12-digit Aadhaar number could not be read. Retake the Aadhaar image without blur or glare.");
   if(slot==="aadhaar_front"){
+   const enteredNumber=String($("entered_aadhaar_number")?.value||"").replace(/\D/g,"");
+   if(enteredNumber.length!==12)throw new Error("Enter the applicant's 12-digit Aadhaar number in the form before uploading the document.");
+   if(number!==enteredNumber)throw new Error("AADHAAR NUMBER MISMATCH — the number on the uploaded Aadhaar does not match the number entered in the form.");
    aadhaarFrontNumber=number;
    documentChecks.aadhaar_back.valid=false;
    selected.aadhaar_back=null;$("aadhaar_back").value="";
@@ -403,6 +406,7 @@ form.addEventListener("submit",async e=>{
  if(aadhaarNeedsBack&&(!selected.aadhaar_back||documentChecks.aadhaar_back.checking||!documentChecks.aadhaar_back.valid)){msg.textContent="This looks like a pocket-size Aadhaar card. Please upload the back side and ensure both Aadhaar numbers match.";return}
  if(!minor&&(documentChecks.dob_proof.checking||!documentChecks.dob_proof.valid)){msg.textContent="Upload a DOB proof with a clearly readable full date of birth matching the application DOB.";return}
  const formData=new FormData(form),payload=Object.fromEntries(formData.entries());
+ delete payload.entered_aadhaar_number; // Keep Aadhaar number only in memory for matching; do not submit or store it.
  if(!payload.consent){msg.textContent="Please confirm the declaration.";return}
  delete payload.consent;payload.is_minor=minor;
  for(const k of ["notes","father_name","mother_name","guardian_email","guardian_address"])payload[k]=String(payload[k]||"").trim()||null;
