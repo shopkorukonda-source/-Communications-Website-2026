@@ -347,7 +347,7 @@ $("photo-crop-confirm").addEventListener("click",()=>{
  const slot=activeCropSlot,isSignature=slot==="applicant_signature"||slot==="guardian_signature";
  const canvas=photoCropper.getCroppedCanvas(isSignature?{maxWidth:1600,maxHeight:1000,imageSmoothingEnabled:true,imageSmoothingQuality:"high",fillColor:"#ffffff"}:{width:700,height:900,imageSmoothingEnabled:true,imageSmoothingQuality:"high",fillColor:"#ffffff"});
  if(!canvas){msg.textContent="Could not crop this image. Please adjust the frame and try again.";return;}
- canvas.toBlob(blob=>{
+ canvas.toBlob(async blob=>{
   if(!blob){msg.textContent="Could not prepare the cropped image. Please try again.";return;}
   if(isSignature){
    const signatureCheck=await validateSignatureCanvas(canvas);
