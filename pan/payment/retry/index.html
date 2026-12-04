@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resume PAN Payment | SLV Communications</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f8;color:#18323b;font-family:Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}
+main{width:min(100%,520px);background:#fff;border:1px solid #dce7e9;border-radius:18px;padding:30px;box-shadow:0 12px 36px #173b4812}
+h1{font-size:25px;margin:0 0 10px;color:#123b45}p{line-height:1.55;color:#52666c}
+label{display:block;font-weight:700;margin:22px 0 8px}input{width:100%;padding:14px;border:1px solid #cbd8dc;border-radius:9px;font-size:15px}
+button{width:100%;margin-top:16px;padding:15px;border:0;border-radius:9px;background:#087e83;color:white;font-weight:700;font-size:15px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}#status{margin-top:16px;white-space:pre-wrap;font-size:14px}.note{font-size:13px;background:#f3f8f8;padding:12px;border-radius:8px}
+a{color:#087e83}
+</style>
+</head>
+<body><main>
+<h1>Resume PAN Payment</h1>
+<p>Enter the SLV PAN reference number you received after submitting your application. This page checks the previous Cashfree order before attempting another payment.</p>
+<label for="reference">SLV PAN Reference Number</label>
+<input id="reference" autocomplete="off" spellcheck="false" value="SLV-PAN-2026-324D87CA0A88B8A07236701B">
+<button id="pay">CHECK & CONTINUE TO PAYMENT</button>
+<div id="status" role="status" aria-live="polite"></div>
+<p class="note">Do not submit a new PAN application. Do not pay again if your bank or UPI app already shows a successful debit. Payment is treated as complete only after Cashfree verification.</p>
+<p><a href="/pan/apply/">Back to PAN services</a></p>
+</main>
+<script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+<script type="module">
+import {createClient} from "https://esm.sh/@supabase/supabase-js@2.57.0";
+const db=createClient("https://fvjtbefsuzhrjimpmdop.supabase.co","sb_publishable_ntLQ0BhfjcRnkxjt6xmRAQ_tBl5LtGD");
+const btn=document.getElementById("pay"),status=document.getElementById("status"),input=document.getElementById("reference");
+btn.addEventListener("click",async()=>{
+ const reference_no=input.value.trim().toUpperCase();
+ if(!/^SLV-PAN-2026-[A-F0-9]{24}$/.test(reference_no)){status.textContent="Please enter a valid SLV PAN reference number.";return;}
+ btn.disabled=true;status.textContent="Checking the previous Cashfree order. Please wait…";
+ try{
+  const {data,error}=await db.functions.invoke("cashfree-payments",{body:{action:"resume_payment",reference_no}});
+  if(error||!data?.payment_session_id)throw new Error(data?.error||error?.message||"Could not resume payment. Please contact SLV Communications with your reference number.");
+  status.textContent="Previous order checked. Opening Cashfree Sandbox checkout…";
+  const cashfree=await window.Cashfree({mode:"sandbox"});
+  await cashfree.checkout({paymentSessionId:data.payment_session_id,redirectTarget:"_self"});
+ }catch(e){status.textContent=e.message||"Payment could not be resumed. No new PAN application was created.";btn.disabled=false;}
+});
+</script>
+</body></html>
