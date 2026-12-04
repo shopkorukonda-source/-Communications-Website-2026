@@ -223,8 +223,22 @@ function closePhotoCropper(clearInput=false){
 function openPhotoCropper(file){
  if(!window.Cropper){msg.textContent="Photo crop tool could not load. Check your internet and try again.";return;}
  const image=$("photo-crop-image"),modal=$("photo-crop-modal");
- cropSourceUrl=URL.createObjectURL(file);image.src=cropSourceUrl;modal.classList.add("open");
- image.onload=()=>{if(photoCropper)photoCropper.destroy();photoCropper=new window.Cropper(image,{aspectRatio:7/9,viewMode:1,dragMode:"move",autoCropArea:.9,restore:false, guides:true,center:true,highlight:false,background:false, movable:true,zoomable:true,rotatable:false,scalable:false, responsive:true,checkOrientation:true});};
+ if(photoCropper){photoCropper.destroy();photoCropper=null;}
+ if(cropSourceUrl){URL.revokeObjectURL(cropSourceUrl);cropSourceUrl="";}
+ cropSourceUrl=URL.createObjectURL(file);
+ image.onload=()=>{
+  try{
+   photoCropper=new window.Cropper(image,{
+    aspectRatio:7/9,viewMode:1,dragMode:"crop",autoCropArea:.65,restore:false,
+    guides:true,center:true,highlight:false,background:false,
+    movable:true,zoomable:true,cropBoxMovable:true,cropBoxResizable:true,
+    toggleDragModeOnDblclick:true,rotatable:false,scalable:false,responsive:true,checkOrientation:true
+   });
+   modal.classList.add("open");
+  }catch(error){console.error("Photo cropper failed:",error);msg.textContent="Could not open the photo crop tool. Please reload and try again.";}
+ };
+ image.onerror=()=>{msg.textContent="Could not load this photo. Please choose another image.";};
+ image.src=cropSourceUrl;
 }
 $("photo-crop-cancel").addEventListener("click",()=>closePhotoCropper(true));
 $("photo-crop-confirm").addEventListener("click",()=>{
