@@ -118,7 +118,7 @@ async function filePagesForCheck(file,maxPages=3){
 }
 function assessDocumentCanvas(canvas){
  const w=canvas.width,h=canvas.height;
- if(w<600||h<350)return {ok:false,reason:"Document resolution is too low. Upload a larger, clearer scan or photo."};
+ if(Math.min(w,h)<160||w*h<70000)return {ok:false,reason:"Aadhaar image is too small to read. Upload a larger image or take the photo closer, keeping the full card visible."};
  const scale=Math.min(1,700/Math.max(w,h)),cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale)),sample=document.createElement("canvas");
  sample.width=cw;sample.height=ch;const ctx=sample.getContext("2d",{willReadFrequently:true});ctx.drawImage(canvas,0,0,cw,ch);
  const d=ctx.getImageData(0,0,cw,ch).data,g=new Float32Array(cw*ch);let sum=0,sum2=0;
