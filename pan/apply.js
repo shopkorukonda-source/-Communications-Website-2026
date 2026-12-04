@@ -234,7 +234,7 @@ form.addEventListener("submit",async e=>{
  for(const k of ["notes","father_name","mother_name","guardian_email","guardian_address"])payload[k]=String(payload[k]||"").trim()||null;
  payload.mobile=String(payload.mobile).replace(/\D/g,"");payload.applicant_name=String(payload.applicant_name).trim();
  if(minor)payload.guardian_mobile=String(payload.guardian_mobile).replace(/\D/g,"");
- const meta=uploadMetadata();btn.disabled=true;btn.textContent="PREPARING SECURE UPLOAD…";
+ const meta=uploadMetadata();let applicationFinalized=false,applicationReference="";btn.disabled=true;btn.textContent="PREPARING SECURE UPLOAD…";
  try{
   const {data:prep,error:prepError}=await db.functions.invoke("pan-intake",{body:{action:"prepare",payload,files:meta}});
   if(prepError||!prep?.uploads)throw new Error(prep?.error||prepError?.message||"Could not start secure upload.");
@@ -243,6 +243,7 @@ form.addEventListener("submit",async e=>{
   btn.textContent="FINALISING APPLICATION…";
   const {data:done,error:finishError}=await db.functions.invoke("pan-intake",{body:{action:"finalize",id:prep.id,files:uploaded}});
   if(finishError||!done?.success)throw new Error(done?.error||finishError?.message||"Could not confirm document uploads.");
+  applicationFinalized=true;applicationReference=done.reference_no||prep.reference_no||prep.id;
 
   const serviceMap={new_pan:"pan_new",correction:"pan_correction",reprint:"pan_reprint"};
   const serviceCode=serviceMap[payload.request_type];
@@ -256,7 +257,15 @@ form.addEventListener("submit",async e=>{
   btn.textContent="OPENING CASHFREE CHECKOUT…";
   await cashfree.checkout({paymentSessionId:payment.payment_session_id,redirectTarget:"_self"});
  }catch(err){
-  console.error(err);msg.textContent=err.message||"Submission failed. Please retry or contact SLV.";
+  console.error(err);
+  if(applicationFinalized){
+   form.hidden=true;$("pan-success").hidden=false;$("pan-reference").textContent=applicationReference;
+   $("#pan-success h2").textContent="Application registered — payment pending";
+   $("#pan-success p").textContent="Your details and documents are safely received by SLV Communications, but payment has not been confirmed. Please contact SLV Communications with the reference number below. Do not submit the same application again.";
+   $("#pan-success .pan-success-note").textContent="Payment status: not paid / pending. Your application is not treated as paid or completed until Cashfree verification succeeds.";
+   return;
+  }
+  msg.textContent=err.message||"Submission failed. Please retry or contact SLV.";
   btn.disabled=false;btn.innerHTML='SUBMIT PAN REQUEST <span>→</span>';
  }
 });
