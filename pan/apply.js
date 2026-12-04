@@ -2,7 +2,7 @@ import {createClient} from "https://esm.sh/@supabase/supabase-js@2.57.0";
 import {FaceLandmarker,PoseLandmarker,FilesetResolver} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 const db=createClient("https://fvjtbefsuzhrjimpmdop.supabase.co","sb_publishable_ntLQ0BhfjcRnkxjt6xmRAQ_tBl5LtGD");
 const $=id=>document.getElementById(id),form=$("pan-customer-form"),msg=$("pan-form-message"),btn=$("pan-submit-btn");
-const selected={},faceState={valid:false,checking:false};let detector=null,poseDetector=null,finalizedRequestId="",finalizedServiceCode="";
+const selected={},faceState={valid:false,checking:false};let detector=null,poseDetector=null,finalizedRequestId="",finalizedServiceCode="",photoCropper=null,cropSourceUrl="";
 const slots=["applicant_photo","applicant_signature","dob_proof","aadhaar_front","aadhaar_back","guardian_signature","supporting_doc_1","supporting_doc_2","supporting_doc_3"];
 const maxBytes=8*1024*1024;
 function ageIsMinor(dob){if(!dob)return false;const d=new Date(dob+"T00:00:00"),now=new Date();const cut=new Date(now.getFullYear()-18,now.getMonth(),now.getDate());return d>cut;}
@@ -213,7 +213,32 @@ async function verifyAadhaarClarity(file,slot){
 }
 
 async function checkPhoto(file){const status=$("pan-face-status"),preview=$("applicant_photo_preview");faceState.valid=false;if(!file){status.textContent="Face check pending";status.className="pan-face-status";return}if(file.size>5*1024*1024){status.textContent="Photo must be 5 MB or less.";status.className="pan-face-status bad";return}status.textContent="Checking face… please wait";status.className="pan-face-status";faceState.checking=true;try{const img=new Image(),url=URL.createObjectURL(file);await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url});const landmarker=await getDetector(),result=landmarker.detect(img),check=faceCheck(result.faceLandmarks,img.naturalWidth,img.naturalHeight),poseCheck=check.ok?headShouldersCheck(img,result.faceLandmarks,(await (await getPoseDetector()).detect(img)).landmarks):{ok:false},quality=check.ok&&poseCheck.ok?photoQualityCheck(img,result.faceLandmarks):{ok:false};URL.revokeObjectURL(url);if(check.ok&&!poseCheck.ok){status.textContent="✕ "+poseCheck.reason;status.className="pan-face-status bad";$("applicant_photo").value="";$("applicant_photo_state").textContent="Rejected — not a passport-style head-and-shoulders photo";return}if(check.ok&&!quality.ok){status.textContent="✕ "+quality.reason;status.className="pan-face-status bad";$("applicant_photo").value="";$("applicant_photo_state").textContent="Rejected — photo clarity is insufficient";return}if(check.ok){faceState.valid=true;preview.src=URL.createObjectURL(file);preview.style.display="block";status.textContent="✓ "+check.reason;status.className="pan-face-status ok"}else{status.textContent="✕ "+check.reason;status.className="pan-face-status bad";$("applicant_photo").value="";$("applicant_photo_state").textContent="Rejected — please choose another photo";}}catch(e){console.error(e);status.textContent="Face check could not run. Check internet and choose the photo again.";status.className="pan-face-status bad";$("applicant_photo").value="";$("applicant_photo_state").textContent="Face check failed";}finally{faceState.checking=false;}}
-for(const slot of slots){const input=$(slot);if(!input)continue;input.addEventListener("change",async()=>{const file=input.files?.[0];selected[slot]=file||null;$(slot+"_state").textContent=file?file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB":"Not selected";if(file&&file.size>maxBytes){msg.textContent="Each file must be 8 MB or smaller.";input.value="";selected[slot]=null;$(slot+"_state").textContent="File too large";return}if(file&&slot==="applicant_photo")await checkPhoto(file);if(file&&slot==="dob_proof")await verifyDobProof(file);if(file&&(slot==="aadhaar_front"||slot==="aadhaar_back"))await verifyAadhaarClarity(file,slot);});}
+function closePhotoCropper(clearInput=false){
+ const modal=$("photo-crop-modal"),input=$("applicant_photo");
+ if(photoCropper){photoCropper.destroy();photoCropper=null;}
+ modal.classList.remove("open");
+ if(cropSourceUrl){URL.revokeObjectURL(cropSourceUrl);cropSourceUrl="";}
+ if(clearInput){input.value="";selected.applicant_photo=null;$("applicant_photo_state").textContent="Not selected";$("pan-face-status").textContent="Face check pending";$("pan-face-status").className="pan-face-status";$("applicant_photo_preview").style.display="none";faceState.valid=false;}
+}
+function openPhotoCropper(file){
+ if(!window.Cropper){msg.textContent="Photo crop tool could not load. Check your internet and try again.";return;}
+ const image=$("photo-crop-image"),modal=$("photo-crop-modal");
+ cropSourceUrl=URL.createObjectURL(file);image.src=cropSourceUrl;modal.classList.add("open");
+ image.onload=()=>{if(photoCropper)photoCropper.destroy();photoCropper=new window.Cropper(image,{aspectRatio:7/9,viewMode:1,dragMode:"move",autoCropArea:.9,restore:false, guides:true,center:true,highlight:false,background:false, movable:true,zoomable:true,rotatable:false,scalable:false, responsive:true,checkOrientation:true});};
+}
+$("photo-crop-cancel").addEventListener("click",()=>closePhotoCropper(true));
+$("photo-crop-confirm").addEventListener("click",()=>{
+ if(!photoCropper)return;
+ const canvas=photoCropper.getCroppedCanvas({width:700,height:900,imageSmoothingEnabled:true,imageSmoothingQuality:"high",fillColor:"#ffffff"});
+ if(!canvas){msg.textContent="Could not crop this image. Please choose another photo.";return;}
+ canvas.toBlob(async blob=>{
+  if(!blob){msg.textContent="Could not prepare the cropped photo. Please try again.";return;}
+  const original=$("applicant_photo").files?.[0],cropped=new File([blob],(original?.name||"applicant-photo").replace(/\\.[^.]+$/,"")+"_cropped.jpg",{type:"image/jpeg",lastModified:Date.now()});
+  selected.applicant_photo=cropped;$("applicant_photo_state").textContent="Cropped photo · "+(cropped.size/1024/1024).toFixed(2)+" MB";
+  closePhotoCropper(false);await checkPhoto(cropped);
+ }, "image/jpeg",.92);
+});
+for(const slot of slots){const input=$(slot);if(!input)continue;input.addEventListener("change",async()=>{const file=input.files?.[0];selected[slot]=file||null;$(slot+"_state").textContent=file?file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB":"Not selected";if(file&&file.size>maxBytes){msg.textContent="Each file must be 8 MB or smaller.";input.value="";selected[slot]=null;$(slot+"_state").textContent="File too large";return}if(file&&slot==="applicant_photo"){faceState.valid=false;openPhotoCropper(file);return}if(file&&slot==="dob_proof")await verifyDobProof(file);if(file&&(slot==="aadhaar_front"||slot==="aadhaar_back"))await verifyAadhaarClarity(file,slot);});}
 function uploadMetadata(){return slots.filter(s=>selected[s]).map(s=>({slot:s,type:selected[s].type,size:selected[s].size}));}
 async function uploadOne(info,upload){const file=selected[info.slot];const {data,error}=await db.storage.from("pan-private-documents").uploadToSignedUrl(upload.path,upload.token,file,{contentType:file.type,upsert:false});if(error)throw new Error("Upload failed for "+info.slot+": "+error.message);return {slot:info.slot,path:upload.path};}
 form.addEventListener("submit",async e=>{
