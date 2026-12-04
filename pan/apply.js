@@ -221,16 +221,9 @@ async function verifyAadhaarClarity(file,slot){
   const pages=await filePagesForCheck(file,1),quality=assessDocumentCanvas(pages[0]);
   if(!quality.ok)throw new Error(quality.reason);
   const worker=await getOcrWorker(),ocr=await worker.recognize(pages[0]),text=String(ocr.data.text||"");
-  const normalized=text.toLowerCase().replace(/[|!]/g,"i").replace(/[^a-z0-9]+/g," ");
   const number=extractAadhaarNumber(text);
-  const aadhaarMarker=/\baad+h?a?r\b|\baadhar\b|\buidai\b|unique identification|government of india|mera aadhaar|my aadhaar/.test(normalized);
-  const addressCue=/\b(address|s\s*\/?\s*o|w\s*\/?\s*o|d\s*\/?\s*o|c\s*\/?\s*o|house|village|street|district|mandal|road|pin\s*code)\b/i.test(text);
-  const hasPin=/\b[1-9][0-9]{5}\b/.test(text);
-  const hasDobOrGender=/\b(dob|date of birth|year of birth|male|female)\b/i.test(text);
-  // Aadhaar back-side layouts may omit the word Aadhaar; verify the same 12-digit number instead.
-  // On the front, allow OCR-tolerant identification when the 12-digit number and address-card cues are present.
-  if(slot==="aadhaar_front"&&!aadhaarMarker&&!(number&&((addressCue&&hasPin)||(hasDobOrGender&&/government of india/.test(normalized)))))
-   throw new Error("Aadhaar text could not be read clearly. Upload the Aadhaar front side straight, with the number and Aadhaar heading visible.");
+  // Do not reject only because OCR failed to recognize the printed Aadhaar heading.
+  // The front side is validated using the entered 12-digit number and applicant-name match below.
    if(slot==="aadhaar_front"){
     const expectedName=form.elements.namedItem("applicant_name")?.value||"";
     if(!expectedName.trim())throw new Error("Enter the applicant's full name before uploading Aadhaar.");
@@ -248,7 +241,7 @@ async function verifyAadhaarClarity(file,slot){
    const addressStatus=$("aadhaar_address_status");
    if(addressStatus)addressStatus.textContent="✓ Address detected from Aadhaar. Please review and correct if needed.";
   }
-  if(!number)throw new Error("A clear, complete 12-digit Aadhaar number could not be read. Retake the Aadhaar image without blur or glare.");
+  if(!number)throw new Error("The 12-digit Aadhaar number could not be read clearly. Upload a sharper, straight image showing all digits.");
   if(slot==="aadhaar_front"){
    const enteredNumber=String($("entered_aadhaar_number")?.value||"").replace(/\D/g,"");
    if(enteredNumber.length!==12)throw new Error("Enter the applicant's 12-digit Aadhaar number in the form before uploading the document.");
