@@ -289,6 +289,24 @@ async function checkPhoto(file){
   faceState.checking=false;
  }
 }
+async function validateSignatureCanvas(canvas){
+ const ctx=canvas.getContext("2d",{willReadFrequently:true}),w=canvas.width,h=canvas.height;
+ if(!w||!h)return {ok:false,reason:"Signature image is empty. Upload a clear handwritten signature."};
+ const data=ctx.getImageData(0,0,w,h).data;let ink=0;
+ for(let i=0;i<data.length;i+=4){if((.299*data[i]+.587*data[i+1]+.114*data[i+2])<205)ink++;}
+ const ratio=ink/(w*h);
+ if(ratio<0.0015)return {ok:false,reason:"No clear signature detected. Sign with a dark pen on plain white paper and upload again."};
+ if(ratio>0.32)return {ok:false,reason:"Signature area contains too much dark content. Crop only the handwritten signature."};
+ try{
+  const worker=await getOcrWorker(),ocr=await worker.recognize(canvas);
+  const raw=String(ocr.data.text||"").trim(),letters=raw.replace(/[^A-Za-z]/g,""),confidence=Number(ocr.data.confidence||0);
+  // Reject only when OCR confidently identifies a block of uppercase printed letters.
+  // Unreadable cursive signatures are not rejected solely because OCR cannot read them.
+  if(letters.length>=3&&letters===letters.toUpperCase()&&confidence>=65&&/^[A-Z0-9\s.,'-]+$/.test(raw))
+   return {ok:false,reason:"Typed or block-capital letters are not accepted as a signature. Please upload your handwritten signature in normal cursive style."};
+ }catch(error){console.warn("Signature OCR check unavailable:",error);}
+ return {ok:true};
+}
 function closePhotoCropper(clearInput=false){
  const modal=$("photo-crop-modal"),slot=activeCropSlot,input=$(slot);
  if(photoCropper){photoCropper.destroy();photoCropper=null;}
@@ -331,6 +349,10 @@ $("photo-crop-confirm").addEventListener("click",()=>{
  if(!canvas){msg.textContent="Could not crop this image. Please adjust the frame and try again.";return;}
  canvas.toBlob(blob=>{
   if(!blob){msg.textContent="Could not prepare the cropped image. Please try again.";return;}
+  if(isSignature){
+   const signatureCheck=await validateSignatureCanvas(canvas);
+   if(!signatureCheck.ok){msg.textContent=signatureCheck.reason;return;}
+  }
   const original=$(slot).files?.[0],cropped=new File([blob],(original?.name||slot).replace(/\.[^.]+$/,"")+"_cropped.jpg",{type:"image/jpeg",lastModified:Date.now()});
   selected[slot]=cropped;$(slot+"_state").textContent="✓ Cropped "+(isSignature?"signature":"photo")+" · "+(cropped.size/1024/1024).toFixed(2)+" MB";
   if(isSignature){const preview=$(slot+"_preview");if(preview){preview.src=URL.createObjectURL(cropped);preview.style.display="block";}}
