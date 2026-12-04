@@ -36,7 +36,7 @@ btn.addEventListener("click",async()=>{
   const {data,error}=await db.functions.invoke("cashfree-payments",{body:{action:"resume_payment",reference_no}});
   if(error||!data?.payment_session_id)throw new Error(data?.error||error?.message||"Could not resume payment. Please contact SLV Communications with your reference number.");
   status.textContent="Previous order checked. Opening Cashfree Sandbox checkout…";
-  const cashfree=await window.Cashfree({mode:"sandbox"});
+  const cashfree=await window.Cashfree({mode:data.environment==="production"?"production":"sandbox"});
   await cashfree.checkout({paymentSessionId:data.payment_session_id,redirectTarget:"_self"});
  }catch(e){status.textContent=e.message||"Payment could not be resumed. No new PAN application was created.";btn.disabled=false;}
 });
