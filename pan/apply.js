@@ -180,6 +180,23 @@ function extractAadhaarNumber(text){
  }
  return found.size===1?[...found][0]:null;
 }
+function detectAadhaarAddress(rawText){
+ const lines=String(rawText||"").split(/\\r?\\n/).map(x=>x.replace(/\\s+/g," ").trim()).filter(Boolean);
+ const pinMatch=String(rawText||"").match(/\\b[1-9][0-9]{5}\\b/g);
+ const pincode=pinMatch?.[pinMatch.length-1]||"";
+ if(!pincode)return null;
+ const pinLine=lines.findIndex(line=>line.includes(pincode));
+ if(pinLine<0)return null;
+ const addressCue=/\\b(address|s\\s*\\/?\\s*o|w\\s*\\/?\\s*o|d\\s*\\/?\\s*o|c\\s*\\/?\\s*o|h\\.?\\s*no|house|village|street|road|mandal|district|colony|nagar|post)\\b/i;
+ let start=Math.max(0,pinLine-7);
+ for(let i=pinLine;i>=Math.max(0,pinLine-7);i--){if(addressCue.test(lines[i])){start=i;break;}}
+ const chosen=lines.slice(start,pinLine+1).filter(line=>!/^\\d{4}\\s*\\d{4}\\s*\\d{4}$/.test(line)&&!/unique identification|government of india|aadhaar|www\\./i.test(line));
+ let address=chosen.join(", ").replace(/^address\\s*[:：-]?\\s*/i,"").trim();
+ if(address.length<12)return null;
+ const stateNames=["Andhra Pradesh","Telangana","Karnataka","Tamil Nadu","Kerala","Maharashtra","Odisha","Chhattisgarh","Madhya Pradesh","Uttar Pradesh","Bihar","West Bengal","Jharkhand","Rajasthan","Gujarat","Goa","Punjab","Haryana","Himachal Pradesh","Uttarakhand","Assam","Arunachal Pradesh","Manipur","Meghalaya","Mizoram","Nagaland","Tripura","Sikkim","Delhi","Jammu and Kashmir","Ladakh"];
+ const foundState=stateNames.find(name=>new RegExp(name.replace(/\\s+/g,"\\\\s+"),"i").test(address));
+ return {address,pincode,state:foundState||""};
+}
 async function verifyAadhaarClarity(file,slot){
  const state=documentChecks[slot],status=$(slot+"_state");state.valid=false;state.checking=true;
  try{
@@ -190,6 +207,17 @@ async function verifyAadhaarClarity(file,slot){
   const aadhaarMarker=/\baadhaar\b|\baadhar\b|\buidai\b|unique identification authority/.test(normalized);
   if(!aadhaarMarker)throw new Error("This document does not appear to be Aadhaar. Upload a clear Aadhaar image.");
   const number=extractAadhaarNumber(text);
+  const detectedAddress=detectAadhaarAddress(text);
+  if(detectedAddress){
+   const addressField=form.elements.namedItem("address_line");
+   const pinField=form.elements.namedItem("pincode");
+   const stateField=form.elements.namedItem("state");
+   if(addressField&&!addressField.value.trim())addressField.value=detectedAddress.address;
+   if(pinField&&!pinField.value.trim())pinField.value=detectedAddress.pincode;
+   if(stateField&&detectedAddress.state&&(!stateField.value.trim()||stateField.value==="Andhra Pradesh"))stateField.value=detectedAddress.state;
+   const addressStatus=$("aadhaar_address_status");
+   if(addressStatus)addressStatus.textContent="✓ Address detected from Aadhaar. Please review and correct if needed.";
+  }
   if(!number)throw new Error("A clear, complete 12-digit Aadhaar number could not be read. Retake the Aadhaar image without blur or glare.");
   if(slot==="aadhaar_front"){
    aadhaarFrontNumber=number;
