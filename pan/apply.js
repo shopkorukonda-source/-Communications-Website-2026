@@ -179,15 +179,12 @@ async function verifyDobProof(file){
   const pages=await filePagesForCheck(file,3),worker=await getOcrWorker(),texts=[];
   for(let i=0;i<pages.length;i++){status.textContent=`Reading DOB proof… page ${i+1}/${pages.length}`;const result=await worker.recognize(pages[i]);texts.push(result.data.text||"");}
   const combinedText=texts.join("\n");
-  const expectedName=form.elements.namedItem("applicant_name")?.value||"";
-  if(!expectedName.trim())throw new Error("Enter the applicant's full name before uploading DOB proof.");
-  const proofName=bestNameMatch(combinedText,expectedName);
-  if(!proofName.name||proofName.score<0.75)throw new Error("NAME MISMATCH — applicant name on DOB proof does not match the application name. Check spelling or upload the correct proof.");
+  // DOB proof name may differ in spelling/format; DOB itself must match the application exactly.
   const dates=dateCandidates(combinedText);
   if(!dates.length)throw new Error("DOB not found. Upload a clear document that visibly prints the full Date of Birth (not age or birth year only).");
   if(dates.length>1)throw new Error("More than one possible date was found. Upload a clearer DOB proof where the applicant's Date of Birth is clearly labelled.");
   if(dates[0]!==expected)throw new Error(`DOB MISMATCH — document shows ${dates[0].split("-").reverse().join("/")}, but application DOB is ${expected.split("-").reverse().join("/")}. Application rejected. Correct the DOB or upload the correct proof.`);
-  state.valid=true;status.textContent="✓ Name and DOB matched with uploaded proof.";
+  state.valid=true;status.textContent="✓ Date of Birth matched with uploaded proof.";
  }catch(e){status.textContent="✕ "+e.message;const input=$("dob_proof");input.value="";selected.dob_proof=null;state.valid=false;}
  finally{state.checking=false;}
 }
