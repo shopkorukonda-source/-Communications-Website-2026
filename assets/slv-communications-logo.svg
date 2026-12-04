@@ -1,11 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" role="img" aria-labelledby="title desc">
-<title id="title">SLV Communications</title><desc id="desc">SLV Communications logo in navy, teal, purple and orange.</desc>
-<defs><linearGradient id="navy" x2="1" y2="1"><stop stop-color="#10245b"/><stop offset="1" stop-color="#07183f"/></linearGradient></defs>
-<path d="M82 188C25 83 142 20 350 20c124 0 214 14 288 42C500 24 238 30 115 198" fill="none" stroke="#0d9488" stroke-width="17" stroke-linecap="round"/>
-<path d="M118 190C40 233 76 277 236 282" fill="none" stroke="#7627b7" stroke-width="15" stroke-linecap="round"/>
-<text x="155" y="205" font-family="Arial,Helvetica,sans-serif" font-size="205" font-weight="900" font-style="italic" letter-spacing="-13" fill="url(#navy)">SLV</text>
-<path d="M635 109l24 52 62-66" fill="none" stroke="#0d9488" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-<g fill="none" stroke="#ff8a18" stroke-width="13" stroke-linecap="round"><path d="M690 28c32-30 82-30 114 0"/><path d="M704 53c24-22 61-22 85 0"/><path d="M720 77c14-13 37-13 51 0"/></g><circle cx="745" cy="96" r="8" fill="#ff8a18"/>
-<text x="450" y="257" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="49" font-weight="800" letter-spacing="7" fill="#10245b">COMMUNICATIONS</text>
-<path d="M180 276H720" stroke="#7627b7" stroke-width="5" stroke-linecap="round"/><rect x="416" y="269" width="68" height="14" rx="7" fill="#7627b7"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 430" role="img" aria-labelledby="title desc">
+<title id="title">SLV Communications</title><desc id="desc">Professional SLV Communications logo with navy lettering, orange and blue orbital swooshes, orange wireless symbol and green check mark.</desc>
+<defs>
+ <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#123e78"/><stop offset="1" stop-color="#061d43"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#16b9ed"/><stop offset="1" stop-color="#0750b6"/></linearGradient>
+ <linearGradient id="orange" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#ffb51b"/><stop offset="1" stop-color="#f36a12"/></linearGradient>
+</defs>
+<path d="M125 218C40 93 170 35 400 35c172 0 320 19 443 75" fill="none" stroke="url(#orange)" stroke-width="20" stroke-linecap="round"/>
+<path d="M153 248C61 330 93 384 295 390" fill="none" stroke="url(#blue)" stroke-width="23" stroke-linecap="round"/>
+<path d="M202 252C260 194 300 165 370 145" fill="none" stroke="#0785d5" stroke-width="11" stroke-linecap="round"/>
+<text x="260" y="278" font-family="Arial,Helvetica,sans-serif" font-size="220" font-weight="900" font-style="italic" letter-spacing="-15" fill="url(#navy)">SLV</text>
+<path d="M730 176l48 57 111-130" fill="none" stroke="#42bd27" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="none" stroke="url(#orange)" stroke-width="18" stroke-linecap="round"><path d="M790 40c42-40 108-40 150 0"/><path d="M808 77c31-29 82-29 113 0"/><path d="M829 112c20-19 52-19 72 0"/></g><circle cx="865" cy="145" r="12" fill="#ff8b12"/>
+<path d="M170 306Q160 300 178 300H913Q932 300 923 321L899 360Q894 371 878 371H203Q185 371 177 358L151 324Q141 307 170 306Z" fill="url(#navy)" stroke="url(#orange)" stroke-width="5"/>
+<g transform="translate(205 316)" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"><rect x="0" y="0" width="48" height="33" rx="3"/><path d="M13 40h22M24 33v7M8 45h32"/></g>
+<text x="584" y="351" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="61" font-weight="800" letter-spacing="7" fill="#fff">COMMUNICATIONS</text>
 </svg>
