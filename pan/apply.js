@@ -240,7 +240,49 @@ async function verifyAadhaarClarity(file,slot){
  finally{state.checking=false;}
 }
 
-async function checkPhoto(file){const status=$("pan-face-status"),preview=$("applicant_photo_preview");faceState.valid=false;if(!file){status.textContent="Face check pending";status.className="pan-face-status";return}if(file.size>5*1024*1024){status.textContent="Photo must be 5 MB or less.";status.className="pan-face-status bad";return}status.textContent="Checking face… please wait";status.className="pan-face-status";faceState.checking=true;try{const img=new Image(),url=URL.createObjectURL(file);await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url});const landmarker=await getDetector(),result=landmarker.detect(img),check=faceCheck(result.faceLandmarks,img.naturalWidth,img.naturalHeight),poseCheck=check.ok?headShouldersCheck(img,result.faceLandmarks,(await (await getPoseDetector()).detect(img)).landmarks):{ok:false},quality=check.ok&&poseCheck.ok?photoQualityCheck(img,result.faceLandmarks):{ok:false};URL.revokeObjectURL(url);if(check.ok&&!poseCheck.ok){status.textContent="✕ "+poseCheck.reason;status.className="pan-face-status bad";$("applicant_photo").value="";$("applicant_photo_state").textContent="Rejected — not a passport-style head-and-shoulders photo";return}if(check.ok&&!quality.ok){status.textContent="✕ "+quality.reason;status.className="pan-face-status bad";$("applicant_photo").value="";$("applicant_photo_state").textContent="Rejected — photo clarity is insufficient";return}if(check.ok){faceState.valid=true;preview.src=URL.createObjectURL(file);preview.style.display="block";status.textContent="✓ "+check.reason;status.className="pan-face-status ok"}else{status.textContent="✕ "+check.reason;status.className="pan-face-status bad";$("applicant_photo").value="";$("applicant_photo_state").textContent="Rejected — please choose another photo";}}catch(e){console.error(e);status.textContent="Face check could not run. Check internet and choose the photo again.";status.className="pan-face-status bad";$("applicant_photo").value="";$("applicant_photo_state").textContent="Face check failed";}finally{faceState.checking=false;}}
+async function checkPhoto(file){
+ const status=$("pan-face-status"),preview=$("applicant_photo_preview"),input=$("applicant_photo");
+ faceState.valid=false;
+ if(!file){status.textContent="Face check pending";status.className="pan-face-status";return;}
+ if(file.size>5*1024*1024){status.textContent="Photo must be 5 MB or less.";status.className="pan-face-status bad";return;}
+ faceState.checking=true;
+ status.textContent="Preparing photo…";
+ status.className="pan-face-status checking";
+ $("applicant_photo_state").textContent="Checking cropped photo…";
+ let url="";
+ try{
+  const img=new Image();
+  url=URL.createObjectURL(file);
+  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url;});
+  if(img.naturalWidth<250||img.naturalHeight<250)throw new Error("Photo resolution is too low. Upload a clear image of at least 250 × 250 pixels.");
+  if(img.naturalHeight/img.naturalWidth<1.10)throw new Error("Use a portrait photo. Keep the full head and both shoulders inside the crop frame.");
+  status.textContent="Scanning face…";
+  // Reuse the browser model after its first load; no separate pose model is run.
+  const landmarker=await getDetector();
+  const result=landmarker.detect(img);
+  const check=faceCheck(result.faceLandmarks,img.naturalWidth,img.naturalHeight);
+  if(!check.ok)throw new Error(check.reason);
+  status.textContent="Checking photo clarity…";
+  const quality=photoQualityCheck(img,result.faceLandmarks);
+  if(!quality.ok)throw new Error(quality.reason);
+  faceState.valid=true;
+  selected.applicant_photo=file;
+  preview.src=URL.createObjectURL(file);
+  preview.style.display="block";
+  status.textContent="✓ Photo accepted — one clear, front-facing face detected.";
+  status.className="pan-face-status ok";
+  $("applicant_photo_state").textContent="✓ Cropped photo verified · "+(file.size/1024/1024).toFixed(2)+" MB";
+ }catch(e){
+  console.error("Applicant photo validation:",e);
+  status.textContent="✕ "+(e.message||"Photo validation failed. Please adjust the crop and try again.");
+  status.className="pan-face-status bad";
+  $("applicant_photo_state").textContent="Photo needs adjustment";
+  faceState.valid=false;
+ }finally{
+  if(url)URL.revokeObjectURL(url);
+  faceState.checking=false;
+ }
+}
 function closePhotoCropper(clearInput=false){
  const modal=$("photo-crop-modal"),input=$("applicant_photo");
  if(photoCropper){photoCropper.destroy();photoCropper=null;}
