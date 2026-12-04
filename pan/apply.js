@@ -133,6 +133,22 @@ function assessDocumentCanvas(canvas){
  if(blur<24)return {ok:false,reason:"Document appears blurred. Retake the Aadhaar photo in focus."};
  return {ok:true,reason:"Document clarity looks acceptable."};
 }
+function normalizePersonName(value){
+ return String(value||"").toUpperCase().replace(/[^A-Z\s]/g," ").replace(/\b(SHRI|SMT|KUMARI|MR|MRS|MS|S\/O|D\/O|W\/O|C\/O)\b/g," ").replace(/\s+/g," ").trim();
+}
+function nameCandidates(rawText){
+ const lines=String(rawText||"").split(/\r?\n/).map(x=>x.replace(/[^A-Za-z .'-]/g," ").replace(/\s+/g," ").trim()).filter(Boolean);
+ const bad=/\b(aadhaar|government|india|unique|identification|authority|date|birth|dob|year|male|female|address|father|mother|husband|wife|son|daughter|care|uidai|enrolment|enrollment|number|mobile|phone|email|signature|income|tax|department|permanent|account|proof|certificate|issued|board|school|university|marks|memo|serial|no)\b/i;
+ return lines.map(x=>normalizePersonName(x)).filter(x=>x.length>=5&&x.split(" ").length>=2&&!bad.test(x));
+}
+function nameSimilarity(a,b){
+ const x=normalizePersonName(a).split(" ").filter(Boolean),y=normalizePersonName(b).split(" ").filter(Boolean);
+ if(!x.length||!y.length)return 0;
+ return x.filter(t=>y.some(v=>v===t||(Math.min(t.length,v.length)>=5&&(t.startsWith(v)||v.startsWith(t))))).length/Math.max(x.length,y.length);
+}
+function bestNameMatch(rawText,expected){
+ return nameCandidates(rawText).map(name=>({name,score:nameSimilarity(name,expected)})).sort((a,b)=>b.score-a.score)[0]||{name:"",score:0};
+}
 function dateCandidates(text){
  const lines=String(text||"").replace(/\\n/g,"\n").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),found=[];
  const parse=m=>{
@@ -162,11 +178,16 @@ async function verifyDobProof(file){
   if(!expected)throw new Error("Enter the applicant's date of birth before uploading DOB proof.");
   const pages=await filePagesForCheck(file,3),worker=await getOcrWorker(),texts=[];
   for(let i=0;i<pages.length;i++){status.textContent=`Reading DOB proof… page ${i+1}/${pages.length}`;const result=await worker.recognize(pages[i]);texts.push(result.data.text||"");}
-  const dates=dateCandidates(texts.join("\n"));
+  const combinedText=texts.join("\n");
+  const expectedName=form.elements.namedItem("applicant_name")?.value||"";
+  if(!expectedName.trim())throw new Error("Enter the applicant's full name before uploading DOB proof.");
+  const proofName=bestNameMatch(combinedText,expectedName);
+  if(!proofName.name||proofName.score<0.75)throw new Error("NAME MISMATCH — applicant name on DOB proof does not match the application name. Check spelling or upload the correct proof.");
+  const dates=dateCandidates(combinedText);
   if(!dates.length)throw new Error("DOB not found. Upload a clear document that visibly prints the full Date of Birth (not age or birth year only).");
   if(dates.length>1)throw new Error("More than one possible date was found. Upload a clearer DOB proof where the applicant's Date of Birth is clearly labelled.");
   if(dates[0]!==expected)throw new Error(`DOB MISMATCH — document shows ${dates[0].split("-").reverse().join("/")}, but application DOB is ${expected.split("-").reverse().join("/")}. Application rejected. Correct the DOB or upload the correct proof.`);
-  state.valid=true;status.textContent="✓ DOB matched with uploaded proof.";
+  state.valid=true;status.textContent="✓ Name and DOB matched with uploaded proof.";
  }catch(e){status.textContent="✕ "+e.message;const input=$("dob_proof");input.value="";selected.dob_proof=null;state.valid=false;}
  finally{state.checking=false;}
 }
@@ -213,6 +234,12 @@ async function verifyAadhaarClarity(file,slot){
   // On the front, allow OCR-tolerant identification when the 12-digit number and address-card cues are present.
   if(slot==="aadhaar_front"&&!aadhaarMarker&&!(number&&((addressCue&&hasPin)||(hasDobOrGender&&/government of india/.test(normalized)))))
    throw new Error("Aadhaar text could not be read clearly. Upload the Aadhaar front side straight, with the number and Aadhaar heading visible.");
+   if(slot==="aadhaar_front"){
+    const expectedName=form.elements.namedItem("applicant_name")?.value||"";
+    if(!expectedName.trim())throw new Error("Enter the applicant's full name before uploading Aadhaar.");
+    const aadhaarName=bestNameMatch(text,expectedName);
+    if(!aadhaarName.name||aadhaarName.score<0.75)throw new Error("NAME MISMATCH — name on Aadhaar does not match the application name. Check spelling or upload a clearer Aadhaar image.");
+   }
   const detectedAddress=detectAadhaarAddress(text);
   if(detectedAddress){
    const addressField=form.elements.namedItem("address_line");
@@ -235,7 +262,7 @@ async function verifyAadhaarClarity(file,slot){
    $("aadhaar_back_card").hidden=!aadhaarNeedsBack;
    $("aadhaar_back").required=aadhaarNeedsBack;
    state.valid=true;
-   status.textContent=aadhaarNeedsBack?"✓ Aadhaar front detected. Please upload the back side too.":"✓ Full Aadhaar with address detected. Back side is not required.";
+   status.textContent=aadhaarNeedsBack?"✓ Aadhaar name and number matched. Please upload the back side too.":"✓ Aadhaar name and number matched. Back side is not required.";
   }else{
    if(!aadhaarFrontNumber)throw new Error("Upload and verify the Aadhaar front side first.");
    if(number!==aadhaarFrontNumber)throw new Error("Aadhaar number mismatch. Front and back sides must show the same Aadhaar number.");
