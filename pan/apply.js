@@ -181,20 +181,20 @@ function extractAadhaarNumber(text){
  return found.size===1?[...found][0]:null;
 }
 function detectAadhaarAddress(rawText){
- const lines=String(rawText||"").split(/\\r?\\n/).map(x=>x.replace(/\\s+/g," ").trim()).filter(Boolean);
- const pinMatch=String(rawText||"").match(/\\b[1-9][0-9]{5}\\b/g);
+ const lines=String(rawText||"").split(/\r?\n/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);
+ const pinMatch=String(rawText||"").match(/\b[1-9][0-9]{5}\b/g);
  const pincode=pinMatch?.[pinMatch.length-1]||"";
  if(!pincode)return null;
  const pinLine=lines.findIndex(line=>line.includes(pincode));
  if(pinLine<0)return null;
- const addressCue=/\\b(address|s\\s*\\/?\\s*o|w\\s*\\/?\\s*o|d\\s*\\/?\\s*o|c\\s*\\/?\\s*o|h\\.?\\s*no|house|village|street|road|mandal|district|colony|nagar|post)\\b/i;
+ const addressCue=/\b(address|s\s*\/?\s*o|w\s*\/?\s*o|d\s*\/?\s*o|c\s*\/?\s*o|h\.?\s*no|house|village|street|road|mandal|district|colony|nagar|post)\b/i;
  let start=Math.max(0,pinLine-7);
  for(let i=pinLine;i>=Math.max(0,pinLine-7);i--){if(addressCue.test(lines[i])){start=i;break;}}
- const chosen=lines.slice(start,pinLine+1).filter(line=>!/^\\d{4}\\s*\\d{4}\\s*\\d{4}$/.test(line)&&!/unique identification|government of india|aadhaar|www\\./i.test(line));
- let address=chosen.join(", ").replace(/^address\\s*[:：-]?\\s*/i,"").trim();
+ const chosen=lines.slice(start,pinLine+1).filter(line=>!/^\d{4}\s*\d{4}\s*\d{4}$/.test(line)&&!/unique identification|government of india|aadhaar|www\./i.test(line));
+ let address=chosen.join(", ").replace(/^address\s*[:：-]?\s*/i,"").trim();
  if(address.length<12)return null;
  const stateNames=["Andhra Pradesh","Telangana","Karnataka","Tamil Nadu","Kerala","Maharashtra","Odisha","Chhattisgarh","Madhya Pradesh","Uttar Pradesh","Bihar","West Bengal","Jharkhand","Rajasthan","Gujarat","Goa","Punjab","Haryana","Himachal Pradesh","Uttarakhand","Assam","Arunachal Pradesh","Manipur","Meghalaya","Mizoram","Nagaland","Tripura","Sikkim","Delhi","Jammu and Kashmir","Ladakh"];
- const foundState=stateNames.find(name=>new RegExp(name.replace(/\\s+/g,"\\\\s+"),"i").test(address));
+ const foundState=stateNames.find(name=>new RegExp(name.replace(/\s+/g,"\\s+"),"i").test(address));
  return {address,pincode,state:foundState||""};
 }
 async function verifyAadhaarClarity(file,slot){
