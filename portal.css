@@ -98,3 +98,8 @@
 .home-page .masthead-title{font-size:clamp(18px,2.5vw,27px);font-weight:900;letter-spacing:.13em;line-height:1.2}
 .home-page .masthead-tagline{font-size:clamp(13px,1.7vw,17px);font-weight:500;letter-spacing:.025em;color:#f5e8dc}
 @media(max-width:640px){.home-page .masthead-bar{min-height:unset;gap:12px;padding:13px 12px;margin-bottom:26px;border-radius:13px}.home-page .masthead-logo{flex:0 0 112px;height:56px;padding:3px 9px 3px 2px}.home-page .masthead-copy{gap:6px}.home-page .masthead-title{font-size:clamp(13px,3.5vw,17px);letter-spacing:.08em}.home-page .masthead-tagline{font-size:11px;line-height:1.35}}
+
+
+/* Center the portal heading and tagline within the brown masthead */
+.home-page .masthead-copy{align-items:center;text-align:center}
+.home-page .masthead-title,.home-page .masthead-tagline{text-align:center;width:100%}
