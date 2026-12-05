@@ -103,3 +103,12 @@
 /* Center the portal heading and tagline within the brown masthead */
 .home-page .masthead-copy{align-items:center;text-align:center}
 .home-page .masthead-title,.home-page .masthead-tagline{text-align:center;width:100%}
+
+
+/* Typography refresh: Manrope for headings and Poppins for supporting text.
+   Layout, colors, logo and existing component styling remain unchanged. */
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap');
+.home-page{font-family:'Poppins',Arial,sans-serif}
+.home-page h1,.home-page h2,.home-page .masthead-title,.home-page .category-label,.home-page .tile-icon{font-family:'Manrope',Arial,sans-serif}
+.home-page .masthead-title{font-weight:800}
+.home-page .masthead-tagline,.home-page .intro,.home-page .tile p,.home-page .tile .go,.home-page .footer{font-family:'Poppins',Arial,sans-serif}
