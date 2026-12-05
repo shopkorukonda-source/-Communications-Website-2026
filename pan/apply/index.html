@@ -2,7 +2,90 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f8f5"><title>PAN Customer Application | SLV Communications</title><meta name="description" content="Register a PAN service request with SLV Communications."><link rel="stylesheet" href="../../portal.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
 <style>
 .photo-crop-modal{position:fixed;inset:0;z-index:9999;background:rgba(12,24,29,.78);display:none;align-items:center;justify-content:center;padding:16px}.photo-crop-modal.open{display:flex}.photo-crop-panel{width:min(560px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:18px;padding:18px;box-shadow:0 20px 70px rgba(0,0,0,.3)}.photo-crop-panel h2{margin:0 0 6px;font-size:20px}.photo-crop-panel p{font-size:12px;color:#66736d;margin:0 0 14px}.photo-crop-stage{width:100%;max-height:62vh;background:#f0f2ef;overflow:hidden;border-radius:12px}.photo-crop-stage img{display:block;max-width:100%;max-height:62vh}.photo-crop-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}.photo-crop-actions button{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}.photo-crop-cancel{background:#eef1ed;color:#27352e}.photo-crop-confirm{background:#176f69;color:white}.cropper-view-box,.cropper-face{border-radius:2px}@media(max-width:480px){.photo-crop-panel{padding:12px}.photo-crop-actions button{flex:1}}.pan-upload-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0}.pan-upload-card{border:1px solid #e6e0d5;border-radius:13px;padding:14px;background:#fff}.pan-upload-card strong{display:block;font-size:13px;margin-bottom:5px}.pan-upload-card small{display:block;color:#707a72;font-size:11px;line-height:1.5;margin-bottom:10px}.pan-upload-card input{font-size:12px!important;padding:9px!important}.pan-file-state{font-size:11px;color:#8a641f;margin-top:7px;min-height:16px}.pan-signature-preview{display:none;max-width:220px;max-height:90px;object-fit:contain;border:1px solid #eee;border-radius:8px;margin-top:8px;background:#fff}.pan-preview{display:none;max-width:140px;max-height:160px;object-fit:contain;border:1px solid #eee;border-radius:8px;margin-top:8px}.pan-face-status{font-size:12px;font-weight:700;margin:10px 0;color:#8a641f}.pan-face-status.ok{color:#21834b}.pan-face-status.bad{color:#b33b34}.pan-face-status{transition:color .22s ease,opacity .22s ease,transform .22s ease}.pan-face-status.checking{color:#176f69;animation:photoPulse 1.15s ease-in-out infinite}.pan-face-status.checking:before{content:'';display:inline-block;width:11px;height:11px;margin-right:8px;border:2px solid #b7d8d2;border-top-color:#176f69;border-radius:50%;vertical-align:-2px;animation:photoSpin .7s linear infinite}@keyframes photoSpin{to{transform:rotate(360deg)}}@keyframes photoPulse{50%{opacity:.58}}.pan-guardian{padding:16px;border:1px solid #d9c9a8;border-radius:14px;background:#fcf8ef;margin-top:16px}.pan-guardian h3{margin:0 0 12px;font-size:16px}.pan-private-note{font-size:11px;line-height:1.6;color:#6b756d;background:#f3f6f2;padding:13px;border-radius:10px;margin:14px 0}.pan-guardian[hidden]{display:none!important}@media(max-width:640px){.pan-upload-grid{grid-template-columns:1fr}}
-</style><style>.slv-logo-link{display:inline-flex!important;align-items:center;justify-content:center;min-width:180px;height:64px;padding:4px 8px!important;background:transparent!important;border:0!important;box-shadow:none!important}.slv-page-logo{display:block;width:100%;height:100%;max-width:245px;object-fit:contain}@media(max-width:600px){.slv-logo-link{min-width:145px;height:52px}}</style></head>
+</style><style>.slv-logo-link{display:inline-flex!important;align-items:center;justify-content:center;min-width:180px;height:64px;padding:4px 8px!important;background:transparent!important;border:0!important;box-shadow:none!important}.slv-page-logo{display:block;width:100%;height:100%;max-width:245px;object-fit:contain}@media(max-width:600px){.slv-logo-link{min-width:145px;height:52px}}</style>
+<style>
+/* PAN application form — modern SLV blue and orange visual system */
+:root{--form-blue:#0758c9;--form-deep:#092d68;--form-orange:#f28a08;--form-ink:#102b5c;--form-muted:#60718a;--form-line:#e1eaf7;--form-soft:#f2f6ff}
+body{background:#fff!important;color:var(--form-ink)!important;font-family:Inter,"Segoe UI",Arial,sans-serif!important}
+body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
+.top{height:82px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 0 12px!important;border-bottom:1px solid #edf1f7}
+.brand-box,.portal-box{background:transparent!important;border:0!important;box-shadow:none!important}
+.slv-logo-link{min-width:205px!important;height:62px!important;justify-content:flex-start!important;padding:0!important}
+.slv-page-logo{max-width:220px!important;object-position:left center}
+.portal-box{padding:11px 16px!important;border:1px solid #dce7f7!important;border-radius:999px!important;background:#edf4ff!important;color:var(--form-blue)!important;font-size:10px!important;letter-spacing:.12em!important}
+.pan-hero{position:relative;max-width:none!important;display:grid;grid-template-columns:1fr auto;align-items:center;gap:24px;margin:0 -6.2% 25px!important;padding:36px 6.2% 34px!important;text-align:left!important;background:linear-gradient(110deg,#f1f6ff 0%,#f8fbff 60%,#fff4e8 100%);border-radius:0 0 22px 22px}
+.pan-hero:after{content:"PAN";display:grid;place-items:center;width:110px;height:110px;border-radius:28px;background:#fff;color:var(--form-blue);font-size:27px;font-weight:950;box-shadow:0 12px 28px #173d761a;transform:rotate(5deg)}
+.pan-kicker{color:var(--form-blue)!important;font-size:10px!important;font-weight:900;letter-spacing:.14em}
+.pan-hero h1{margin:12px 0!important;color:var(--form-blue)!important;font-size:clamp(36px,5vw,55px)!important;letter-spacing:-.05em!important}
+.pan-hero h1 em{color:var(--form-orange)!important;text-decoration:none!important}
+.pan-hero p{max-width:650px!important;margin:0!important;color:var(--form-muted)!important;font-size:14px!important;line-height:1.7!important}
+.pan-form-shell{max-width:100%!important;margin:0 auto!important}
+.pan-customer-form,.pan-success{padding:clamp(18px,3vw,32px)!important;border:1px solid var(--form-line)!important;border-radius:20px!important;box-shadow:0 10px 30px #173d760d}
+.pan-form-heading{display:flex;align-items:center;gap:15px;margin:26px 0 15px!important;padding:0 0 12px!important;border-bottom:1px solid #e8eef8!important}
+.pan-form-heading:first-child{margin-top:0!important}
+.pan-form-heading span{flex:0 0 auto;padding:7px 10px;border-radius:8px;background:#edf4ff;color:var(--form-blue)!important;font-size:9px!important;letter-spacing:.12em;font-weight:950}
+.pan-form-heading h2{margin:0!important;color:var(--form-deep);font-size:18px!important;font-weight:900;letter-spacing:-.025em}
+.pan-form-grid{gap:15px!important}
+.pan-form-grid label{gap:8px!important;color:#344b6d!important;font-size:12px!important;font-weight:800!important}
+.pan-form-grid input,.pan-form-grid select,.pan-form-grid textarea{min-height:44px;border:1px solid #dce6f4!important;border-radius:10px!important;background:#fbfdff!important;padding:11px 12px!important;color:#1a345e!important;font:500 13px "Segoe UI",Arial,sans-serif!important;transition:border-color .18s,box-shadow .18s}
+.pan-form-grid textarea{min-height:80px;resize:vertical}
+.pan-form-grid input:focus,.pan-form-grid select:focus,.pan-form-grid textarea:focus{outline:0;border-color:var(--form-blue)!important;box-shadow:0 0 0 3px #0758c91a;background:#fff!important}
+.pan-form-grid input::placeholder,.pan-form-grid textarea::placeholder{color:#9aa9bd}
+.pan-form-grid small{color:#71829b;font-size:10px;line-height:1.5}
+.pan-private-note{border:1px solid #dce8fb!important;border-left:4px solid var(--form-blue)!important;border-radius:12px!important;background:#f5f8ff!important;color:#536985!important;padding:13px 15px!important;font-size:11px!important;line-height:1.65!important}
+.pan-upload-grid{gap:13px!important}
+.pan-upload-card{border:1px solid #e1eaf7!important;border-radius:14px!important;background:#fff!important;padding:15px!important;box-shadow:0 5px 15px #173d7608}
+.pan-upload-card strong{color:var(--form-deep);font-size:12px!important}
+.pan-upload-card small{color:#6a7c95!important;font-size:10px!important;line-height:1.55!important}
+.pan-upload-card input[type=file]{width:100%;max-width:100%;border:1px dashed #b9cbea!important;border-radius:9px;background:#f7faff;padding:9px!important;color:#456080;font-size:11px!important}
+.pan-file-state{color:var(--form-blue)!important;font-size:10px!important}
+.pan-guardian{border:1px solid #f4d8ad!important;background:#fff9f0!important;border-radius:14px!important}
+.pan-guardian h3{color:#9b5a05!important;font-size:14px!important}
+.pan-consent{border:1px solid #dce8fb;background:#f5f8ff!important;border-radius:12px!important;padding:15px!important}
+.pan-check{align-items:flex-start;color:#405777;font-size:11px!important;line-height:1.65!important}
+.pan-check input{accent-color:var(--form-blue);margin-top:2px}
+.pan-form-actions{text-align:left!important;margin-top:18px}
+.pan-submit,.pan-action{display:inline-flex!important;align-items:center;justify-content:center;gap:13px;min-height:48px;padding:0 23px!important;border:0!important;border-radius:11px!important;background:var(--form-blue)!important;color:#fff!important;font-size:12px!important;font-weight:900!important;letter-spacing:.04em;box-shadow:0 8px 18px #0758c928;cursor:pointer}
+.pan-submit:hover,.pan-action:hover{background:#0649a8!important}
+.pan-submit:disabled{opacity:.6;cursor:wait}
+.pan-submit span{font-size:19px}
+.pan-form-message{color:#b33b34!important;font-size:12px!important;font-weight:700}
+.pan-success{background:linear-gradient(145deg,#fff,#f4f8ff)!important;text-align:center}
+.pan-success-icon{color:#168653!important}
+.pan-reference{background:#edf4ff!important;border:1px dashed #7da8e8!important;color:var(--form-blue)!important}
+.pan-info{max-width:100%!important;margin:22px 0 0!important;padding:22px!important;border:1px solid var(--form-line)!important;border-radius:16px!important;background:#f8fbff!important}
+.pan-info h2{color:var(--form-deep);font-size:17px!important}
+.pan-info ul{color:#586d89!important;font-size:11px!important;line-height:1.8!important}
+.pan-disclaimer{border-left-color:var(--form-orange)!important;background:#fff6e9!important;color:#765d3b!important}
+.back{color:var(--form-blue)!important}
+.footer{margin-top:24px!important;border-color:#e7edf6!important;color:#8391a6!important}
+.photo-crop-panel{border:1px solid #dce7f7!important;border-radius:18px!important}
+.photo-crop-panel h2{color:var(--form-deep)}
+.photo-crop-confirm{background:var(--form-blue)!important}
+@media(max-width:700px){
+ body>.wrap,.wrap{padding:0 14px 28px}
+ .top{height:70px}
+ .slv-logo-link{min-width:145px!important;height:50px!important}
+ .portal-box{font-size:8px!important;padding:9px 10px!important}
+ .pan-hero{grid-template-columns:1fr!important;margin:0 -14px 18px!important;padding:27px 18px!important;gap:8px!important}
+ .pan-hero:after{width:64px;height:64px;border-radius:17px;font-size:17px;justify-self:end;grid-row:1;grid-column:1}
+ .pan-hero>div{grid-column:1;grid-row:1}
+ .pan-hero h1{font-size:clamp(34px,10vw,46px)!important}
+ .pan-hero p{font-size:12px!important}
+ .pan-customer-form{padding:17px 13px!important}
+ .pan-form-heading{gap:9px!important;margin-top:22px!important}
+ .pan-form-heading span{font-size:8px!important;padding:6px 7px}
+ .pan-form-heading h2{font-size:15px!important}
+ .pan-form-grid{grid-template-columns:1fr!important;gap:12px!important}
+ .pan-span-2{grid-column:auto!important}
+ .pan-upload-grid{grid-template-columns:1fr!important}
+ .pan-form-actions{text-align:center!important}
+ .pan-submit{width:100%;max-width:100%}
+ .pan-info{padding:18px 14px!important}
+}
+@media(prefers-reduced-motion:reduce){.pan-form-grid input,.pan-form-grid select,.pan-form-grid textarea{transition:none}}
+</style>
+</head>
 <body><main class="wrap">
 <header class="top"><a class="brand brand-box slv-logo-link" href="../../"><img class="slv-page-logo" src="../../assets/slv-communications-logo.svg?v=20261204?v=20261204?v=20261204?v=20261204?v=20261204?v=20261204" alt="SLV Communications logo"></a><div class="pill portal-box">PAN CUSTOMER REQUEST</div></header>
 <section class="pan-hero"><div class="pan-kicker">SLV COMMUNICATIONS · CUSTOMER SERVICE DESK</div><h1>PAN <em>APPLICATION</em></h1><p>Enter the applicant details and upload the required documents. This is an SLV customer intake form, not an official Protean form.</p></section>
