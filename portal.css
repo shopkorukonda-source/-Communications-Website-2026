@@ -112,3 +112,10 @@
 .home-page h1,.home-page h2,.home-page .masthead-title,.home-page .category-label,.home-page .tile-icon{font-family:'Manrope',Arial,sans-serif}
 .home-page .masthead-title{font-weight:800}
 .home-page .masthead-tagline,.home-page .intro,.home-page .tile p,.home-page .tile .go,.home-page .footer{font-family:'Poppins',Arial,sans-serif}
+
+
+/* Logo visibility fix: preserve the original brand colors and give the mark
+   a clean light surface against the brown masthead. */
+.home-page .masthead-logo{flex-basis:clamp(190px,27%,260px);height:78px;padding:7px 13px;border-right:0;border-radius:10px;background:#fff;overflow:hidden}
+.home-page .masthead-logo .site-logo{display:block;width:100%;height:100%;max-width:240px;object-fit:contain;object-position:center;filter:none}
+@media(max-width:640px){.home-page .masthead-logo{flex:0 0 126px;height:58px;padding:5px 8px;border-radius:8px}.home-page .masthead-logo .site-logo{max-width:112px}}
