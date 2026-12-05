@@ -93,11 +93,11 @@
 /* Brown SLV Communications masthead — logo, portal title and tagline in one bar */
 .home-page .masthead-bar{width:100%;min-height:112px;display:flex;align-items:center;gap:clamp(16px,4vw,48px);padding:16px clamp(16px,3vw,30px);margin:0 0 34px;border:1px solid #815537;border-radius:16px;background:linear-gradient(115deg,#57321f 0%,#74472b 52%,#8a5a37 100%);box-shadow:0 9px 24px #4a2c1c26}
 .home-page .masthead-logo{display:flex;align-items:center;justify-content:center;flex:0 0 clamp(175px,25%,250px);height:76px;padding:4px 12px;border-right:1px solid #ffffff45}
-.home-page .masthead-logo .site-logo{width:100%;height:100%;max-width:230px;object-fit:contain;filter:brightness(0) invert(1)}
+.home-page .masthead-logo .site-logo{display:block;flex:0 0 88px;width:88px;height:68px;max-width:88px;object-fit:contain;filter:none;animation:slvPcSweep 7s ease-in-out infinite}
 .home-page .masthead-copy{display:flex;flex:1;min-width:0;flex-direction:column;justify-content:center;gap:8px;color:#fff;text-align:left}
 .home-page .masthead-title{font-size:clamp(18px,2.5vw,27px);font-weight:900;letter-spacing:.13em;line-height:1.2}
 .home-page .masthead-tagline{font-size:clamp(13px,1.7vw,17px);font-weight:500;letter-spacing:.025em;color:#f5e8dc}
-@media(max-width:640px){.home-page .masthead-bar{min-height:unset;gap:12px;padding:13px 12px;margin-bottom:26px;border-radius:13px}.home-page .masthead-logo{flex:0 0 112px;height:56px;padding:3px 9px 3px 2px}.home-page .masthead-copy{gap:6px}.home-page .masthead-title{font-size:clamp(13px,3.5vw,17px);letter-spacing:.08em}.home-page .masthead-tagline{font-size:11px;line-height:1.35}}
+@media(max-width:640px){.home-page .masthead-bar{min-height:unset;gap:12px;padding:13px 12px;margin-bottom:26px;border-radius:13px}.home-page .masthead-logo{flex:0 0 126px;height:56px;padding:3px 7px 3px 2px}.home-page .masthead-logo .site-logo{flex-basis:54px;width:54px;height:46px;max-width:54px}.home-page .masthead-brand-name{font-size:11px;letter-spacing:.03em}.home-page .masthead-brand-name small{font-size:7px}.home-page .masthead-copy{gap:6px}.home-page .masthead-title{font-size:clamp(13px,3.5vw,17px);letter-spacing:.08em}.home-page .masthead-tagline{font-size:11px;line-height:1.35}}
 
 
 /* Center the portal heading and tagline within the brown masthead */
@@ -119,3 +119,11 @@
 .home-page .masthead-logo{flex-basis:clamp(190px,27%,260px);height:78px;padding:7px 13px;border-right:0;border-radius:10px;background:#fff;overflow:hidden}
 .home-page .masthead-logo .site-logo{display:block;width:100%;height:100%;max-width:240px;object-fit:contain;object-position:center;filter:none}
 @media(max-width:640px){.home-page .masthead-logo{flex:0 0 126px;height:58px;padding:5px 8px;border-radius:8px}.home-page .masthead-logo .site-logo{max-width:112px}}
+
+/* Original SLV PC logo wordmark in the brown homepage masthead */
+.home-page .masthead-logo{gap:9px;flex-basis:clamp(220px,28%,285px);height:78px;padding:5px 12px;border-right:1px solid #ffffff45;border-radius:0;background:transparent;overflow:visible}
+.home-page .masthead-logo .site-logo{display:block;flex:0 0 88px;width:88px;height:68px;max-width:88px;object-fit:contain;object-position:center;filter:none}
+.home-page .masthead-brand-name{display:block;color:#fff;font-family:'Manrope',Arial,sans-serif;font-size:17px;font-weight:800;line-height:1.05;letter-spacing:.06em;white-space:nowrap}
+.home-page .masthead-brand-name small{display:block;margin-top:5px;color:#f5e8dc;font-size:9px;font-weight:700;letter-spacing:.16em}
+@keyframes slvPcSweep{0%,70%{transform:translateX(-180px) skewX(-24deg);opacity:0}74%{opacity:.38}92%,100%{transform:translateX(420px) skewX(-24deg);opacity:0}}
+@media(max-width:640px){.home-page .masthead-logo{flex:0 0 126px;height:56px;gap:5px;padding:3px 7px 3px 2px;border-right:1px solid #ffffff45}.home-page .masthead-logo .site-logo{flex:0 0 54px;width:54px;height:46px;max-width:54px}.home-page .masthead-brand-name{font-size:11px;letter-spacing:.03em}.home-page .masthead-brand-name small{font-size:7px;letter-spacing:.1em}}
