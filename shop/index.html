@@ -83,6 +83,102 @@ body{background:var(--portal-bg)!important;color:var(--portal-ink)!important}
  #app-screen .sidebar{background:#fff!important}
 }
 </style>
+
+<style id="slv-dashboard-theme">
+/* Consistent SLV homepage palette across every Admin and Employee dashboard module */
+#app-screen{--line:#e3ebf1;--gold:#1769aa;--gold-soft:#eaf4fb;--ink:#172b3d;--muted:#66798a}
+#app-screen .view{color:#172b3d}
+#app-screen .view h1,#app-screen .view h2,#app-screen .view h3,#app-screen .view h4{color:#172b3d}
+#app-screen .view p{color:#66798a}
+#app-screen .admin-module-head h2,#app-screen .admin-table-head h3,#app-screen .admin-editor-head h3{color:#172b3d!important}
+#app-screen .admin-module-head p,#app-screen .admin-editor-head p{color:#66798a!important}
+#app-screen .admin-module-stats>div,#app-screen .finance-kpi,#app-screen .finance-secondary-stats>div,
+#app-screen .admin-table-wrap,#app-screen .admin-editor,#app-screen .finance-target-editor,
+#app-screen .admin-service-row,#app-screen .announcement-admin-row,
+#app-screen .announcement-card,#app-screen .announcement-list>article,
+#app-screen .wallet-card,#app-screen .wallet-choice,#app-screen .drawer-card,
+#app-screen .payroll-card,#app-screen .attendance-card,#app-screen .task-card,
+#app-screen .report-card,#app-screen .inventory-card,#app-screen .expense-card{
+ background:#fff!important;color:#172b3d!important;border:1px solid #e3ebf1!important;
+ border-radius:12px!important;box-shadow:0 5px 18px rgba(25,67,100,.045)!important
+}
+#app-screen .admin-module-stats>div{border-top:3px solid #1769aa!important}
+#app-screen .admin-module-stats>div:nth-child(2){border-top-color:#f28a24!important}
+#app-screen .admin-module-stats small,#app-screen .finance-kpi small,
+#app-screen .finance-kpi span,#app-screen .finance-secondary-stats small{color:#66798a!important}
+#app-screen .admin-module-stats strong,#app-screen .finance-kpi strong,
+#app-screen .finance-secondary-stats strong{color:#172b3d!important}
+#app-screen .finance-progress{background:#eaf0f5!important}
+#app-screen .finance-progress i{background:#1769aa!important}
+#app-screen .admin-service-row{border:0!important;border-top:1px solid #e3ebf1!important;border-radius:0!important;box-shadow:none!important}
+#app-screen .admin-service-main strong,#app-screen .admin-service-meta strong{color:#172b3d!important}
+#app-screen .admin-service-main small,#app-screen .admin-service-meta{color:#66798a!important}
+#app-screen .status-pill.is-active{background:#e8f6ef!important;color:#18794e!important}
+#app-screen .status-pill.is-inactive{background:#fff1ed!important;color:#b45336!important}
+#app-screen .admin-service-actions button,#app-screen .text-btn{
+ background:#fff!important;border:1px solid #d7e4ed!important;color:#1769aa!important;border-radius:8px!important
+}
+#app-screen .admin-service-actions button:hover,#app-screen .text-btn:hover{background:#eaf4fb!important;border-color:#9fc9e4!important}
+#app-screen .service-form label,#app-screen .finance-target-form label{color:#29465d!important}
+#app-screen .service-form input:not([type=checkbox]),#app-screen .service-form select,
+#app-screen .service-form textarea,#app-screen .finance-target-form input,
+#app-screen .finance-target-form select,#app-screen .wa-toolbar select{
+ border:1px solid #d6e1e9!important;border-radius:8px!important;background:#fff!important;color:#172b3d!important
+}
+#app-screen .service-form input:focus,#app-screen .service-form select:focus,#app-screen .service-form textarea:focus,
+#app-screen .finance-target-form input:focus,#app-screen .finance-target-form select:focus{
+ border-color:#1769aa!important;box-shadow:0 0 0 3px rgba(23,105,170,.10)!important;outline:0!important
+}
+#app-screen .service-form .wallet-map-box,#app-screen .service-form .wallet-choice{border:1px solid #d6e1e9!important;background:#f8fbfd!important}
+#app-screen .wa-summary{border-color:#d6e7f2!important;background:#eef6fb!important;color:#29465d!important}
+#app-screen .announcement-heading h3{color:#172b3d!important}
+#app-screen .announcement-card,#app-screen .announcement-admin-row{border-color:#e3ebf1!important}
+#app-screen .employee-wallet-card{border-color:#e3ebf1!important;background:#fff!important}
+#app-screen .employee-wallet-card strong,#app-screen .employee-wallet-card b{color:#172b3d!important}
+#app-screen .employee-wallet-card small{color:#66798a!important}
+#app-screen .shift-control-card{border-color:#e3ebf1!important;background:#fff!important;color:#172b3d!important}
+#app-screen .shift-control-copy .eyebrow{color:#1769aa!important}
+#app-screen .shift-control-copy p,#app-screen .shift-control-card p{color:#66798a!important}
+#app-screen .search-input{border-color:#d6e1e9!important}
+#app-screen .category-card:hover,#app-screen .category-card.selected{border-color:#1769aa!important;background:#f6fbfe!important}
+#app-screen .category-icon{background:#eaf4fb!important;color:#1769aa!important}
+#app-screen .service-item{border-color:#e3ebf1!important;background:#fff!important;color:#172b3d!important}
+#app-screen .service-item span{color:#1769aa!important}
+#app-screen .empty-state,#app-screen .loading-card{border-color:#cbdce8!important;background:#fff!important;color:#66798a!important}
+#app-screen table{border-color:#e3ebf1!important}
+#app-screen th{background:#eef6fb!important;color:#29465d!important}
+#app-screen td{color:#314b60!important;border-color:#e3ebf1!important}
+#app-screen tr:nth-child(even) td{background:#fbfdfe!important}
+#app-screen .primary-btn,#app-screen button.primary-btn,
+#app-screen .admin-add-btn,#app-screen .shift-control-action{
+ background:#1769aa!important;border-color:#1769aa!important;color:#fff!important;
+ box-shadow:0 6px 16px rgba(23,105,170,.15)!important
+}
+#app-screen .primary-btn:hover,#app-screen .admin-add-btn:hover,
+#app-screen .shift-control-action:hover{background:#104b7a!important;border-color:#104b7a!important}
+#app-screen .secondary-btn,#app-screen .secondary-action{
+ background:#fff!important;border:1px solid #cbdce8!important;color:#1769aa!important
+}
+#app-screen .danger-btn,#app-screen .delete-btn{background:#fff!important;border:1px solid #f1c7c2!important;color:#b42318!important}
+#app-screen .profile-dropdown{background:#fff!important;border-color:#e3ebf1!important}
+#app-screen .profile-menu-item{color:#29465d!important}
+#app-screen .profile-menu-item:hover{background:#eef6fb!important}
+#app-screen .view .empty-panel{border-color:#e3ebf1!important}
+#app-screen .view .empty-icon{color:#f28a24!important}
+#app-screen .view .section-heading h3{color:#172b3d!important}
+#app-screen .view .section-heading p{color:#66798a!important}
+#app-screen .employee-announcements .announcement-card{border-left:3px solid #1769aa!important}
+#app-screen .wallet-low-balance{border:2px solid #dc2626!important;background:#fff0f0!important;color:#991b1b!important}
+@media(max-width:900px){
+ #app-screen .admin-module-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #app-screen .admin-module-head{align-items:flex-start!important;flex-wrap:wrap!important}
+}
+@media(max-width:600px){
+ #app-screen .admin-table-wrap,#app-screen .admin-editor{padding:13px!important}
+ #app-screen .admin-module-stats{gap:8px!important}
+ #app-screen .admin-module-stats>div{padding:12px!important}
+}
+</style>
 </head>
 <body>
   <main id="login-screen" class="login-shell">
