@@ -1,99 +1,54 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#6b3f25"><title>SLV Communications</title><meta name="description" content="SLV Communications — Digital Service Portal. One place for your every day service."><link rel="stylesheet" href="./portal.css"></head><body class="home-page"><main class="wrap"><header class="masthead-bar">
-  <a class="masthead-logo" href="./" aria-label="SLV Communications home">
-    <img class="site-logo" src="./assets/slv-pc-logo.svg?v=20261205" alt="SLV computer logo">
-    <span class="masthead-brand-name">SLV<br><small>COMMUNICATIONS</small></span>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff"><title>SLV Communications | Digital Services Made Easier</title>
+<meta name="description" content="SLV Communications — PAN applications, ID documents, government job updates, bill payments, printing and ticket bookings.">
+<link rel="stylesheet" href="./portal.css">
+</head>
+<body class="home-page modern-home">
+<main class="modern-wrap">
+<header class="modern-header">
+  <a class="modern-brand" href="./" aria-label="SLV Communications home">
+    <img src="./assets/slv-pc-logo.svg?v=20261205" alt="SLV logo">
+    <span><b>SLV</b><small>COMMUNICATIONS</small></span>
   </a>
-  <div class="masthead-copy">
-    <div class="masthead-title">DIGITAL SERVICE PORTAL</div>
-    <div class="masthead-tagline">One place for your every day service</div>
-  </div>
-  <nav class="masthead-nav" aria-label="Main navigation">
-    <a href="#quick-access">Services</a><a href="./jobs/">Careers</a><a class="nav-login" href="./shop/">Shop Login <span>↗</span></a>
+  <nav class="modern-nav" aria-label="Main navigation">
+    <a class="active" href="./">Home</a><a href="#modern-services">Services <span>⌄</span></a><a href="./jobs/">Job Updates</a><a href="./about/">About</a>
   </nav>
+  <a class="modern-login" href="./shop/"><span>♙</span> Shop Login</a>
 </header>
-<section class="slv-creative-hero" aria-label="SLV Communications digital services">
-  <div class="creative-copy">
-    <div class="creative-eyebrow"><span></span> YOUR LOCAL DIGITAL SERVICE PARTNER</div>
-    <h1>Big tasks.<br><em>Made simple.</em></h1>
-    <p>From PAN applications to everyday digital services, get the help you need — all under one roof.</p>
-    <div class="creative-actions"><a href="./pan/" class="creative-primary">Explore services <b>→</b></a><a href="./shop/" class="creative-text-link">Shop workspace <span>↗</span></a></div>
-    <div class="creative-proof"><span class="proof-check">✓</span><span>Convenient</span><i></i><span>Reliable</span><i></i><span>All in one place</span></div>
+<section class="modern-hero">
+  <div class="modern-hero-copy">
+    <div class="modern-kicker"><i></i> YOUR DIGITAL SERVICE PARTNER</div>
+    <h1>Everyday services.<br><em>Made easier.</em></h1>
+    <p>PAN applications, ID documents, bill payments and more — all in one place.</p>
+    <div class="modern-actions"><a class="modern-primary" href="#modern-services">▦ &nbsp; Explore Services <b>→</b></a><a class="modern-outline" href="./contact/">☎ &nbsp; Contact Us</a></div>
+    <div class="modern-trust"><span>✓</span> Simple <i></i> Secure <i></i> Reliable</div>
   </div>
-  <div class="creative-board">
-    <div class="board-topline"><div><span class="board-live"></span> SERVICE DESK</div><span>SLV / 01</span></div>
-    <div class="board-heading"><div><small>WHAT CAN WE HELP WITH?</small><h2>Find your service.<br>Start right here.</h2></div><div class="board-emblem">SLV<span>+</span></div></div>
-    <label class="service-search"><span aria-hidden="true">⌕</span><input id="serviceSearch" type="search" placeholder="Search PAN, ID, jobs, payments..." autocomplete="off" aria-label="Search services"><kbd>/</kbd></label>
-    <div class="service-filters" role="group" aria-label="Filter services">
-      <button type="button" class="service-filter is-active" data-filter="all" aria-pressed="true">All <span>06</span></button>
-      <button type="button" class="service-filter" data-filter="government" aria-pressed="false">Government</button>
-      <button type="button" class="service-filter" data-filter="documents" aria-pressed="false">Documents</button>
-      <button type="button" class="service-filter" data-filter="daily" aria-pressed="false">Daily needs</button>
-    </div>
-    <div class="board-results"><span id="serviceResultCount">06 SERVICES</span><span>SELECT TO CONTINUE ↗</span></div>
-    <div class="board-grid" id="serviceBoard">
-      <a href="./pan/" class="board-service board-pan" data-category="government" data-search="pan services application new pan correction update"><span class="board-symbol">PAN</span><span><b>PAN Services</b><small>Apply & correction</small></span><strong>↗</strong></a>
-      <a href="./cards/" class="board-service board-id" data-category="documents" data-search="id documents aadhaar cards downloads"><span class="board-symbol">ID</span><span><b>ID Documents</b><small>Cards & downloads</small></span><strong>↗</strong></a>
-      <a href="./jobs/" class="board-service board-jobs" data-category="government" data-search="government job updates recruitment notifications"><span class="board-symbol">JOB</span><span><b>Job Updates</b><small>Find opportunities</small></span><strong>↗</strong></a>
-      <a href="./#quick-access" class="board-service board-pay" data-category="daily" data-search="bill payments electricity current bill recharge"><span class="board-symbol">₹</span><span><b>Bill Payments</b><small>Everyday payments</small></span><strong>↗</strong></a>
-      <a href="./#quick-access" class="board-service board-print" data-category="daily" data-search="print xerox printing scan lamination"><span class="board-symbol">印</span><span><b>Print & Xerox</b><small>Print, scan & more</small></span><strong>↗</strong></a>
-      <a href="./#quick-access" class="board-service board-ticket" data-category="daily" data-search="ticket bookings bus train travel"><span class="board-symbol">✦</span><span><b>Ticket Bookings</b><small>Bus & train travel</small></span><strong>↗</strong></a>
-    </div>
-    <div class="service-empty" id="serviceEmpty" hidden>No matching services. Try another keyword or choose “All”.</div>
-    <div class="board-foot"><span>NEED HELP WITH A SERVICE?</span><a href="./contact/">Talk to SLV <b>→</b></a></div>
+  <div class="modern-visual" aria-label="SLV digital service illustration">
+    <div class="visual-orbit"></div>
+    <div class="float-card float-pan"><b>PAN</b><span>▣ &nbsp; ID Services</span></div>
+    <div class="float-card float-check"><b>✓</b><span>Verified</span></div>
+    <div class="visual-monitor"><div class="monitor-screen"><div class="screen-brand"><b>SLV</b><small>COMMUNICATIONS</small></div><div class="screen-icons"><span>▧</span><span>▣</span><span>▤</span><span>▣</span></div><small class="screen-caption">YOUR DIGITAL SERVICE DESK</small></div><div class="monitor-neck"></div><div class="monitor-base"></div></div>
+    <div class="float-card float-pay"><b>₹</b><span>Payments</span></div>
+    <div class="float-card float-ticket"><b>▣</b><span>Tickets</span></div>
+    <div class="visual-spark spark-one">✦</div><div class="visual-spark spark-two">✧</div>
   </div>
-  <div class="hero-index" aria-hidden="true">SLV COMMUNICATIONS <span>— DIGITAL MADE EASY —</span></div>
 </section>
-<div class="service-ribbon" aria-label="Service highlights">
-  <div><b>01</b><span>Government Services</span></div><i></i>
-  <div><b>02</b><span>Digital Documents</span></div><i></i>
-  <div><b>03</b><span>Ticket Bookings</span></div><i></i>
-  <div><b>04</b><span>Printing & Payments</span></div>
-</div>
-<section class="section-intro" id="quick-access"><span>QUICK ACCESS</span><h2>Choose the service you need</h2><p>Open a service below, or sign in to the secure shop workspace.</p></section>
-<section class="grid" aria-label="SLV services"><a class="tile tile-pan" href="./pan/"><div><div class="tile-top"><span class="category-label">Customer Services</span><span class="tile-icon" aria-hidden="true">PAN</span></div><h2>PAN Apply</h2><p>New PAN applications and customer application assistance.</p></div><div class="go"><span>Open PAN Apply</span><b>→</b></div></a><a class="tile tile-jobs" href="./jobs/"><div><div class="tile-top"><span class="category-label">Career Updates</span><span class="tile-icon" aria-hidden="true">JOB</span></div><h2>Government Job Updates</h2><p>Government recruitment notifications, eligibility and important dates.</p></div><div class="go"><span>View Government Job Updates</span><b>→</b></div></a><a class="tile tile-cards" href="./cards/"><div><div class="tile-top"><span class="category-label">Digital Documents</span><span class="tile-icon" aria-hidden="true">ID</span></div><h2>All ID Cards Download</h2><p>Access card download services and digital document guidance.</p></div><div class="go"><span>Open All ID Cards Download</span><b>→</b></div></a><a class="tile tile-shop" href="./shop/"><div><div class="tile-top"><span class="category-label">Staff Workspace</span><span class="tile-icon" aria-hidden="true">SLV</span></div><h2>Shop Management</h2><p>Billing, wallets, employees, cash drawers, attendance and reports.</p></div><div class="go"><span>Shop Management Login</span><b>→</b></div></a></section><footer class="footer">© SLV Communications · <a href="./about/">About</a> · <a href="./contact/">Contact</a> · <a href="./pricing/">Pricing</a> · <a href="./terms/">Terms</a> · <a href="./privacy/">Privacy</a> · <a href="./refund/">Refunds</a> · <a href="./delivery/">Service Delivery</a> · Secure shop workspace</footer></main>
-<script>
-(function(){
-  const board=document.getElementById('serviceBoard');
-  if(!board)return;
-  const cards=[...board.querySelectorAll('.board-service')];
-  const filters=[...document.querySelectorAll('.service-filter')];
-  const search=document.getElementById('serviceSearch');
-  const count=document.getElementById('serviceResultCount');
-  const empty=document.getElementById('serviceEmpty');
-  let active='all';
-  function update(){
-    const query=(search.value||'').trim().toLowerCase();
-    let visible=0;
-    cards.forEach(card=>{
-      const category=card.dataset.category||'';
-      const words=(card.dataset.search||card.innerText).toLowerCase();
-      const show=(active==='all'||category===active)&&(!query||words.includes(query));
-      card.hidden=!show;
-      if(show)visible++;
-    });
-    count.textContent=String(visible).padStart(2,'0')+' SERVICES';
-    empty.hidden=visible!==0;
-    board.hidden=visible===0;
-  }
-  filters.forEach(button=>button.addEventListener('click',()=>{
-    active=button.dataset.filter;
-    filters.forEach(item=>{
-      const selected=item===button;
-      item.classList.toggle('is-active',selected);
-      item.setAttribute('aria-pressed',String(selected));
-    });
-    update();
-  }));
-  search.addEventListener('input',update);
-  document.addEventListener('keydown',event=>{
-    if(event.key==='/'&&!/input|textarea/i.test(document.activeElement.tagName)){
-      event.preventDefault();search.focus();
-    }
-    if(event.key==='Escape'&&document.activeElement===search){
-      search.value='';search.blur();update();
-    }
-  });
-  update();
-})();
-</script>
+<section class="modern-services" id="modern-services">
+  <div class="modern-section-title"><i></i><h2>What do you need today?</h2><i></i></div>
+  <div class="modern-service-grid">
+    <a class="modern-service service-pan" href="./pan/"><span class="modern-service-icon">▤</span><b>PAN Services</b><span class="modern-arrow">›</span></a>
+    <a class="modern-service service-id" href="./cards/"><span class="modern-service-icon">▣</span><b>ID Card Downloads</b><span class="modern-arrow">›</span></a>
+    <a class="modern-service service-jobs" href="./jobs/"><span class="modern-service-icon">▱</span><b>Government Jobs</b><span class="modern-arrow">›</span></a>
+    <a class="modern-service service-bills" href="./#quick-access"><span class="modern-service-icon">ϟ</span><b>Bill Payments</b><span class="modern-arrow">›</span></a>
+    <a class="modern-service service-print" href="./#quick-access"><span class="modern-service-icon">▤</span><b>Print &amp; Xerox</b><span class="modern-arrow">›</span></a>
+    <a class="modern-service service-ticket" href="./#quick-access"><span class="modern-service-icon">▣</span><b>Bus &amp; Train Tickets</b><span class="modern-arrow">›</span></a>
+  </div>
+  <div class="modern-promise"><span>✓</span> Simple <i>•</i> Secure <i>•</i> Reliable</div>
+</section>
+<section class="modern-more" id="quick-access"><span>SLV COMMUNICATIONS</span><h2>Your trusted local digital service point</h2><p>Need assistance? Our team can help you with applications and everyday digital services.</p><a href="./contact/">Get in touch <b>→</b></a></section>
+<footer class="modern-footer">© SLV Communications · <a href="./about/">About</a> · <a href="./contact/">Contact</a> · <a href="./pricing/">Pricing</a> · <a href="./terms/">Terms</a> · <a href="./privacy/">Privacy</a> · <a href="./refund/">Refunds</a> · <a href="./delivery/">Service Delivery</a></footer>
+</main>
 </body></html>
