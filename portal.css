@@ -183,3 +183,75 @@
 .home-page .footer{margin-top:32px}
 @media(max-width:900px){.slv-showcase{grid-template-columns:1fr 1.15fr;gap:12px}.showcase-center{grid-column:1/-1;grid-row:1;min-height:350px}.showcase-panel{padding:19px 16px}.service-ribbon{gap:8px;padding:13px}.service-ribbon span{font-size:10px}}
 @media(max-width:600px){.home-page .wrap{padding:14px 12px 38px}.home-page .masthead-bar{margin-bottom:16px}.slv-showcase{grid-template-columns:1fr;gap:10px;padding:9px;border-radius:18px}.showcase-center{grid-column:auto;grid-row:auto;min-height:340px;padding:25px 16px}.showcase-panel{padding:17px 15px}.showcase-list{grid-template-columns:1fr 1fr;gap:12px 8px;margin:16px 0}.showcase-list li{font-size:11px;align-items:flex-start}.mini-icon{flex-basis:25px;height:25px}.showcase-panel-heading h2{font-size:15px}.service-ribbon{grid-template-columns:1fr 1fr;gap:12px 8px;margin:11px 0 24px;padding:14px 10px}.service-ribbon i{display:none}.service-ribbon>div{justify-content:flex-start}.service-ribbon span{font-size:10px}.section-intro{padding:0 8px}.section-intro p{font-size:12px}.home-page .grid{grid-template-columns:1fr;gap:12px}.home-page .tile{min-height:190px}}
+
+
+/* SLV creative direction: editorial hero + compact service desk board */
+.home-page{background:#f4f7fa;color:#18364c}
+.home-page .wrap{max-width:1320px;padding:22px 28px 58px}
+.home-page .masthead-bar{display:flex;align-items:center;gap:24px;min-height:94px;margin:0 0 24px;padding:12px 22px;border:1px solid #dce6ed;border-radius:16px;background:#fff;box-shadow:0 8px 28px #173b5510}
+.home-page .masthead-logo{flex:0 0 224px;height:66px;gap:8px;padding:0 16px 0 0;border-right:1px solid #e5ebef;border-radius:0;background:transparent}
+.home-page .masthead-logo .site-logo{flex:0 0 67px;width:67px;height:58px;max-width:67px;object-fit:contain}
+.home-page .masthead-brand-name{color:#173d5b;font:800 15px/1.05 'Manrope',Arial,sans-serif;letter-spacing:.035em;white-space:nowrap}
+.home-page .masthead-brand-name small{display:block;margin-top:5px;color:#8b9aa4;font-size:8px;letter-spacing:.18em}
+.home-page .masthead-copy{flex:1;align-items:flex-start;gap:4px;text-align:left}
+.home-page .masthead-title{color:#183b55;font-size:15px;letter-spacing:.12em}
+.home-page .masthead-tagline{color:#7b8b96;font-size:11px}
+.home-page .masthead-nav{display:flex;align-items:center;gap:22px;color:#526b7c;font-size:12px;font-weight:700;white-space:nowrap}
+.home-page .masthead-nav a{transition:color .18s ease}
+.home-page .masthead-nav a:hover{color:#d77d32}
+.home-page .masthead-nav .nav-login{padding:11px 16px;border-radius:999px;background:#173e5d;color:#fff}
+.home-page .masthead-nav .nav-login span{margin-left:8px;color:#f5b66d}
+.slv-creative-hero{position:relative;display:grid;grid-template-columns:minmax(0,.88fr) minmax(480px,1.12fr);gap:clamp(24px,4vw,58px);align-items:center;min-height:510px;overflow:hidden;padding:clamp(30px,5vw,66px);border-radius:25px;background:linear-gradient(118deg,#123653 0%,#174866 54%,#1e5872 100%);box-shadow:0 18px 42px #12365024}
+.slv-creative-hero:before{position:absolute;content:"";width:540px;height:540px;right:-210px;top:-330px;border:1px solid #ffffff1c;border-radius:50%;box-shadow:0 0 0 38px #ffffff08,0 0 0 78px #ffffff06}
+.slv-creative-hero:after{position:absolute;content:"";width:340px;height:340px;left:-240px;bottom:-255px;border:1px solid #ffffff16;border-radius:50%;box-shadow:0 0 0 34px #ffffff08}
+.creative-copy{position:relative;z-index:1;max-width:510px;color:#fff;padding-bottom:25px}
+.creative-eyebrow{display:flex;align-items:center;gap:9px;color:#f4c88f;font-size:10px;font-weight:800;letter-spacing:.16em}
+.creative-eyebrow span{width:7px;height:7px;border-radius:50%;background:#e9a15c;box-shadow:0 0 0 5px #e9a15c20}
+.creative-copy h1{margin:25px 0 17px;color:#fff;font:800 clamp(48px,6vw,76px)/.99 'Manrope',Arial,sans-serif;letter-spacing:-.065em}
+.creative-copy h1 em{color:#f3b66f;font-style:normal}
+.creative-copy>p{max-width:420px;margin:0;color:#d3e1e9;font-size:15px;line-height:1.8}
+.creative-actions{display:flex;align-items:center;flex-wrap:wrap;gap:22px;margin-top:29px}
+.creative-primary{display:inline-flex;align-items:center;gap:20px;min-height:48px;padding:0 20px;border-radius:9px;background:#f0a052;color:#18364c;font-size:13px;font-weight:800;box-shadow:0 8px 20px #081e2b35;transition:transform .18s,background .18s}
+.creative-primary:hover{transform:translateY(-2px);background:#ffc078}
+.creative-primary b{font-size:19px}
+.creative-text-link{color:#fff;font-size:12px;font-weight:700}
+.creative-text-link span{margin-left:7px;color:#f4b66e}
+.creative-proof{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:35px;color:#b9ced9;font-size:10px;font-weight:600;letter-spacing:.035em}
+.creative-proof .proof-check{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#d8f0e6;color:#23745b;font-size:12px;font-weight:900}
+.creative-proof i{width:3px;height:3px;border-radius:50%;background:#7898a9}
+.creative-board{position:relative;z-index:1;padding:22px;border:1px solid #ffffff24;border-radius:18px;background:#f9fbfc;color:#19394f;box-shadow:0 18px 40px #071e2c38;transform:rotate(.35deg)}
+.board-topline{display:flex;align-items:center;justify-content:space-between;padding-bottom:15px;border-bottom:1px solid #e8edf0;color:#82939e;font-size:9px;font-weight:800;letter-spacing:.14em}
+.board-topline>div{display:flex;align-items:center;gap:8px;color:#466274}
+.board-live{width:7px;height:7px;border-radius:50%;background:#48a47c;box-shadow:0 0 0 4px #48a47c19}
+.board-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 2px 17px}
+.board-heading small{color:#bf7b38;font-size:9px;font-weight:800;letter-spacing:.14em}
+.board-heading h2{margin:6px 0 0;color:#183b54;font:800 25px/1.12 'Manrope',Arial,sans-serif;letter-spacing:-.04em}
+.board-emblem{position:relative;display:grid;place-items:center;flex:0 0 60px;height:60px;border:1px solid #e9d6bd;border-radius:17px;background:linear-gradient(145deg,#fff,#fff5e8);color:#173e5d;font:900 16px 'Manrope',Arial,sans-serif;box-shadow:0 5px 14px #173e5d0c}
+.board-emblem span{position:absolute;right:7px;top:5px;color:#dc8c43;font-size:13px}
+.board-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.board-service{display:flex;align-items:center;gap:10px;min-width:0;padding:12px 10px;border:1px solid #e7edf1;border-radius:11px;background:#fff;transition:transform .18s,border-color .18s,box-shadow .18s}
+.board-service:hover{transform:translateY(-2px);border-color:#d9a56e;box-shadow:0 7px 15px #173e5d0c}
+.board-symbol{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:10px;background:#edf4f8;color:#235d7b;font-size:10px;font-weight:900}
+.board-id .board-symbol{background:#edf4ff;color:#3f6fa6}.board-jobs .board-symbol{background:#f3effb;color:#795ba6}.board-pay .board-symbol{background:#fff3e7;color:#c17a35}.board-print .board-symbol{background:#eaf5f0;color:#43856d}.board-ticket .board-symbol{background:#fdf0ed;color:#b86a55}
+.board-service>span:nth-child(2){display:flex;flex:1;flex-direction:column;min-width:0;gap:3px}
+.board-service b{overflow:hidden;color:#24465d;font-size:11px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}
+.board-service small{overflow:hidden;color:#87959e;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.board-service strong{color:#b7c4cb;font-size:14px}
+.board-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;padding-top:14px;border-top:1px solid #e8edf0}
+.board-foot>span{color:#8a9aa4;font-size:8px;font-weight:800;letter-spacing:.12em}
+.board-foot a{color:#b87536;font-size:10px;font-weight:800;white-space:nowrap}
+.board-foot b{margin-left:6px;font-size:15px}
+.hero-index{position:absolute;left:clamp(30px,5vw,66px);bottom:16px;color:#8faebe;font-size:8px;font-weight:800;letter-spacing:.2em}
+.hero-index span{margin-left:10px;color:#f2bf82}
+.home-page .service-ribbon{margin:16px 0 34px;border-radius:12px;background:#fff;color:#23445a;border:1px solid #e2eaf0;box-shadow:0 6px 20px #173b5508}
+.home-page .service-ribbon i{background:#e4ebef}
+.home-page .service-ribbon b{color:#d58b48}
+.home-page .section-intro{margin:0 auto 14px}
+.home-page .section-intro h2{color:#183b54}
+.home-page .tile{border-radius:15px;box-shadow:0 7px 22px #173b5508}
+.home-page .tile .go{transition:transform .18s,filter .18s}
+.home-page .tile:hover .go{filter:saturate(1.15);transform:translateY(-1px)}
+@media(max-width:980px){.home-page .masthead-bar{gap:14px}.home-page .masthead-logo{flex-basis:190px}.home-page .masthead-nav{gap:13px}.slv-creative-hero{grid-template-columns:minmax(0,.8fr) minmax(420px,1.2fr);gap:22px;padding:36px 28px}.creative-copy h1{font-size:clamp(44px,6vw,62px)}}
+@media(max-width:760px){.home-page .wrap{padding:14px 14px 40px}.home-page .masthead-bar{flex-wrap:wrap;gap:8px 14px;padding:11px 14px}.home-page .masthead-logo{flex:0 0 170px;height:53px;padding-right:10px}.home-page .masthead-logo .site-logo{flex-basis:54px;width:54px;height:48px;max-width:54px}.home-page .masthead-brand-name{font-size:12px}.home-page .masthead-copy{flex:1}.home-page .masthead-title{font-size:11px;letter-spacing:.08em}.home-page .masthead-tagline{font-size:9px}.home-page .masthead-nav{width:100%;justify-content:flex-end;padding-top:7px;border-top:1px solid #edf1f3;font-size:10px}.slv-creative-hero{grid-template-columns:1fr;gap:24px;padding:30px 18px 42px;border-radius:19px}.creative-copy{padding:0 2px}.creative-copy h1{margin:18px 0 12px;font-size:clamp(47px,12vw,65px)}.creative-copy>p{font-size:13px}.creative-proof{margin-top:23px}.creative-board{padding:16px;transform:none}.board-heading{padding:16px 2px 13px}.board-heading h2{font-size:22px}.board-grid{gap:8px}.board-service{padding:10px 8px;gap:8px}.board-service b{font-size:10px}.board-service small{font-size:8px}.board-symbol{flex-basis:30px;height:30px}.hero-index{left:20px;bottom:14px;font-size:7px}.home-page .service-ribbon{margin:12px 0 25px;padding:13px 12px}}
+@media(max-width:390px){.home-page .masthead-logo{flex-basis:145px}.home-page .masthead-brand-name{font-size:10px}.home-page .masthead-title{font-size:10px}.board-grid{grid-template-columns:1fr}.board-service{padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){.creative-primary,.board-service,.home-page .tile .go{transition:none}}
