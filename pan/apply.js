@@ -503,7 +503,7 @@ form.addEventListener("submit",async e=>{
  e.preventDefault();msg.textContent="";
  if(!form.reportValidity())return;
  const first=$("pan_first_name").value.trim(),last=$("pan_last_name").value.trim();
- if(!hasValidNameWords(first)||!hasValidNameWords(last)){msg.textContent="First Name and Last Name must each contain at least 2 letters.";showRejectPopup(msg.textContent);return;}
+ if(!hasValidNameWords(first)||!hasValidNameWords(last)){msg.textContent="Every word in First Name and Last Name must contain at least 3 letters.";showRejectPopup(msg.textContent);return;}
  const generatedName=buildAadhaarName();
  if(!generatedName){msg.textContent="Enter First Name and Last Name.";showRejectPopup(msg.textContent);return;}
  if(faceState.checking||!faceState.valid){msg.textContent="Please upload a straight, front-facing applicant photo and pass the face check.";showRejectPopup(msg.textContent);return}
