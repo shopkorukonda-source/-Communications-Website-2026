@@ -181,7 +181,7 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
  },true);
 })();
 </script>
-<script type="module" src="../apply.js?v=100"></script>
+<script type="module" src="../apply.js?v=101"></script>
 <script>
 (function(){
  const byId=id=>document.getElementById(id);
@@ -218,7 +218,7 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
 </script>
 
 <script>
-/* SLV_INLINE_NAME_GUARD_V1: independent fallback, does not depend on apply.js module loading. */
+/* SLV_INLINE_NAME_GUARD_V2: one dismissible popup; no native alert loops. */
 (function(){
  const first=document.getElementById("pan_first_name");
  const middle=document.getElementById("pan_middle_name");
@@ -226,6 +226,32 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
  const full=document.getElementById("applicant_name");
  const form=document.getElementById("pan-customer-form");
  if(!first||!middle||!last||!form)return;
+ let popup=null, popupMessage=null, closeButton=null;
+ function showNameNotice(message){
+  if(!popup){
+   popup=document.createElement("div");
+   popup.id="slv-name-notice";
+   popup.style.cssText="position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.58);display:none;align-items:center;justify-content:center;padding:20px;";
+   const card=document.createElement("div");
+   card.style.cssText="width:min(100%,520px);background:#fff;border-radius:20px;padding:24px;box-shadow:0 18px 60px rgba(0,0,0,.28);font:16px Arial,sans-serif;color:#24364b;";
+   const heading=document.createElement("div");
+   heading.textContent="Please check the name";
+   heading.style.cssText="font-size:20px;font-weight:700;margin-bottom:14px;";
+   popupMessage=document.createElement("p");
+   popupMessage.style.cssText="font-size:16px;line-height:1.5;margin:0 0 22px;white-space:pre-line;";
+   closeButton=document.createElement("button");
+   closeButton.type="button";
+   closeButton.textContent="OK";
+   closeButton.style.cssText="display:block;margin-left:auto;min-width:88px;padding:12px 20px;border:0;border-radius:10px;background:#0758b8;color:#fff;font-size:16px;font-weight:700;";
+   closeButton.addEventListener("click",function(event){event.preventDefault();event.stopPropagation();popup.style.display="none";});
+   card.append(heading,popupMessage,closeButton);
+   popup.append(card);
+   popup.addEventListener("click",function(event){if(event.target===popup)popup.style.display="none";});
+   document.body.append(popup);
+  }
+  popupMessage.textContent=message;
+  popup.style.display="flex";
+ }
  function validRequiredName(value){
   const v=String(value||"").trim();
   return /^[A-Za-z ]+$/.test(v)&&v.length>0&&v.split(/\s+/).every(word=>word.length>=3);
@@ -245,50 +271,42 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
   if(field===middle)return false;
   const original=String(field.value||"");
   const tokens=original.split(/(\s+)/);
-  let changed=false,wordIndex=0;
+  let changed=false;
   const kept=tokens.filter((token,index)=>{
    if(/^\s+$/.test(token))return true;
-   const isWord=token.length>0;
-   if(!isWord)return true;
+   if(!token)return true;
    const isCompleted=completedOnly?(index<tokens.length-1||/\s$/.test(original)):true;
    if(isCompleted&&token.length<3){changed=true;return false;}
-   wordIndex++;return true;
+   return true;
   });
   if(changed){
    field.value=kept.join("").replace(/^\s+|\s+$/g,"").replace(/\s{2,}/g," ");
    syncFullName();
-   window.alert((field===first?"First Name":"Last Name")+": each word must contain at least 3 letters. The short word was removed.");
+   showNameNotice((field===first?"First Name":"Last Name")+": each word must contain at least 3 letters. The short word was removed.");
   }
   return changed;
  }
  [first,middle,last].forEach(field=>{
-  field.addEventListener("input",function(){
-   syncFullName();
-   if(field!==middle)removeShortWords(field,true);
-  });
+  field.addEventListener("input",function(){syncFullName();if(field!==middle)removeShortWords(field,true);});
   field.addEventListener("blur",function(){
    const removed=field!==middle?removeShortWords(field,false):false;
    syncFullName();
    if(removed)return;
-   /* Empty required fields are reported on Submit, not repeatedly on blur. */
    if(field!==middle&&!String(field.value||"").trim())return;
    const error=fieldError(field);
-   if(error)window.alert(error);
+   if(error)showNameNotice(error);
   });
  });
  form.addEventListener("submit",function(event){
   syncFullName();
   const errors=[fieldError(first),fieldError(middle),fieldError(last)].filter(Boolean);
   if(errors.length){
-   event.preventDefault();
-   event.stopImmediatePropagation();
-   window.alert(errors.join("\\n"));
-   const invalid=fieldError(first)?first:fieldError(middle)?middle:last;
-   invalid.focus();
+   event.preventDefault();event.stopImmediatePropagation();
+   showNameNotice(errors.join("\n"));
+   (fieldError(first)?first:fieldError(middle)?middle:last).focus();
   }
  },true);
 })();
-</script>
 
 <div class="slv-process-overlay" id="slv-process-overlay" role="status" aria-live="polite" aria-hidden="true">
  <div class="slv-process-card"><div class="slv-process-ring" id="slv-process-ring" aria-hidden="true"><span id="slv-process-ring-percent">0%</span></div><div class="slv-process-result" id="slv-process-result" aria-hidden="true"></div><h2 class="slv-process-title" id="slv-process-title">Please wait</h2><p class="slv-process-detail" id="slv-process-detail">Your request is being processed securely.</p><div class="slv-process-progress-row"><span>Progress</span><strong id="slv-process-percent">In progress</strong></div><div class="slv-process-track" aria-hidden="true"><div class="slv-process-progress" id="slv-process-progress"></div></div></div>
