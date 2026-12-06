@@ -213,4 +213,20 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
  });
  updateName();
 })();
-</script><script type="module" src="../apply.js?v=38"></script></body></html>
+</script><script type="module" src="../apply.js?v=38"></script><style>
+.slv-process-overlay{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(7,25,54,.58);backdrop-filter:blur(5px)}
+.slv-process-overlay.active{display:flex}
+.slv-process-card{width:min(340px,100%);padding:28px 24px 24px;border:1px solid #dce7f7;border-radius:20px;background:#fff;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.24)}
+.slv-process-spinner{width:52px;height:52px;margin:0 auto 17px;border:5px solid #e3edfb;border-top-color:#0758c9;border-right-color:#f28a08;border-radius:50%;animation:slvProcessSpin .8s linear infinite}
+@keyframes slvProcessSpin{to{transform:rotate(360deg)}}
+.slv-process-title{margin:0 0 7px;color:#092d68;font-size:16px;font-weight:900}
+.slv-process-detail{margin:0;color:#60718a;font-size:12px;line-height:1.6}
+.slv-process-track{height:5px;margin-top:18px;overflow:hidden;border-radius:99px;background:#eaf0f9}
+.slv-process-track:after{content:"";display:block;width:38%;height:100%;border-radius:99px;background:linear-gradient(90deg,#0758c9,#f28a08);animation:slvProcessBar 1.3s ease-in-out infinite}
+@keyframes slvProcessBar{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+@media(prefers-reduced-motion:reduce){.slv-process-spinner,.slv-process-track:after{animation-duration:2.5s}}
+</style>
+<div class="slv-process-overlay" id="slv-process-overlay" role="status" aria-live="polite" aria-hidden="true">
+ <div class="slv-process-card"><div class="slv-process-spinner" aria-hidden="true"></div><h2 class="slv-process-title" id="slv-process-title">Please wait</h2><p class="slv-process-detail" id="slv-process-detail">Your request is being processed securely.</p><div class="slv-process-track" aria-hidden="true"></div></div>
+</div>
+</body></html>
