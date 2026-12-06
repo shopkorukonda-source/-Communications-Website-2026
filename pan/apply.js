@@ -34,6 +34,22 @@ function setProcessing(show,title="Please wait",detail="Your request is being pr
 const selected={},faceState={valid:false,checking:false};let detector=null,poseDetector=null,finalizedRequestId="",finalizedServiceCode="",photoCropper=null,cropSourceUrl="",activeCropSlot="applicant_photo";
 const slots=["applicant_photo","applicant_signature","dob_proof","aadhaar_front","aadhaar_back","guardian_signature","supporting_doc_1","supporting_doc_2","supporting_doc_3"];
 const maxBytes=8*1024*1024;
+const aadhaarNumberInput=$("entered_aadhaar_number");
+if(aadhaarNumberInput){
+ const formatAadhaarNumber=()=>{
+  const digits=aadhaarNumberInput.value.replace(/\\D/g,"").slice(0,12);
+  const formatted=digits.match(/.{1,4}/g)?.join(" ")||"";
+  if(aadhaarNumberInput.value!==formatted)aadhaarNumberInput.value=formatted;
+  const help=$("aadhaar-number-help");
+  if(help)help.textContent=digits.length+" / 12 digits entered";
+  if(digits.length!==12){
+   documentChecks.aadhaar_front.valid=false;
+   if($("aadhaar_front_state")?.textContent.startsWith("✓"))$("aadhaar_front_state").textContent="Aadhaar number changed — verify document again";
+  }
+ };
+ aadhaarNumberInput.addEventListener("input",formatAadhaarNumber);
+ aadhaarNumberInput.addEventListener("paste",()=>requestAnimationFrame(formatAadhaarNumber));
+}
 // Register file selection handling immediately, before optional page setup.
 // This ensures the filename/status UI still updates if a later enhancement fails.
 document.addEventListener("change",async event=>{
@@ -810,7 +826,7 @@ form.addEventListener("submit",async e=>{
  if(minor&&!selected.guardian_signature){msg.textContent="Please upload parent / guardian signature for a minor applicant.";showRejectPopup(msg.textContent);return}
  if(!minor&&!selected.applicant_signature){msg.textContent="Please upload applicant signature.";showRejectPopup(msg.textContent);return}
  if(!minor&&!selected.dob_proof){msg.textContent="Please upload date of birth proof for an adult applicant.";showRejectPopup(msg.textContent);return}
- if(!selected.aadhaar_front){msg.textContent="Please upload Aadhaar.";showRejectPopup(msg.textContent);return}
+ const enteredAadhaarDigits=String($("entered_aadhaar_number")?.value||"").replace(/\\D/g,"");\n if(enteredAadhaarDigits.length!==12){msg.textContent="Enter the complete 12-digit Aadhaar number in 4-4-4 format.";showRejectPopup(msg.textContent);$("entered_aadhaar_number")?.focus();return}\n if(!selected.aadhaar_front){msg.textContent="Please upload Aadhaar.";showRejectPopup(msg.textContent);return}
  if(documentChecks.aadhaar_front.checking||!documentChecks.aadhaar_front.valid){msg.textContent="Please upload a clear Aadhaar document and complete verification.";showRejectPopup(msg.textContent);return}
  if(aadhaarNeedsBack&&(!selected.aadhaar_back||documentChecks.aadhaar_back.checking||!documentChecks.aadhaar_back.valid)){msg.textContent="This looks like a pocket-size Aadhaar card. Please upload the back side and ensure both Aadhaar numbers match.";showRejectPopup(msg.textContent);return}
  if(!minor&&(documentChecks.dob_proof.checking||!documentChecks.dob_proof.valid)){msg.textContent="Upload a DOB proof with a clearly readable full date of birth matching the application DOB.";showRejectPopup(msg.textContent);return}
