@@ -98,9 +98,9 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
 </div>
 <div class="pan-form-heading"><span>02 · APPLICANT DETAILS</span><h2>Personal information</h2></div>
 <div class="pan-form-grid">
-<label>First Name * <input id="pan_first_name" name="pan_first_name" maxlength="60" required autocomplete="given-name" title="Enter a first name with at least 2 letters." placeholder="Enter first name"><small>At least 2 letters. Single-letter names are not accepted.</small></label>
+<label>First Name * <input id="pan_first_name" name="pan_first_name" maxlength="180" required autocomplete="given-name" title="Each word must contain at least 3 letters." placeholder="Enter first name"><small>Each word must contain at least 3 letters. Any number of words is allowed.</small></label>
 <label>Middle Name (optional) <input id="pan_middle_name" name="pan_middle_name" maxlength="60" autocomplete="additional-name" title="Enter a valid middle name." placeholder="Enter middle name"><small>Optional. A single letter is allowed.</small></label>
-<label>Last Name / Surname / Initial * <input id="pan_last_name" name="pan_last_name" maxlength="60" required autocomplete="family-name" title="Enter surname / last name with at least 2 letters." placeholder="Enter surname / last name"><small>At least 2 letters. Single-letter initials are not accepted; spaces are allowed.</small></label>
+<label>Last Name / Surname / Initial * <input id="pan_last_name" name="pan_last_name" maxlength="180" required autocomplete="family-name" title="Each word must contain at least 3 letters." placeholder="Enter surname / last name"><small>Each word must contain at least 3 letters. Any number of words is allowed; single-letter initials are not accepted.</small></label>
 <label class="pan-span-2">Name as per Aadhaar <input id="applicant_name" name="applicant_name" maxlength="180" readonly required aria-describedby="pan-aadhaar-name-help"><small id="pan-aadhaar-name-help">Automatically arranged as Last Name → Middle Name → First Name. Aadhaar upload will be accepted only when its readable name matches this order.</small></label>
 <label>Date of birth (DD/MM/YYYY) <input type="text" id="pan-dob-display" inputmode="numeric" autocomplete="bday" maxlength="10" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" placeholder="DD/MM/YYYY" aria-describedby="pan-dob-help" required><small id="pan-dob-help">Enter date as DD/MM/YYYY (example: 29/01/1993).</small><input type="date" name="date_of_birth" id="pan-dob" required hidden></label>
 <label>Gender <select name="gender"><option value="not_specified">Prefer not to specify</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select></label>
@@ -213,7 +213,7 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
  });
  updateName();
 })();
-</script><script type="module" src="../apply.js?v=45"></script><style>
+</script><script type="module" src="../apply.js?v=46"></script><style>
 .slv-process-overlay{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(7,25,54,.58);backdrop-filter:blur(5px)}
 .slv-process-overlay.active{display:flex}
 .slv-process-card{width:min(340px,100%);padding:28px 24px 24px;border:1px solid #dce7f7;border-radius:20px;background:#fff;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.24)}
