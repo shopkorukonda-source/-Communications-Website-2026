@@ -259,9 +259,9 @@ async function verifyDobProof(file){
   const names=nameCandidates(combinedText).map(name=>({name,score:dobNameSimilarity(name,expectedName)})).sort((a,b)=>b.score-a.score);
   if(!names.length||names[0].score<0.70)throw new Error("Applicant name not matched. Upload a clear DOB proof showing the applicant name. Minor spelling differences are allowed.");
   const dates=dateCandidates(combinedText),years=dobYearCandidates(combinedText),expectedYear=Number(expected.slice(0,4));
-  if(dates.length>1)throw new Error("More than one possible full DOB was found. Upload a clearer document.");
-  if(dates.length===1&&dates[0]!==expected)throw new Error(`DOB MISMATCH — document shows ${dates[0].split("-").reverse().join("/")}, but application DOB is ${expected.split("-").reverse().join("/")}. `);
-  if(!dates.length&&(!years.length||years.length!==1||years[0]!==expectedYear))throw new Error("Matching DOB year not found. A clearly labelled birth year is accepted when it matches the application year.");
+  // DOB proof is validated by year only; day and month may differ or be unavailable.
+  const proofYears=[...new Set([...dates.map(value=>Number(value.slice(0,4))),...years])];
+  if(!proofYears.length||proofYears.length!==1||proofYears[0]!==expectedYear)throw new Error(`DOB YEAR MISMATCH — document year ${proofYears.join(", ")||"not detected"} does not match application year ${expectedYear}. Upload a clear proof showing the correct birth year.`);
   state.valid=true;status.textContent="✓ Applicant name and DOB/year matched with uploaded proof.";
  }catch(e){status.textContent="✕ "+e.message;showRejectPopup(e.message);const input=$("dob_proof");input.value="";selected.dob_proof=null;state.valid=false;}
  finally{state.checking=false;setProcessing(false);}
