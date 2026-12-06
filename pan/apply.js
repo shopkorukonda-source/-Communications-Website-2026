@@ -42,10 +42,10 @@ if(aadhaarNumberInput){
   if(aadhaarNumberInput.value!==formatted)aadhaarNumberInput.value=formatted;
   const help=$("aadhaar-number-help");
   if(help)help.textContent=digits.length+" / 12 digits entered";
-  if(digits.length!==12){
-   documentChecks.aadhaar_front.valid=false;
-   if($("aadhaar_front_state")?.textContent.startsWith("✓"))$("aadhaar_front_state").textContent="Aadhaar number changed — verify document again";
-  }
+  documentChecks.aadhaar_front.valid=false;
+  aadhaarFrontNumber=null;
+  if($("aadhaar_front_state")?.textContent.startsWith("✓"))$("aadhaar_front_state").textContent="Aadhaar number changed — upload the document again to verify";
+  if($("aadhaar_back_state")?.textContent.startsWith("✓")){$("aadhaar_back_state").textContent="Aadhaar number changed — verify again";documentChecks.aadhaar_back.valid=false;}
  };
  aadhaarNumberInput.addEventListener("input",formatAadhaarNumber);
  aadhaarNumberInput.addEventListener("paste",()=>requestAnimationFrame(formatAadhaarNumber));
