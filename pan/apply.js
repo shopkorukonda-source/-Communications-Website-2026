@@ -55,7 +55,7 @@ $("pan-dob").max=new Date().toISOString().slice(0,10);
 const dobDisplay=$("pan-dob-display");
 dobDisplay.addEventListener("input",()=>{
  const digits=dobDisplay.value.replace(/\D/g,"").slice(0,8);
- dobDisplay.value=digits;
+ dobDisplay.value=digits.length>4?digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4):digits.length>2?digits.slice(0,2)+"/"+digits.slice(2):digits;
  $("pan-dob").value="";
  dobDisplay.setCustomValidity("");
  if(digits.length===8){
