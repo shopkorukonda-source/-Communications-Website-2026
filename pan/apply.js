@@ -587,6 +587,21 @@ function prepareAadhaarOcrCanvas(source){
  ctx.putImageData(image,0,0);
  return canvas;
 }
+function normalizeAddressPart(value){
+ return String(value||"").normalize("NFKC").toLowerCase().replace(/[^a-z0-9]/g,"").trim();
+}
+function matchAadhaarAddress(detected){
+ const cityField=form.elements.namedItem("city"),pinField=form.elements.namedItem("pincode");
+ const city=String(cityField?.value||"").trim(),pin=String(pinField?.value||"").replace(/\\D/g,"");
+ if(!detected?.pincode)throw new Error("Aadhaar address PIN code could not be read. Upload a clearer Aadhaar image.");
+ if(!city||!pin)throw new Error("Enter Village / City and PIN code before uploading Aadhaar.");
+ if(pin!==detected.pincode)throw new Error("PIN CODE MISMATCH — the PIN code entered in the form does not match the Aadhaar address.");
+ const village=normalizeAddressPart(city),address=normalizeAddressPart(detected.address);
+ if(village.length<3||!address.includes(village))throw new Error("VILLAGE / CITY MISMATCH — the Village / City entered in the form was not found in the Aadhaar address. Check the spelling or upload a clearer Aadhaar image.");
+ const status=$("aadhaar_address_status");
+ if(status)status.textContent="✓ Aadhaar Village / City and PIN code matched.";
+ return true;
+}
 function detectAadhaarAddress(rawText){
  const lines=String(rawText||"").split(/\r?\n/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);
  const pinMatch=String(rawText||"").match(/\b[1-9][0-9]{5}\b/g);
@@ -629,15 +644,14 @@ async function verifyAadhaarClarity(file,slot){
     if(!aadhaarName.name||normalizePersonName(aadhaarName.name)!==normalizePersonName(expectedName))throw new Error("AADHAAR NAME NOT CLEAR / NOT MATCHED — The name printed on Aadhaar must match the “Name as per Aadhaar” field. Please check the entered name. If it is already correct, upload a clearer, straight and well-lit Aadhaar image so the printed name can be read accurately.");
    }
   const detectedAddress=detectAadhaarAddress(text);
-  if(detectedAddress){
-   const addressField=form.elements.namedItem("address_line");
-   const pinField=form.elements.namedItem("pincode");
-   const stateField=form.elements.namedItem("state");
-   if(addressField&&!addressField.value.trim())addressField.value=detectedAddress.address;
-   if(pinField&&!pinField.value.trim())pinField.value=detectedAddress.pincode;
-   if(stateField&&detectedAddress.state&&(!stateField.value.trim()||stateField.value==="Andhra Pradesh"))stateField.value=detectedAddress.state;
-   const addressStatus=$("aadhaar_address_status");
-   if(addressStatus)addressStatus.textContent="✓ Address detected from Aadhaar. Please review and correct if needed.";
+  if(slot==="aadhaar_front"){
+   matchAadhaarAddress(detectedAddress);
+   if(detectedAddress){
+    const addressField=form.elements.namedItem("address_line");
+    const stateField=form.elements.namedItem("state");
+    if(addressField&&!addressField.value.trim())addressField.value=detectedAddress.address;
+    if(stateField&&detectedAddress.state&&(!stateField.value.trim()||stateField.value==="Andhra Pradesh"))stateField.value=detectedAddress.state;
+   }
   }
   if(!number)throw new Error("The 12-digit Aadhaar number could not be read clearly. Upload a sharper, straight image showing all digits.");
   if(slot==="aadhaar_front"){
