@@ -132,7 +132,7 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
 <div class="pan-form-grid">
 <label>Applicant mobile number <input name="mobile" inputmode="numeric" autocomplete="tel" maxlength="10" pattern="[6-9][0-9]{9}" required placeholder="10-digit mobile"></label>
 <label>Email ID <input name="email" type="email" maxlength="160" autocomplete="email" required placeholder="name@example.com"></label>
-<label class="pan-span-2">Aadhaar number * <input id="entered_aadhaar_number" name="entered_aadhaar_number" type="text" inputmode="numeric" autocomplete="off" maxlength="14" minlength="14" pattern="[0-9]{4} [0-9]{4} [0-9]{4}" aria-describedby="aadhaar-number-help" required placeholder="XXXX XXXX XXXX"><small id="aadhaar-number-help">Enter 12 digits in 4-4-4 format. Used only for in-browser comparison with the uploaded Aadhaar; not stored in the application.</small></label>
+<label class="pan-span-2">Aadhaar number (4-4-4 format) * <input id="entered_aadhaar_number" name="entered_aadhaar_number" type="text" inputmode="numeric" autocomplete="off" maxlength="14" minlength="14" pattern="[0-9]{4} [0-9]{4} [0-9]{4}" aria-describedby="aadhaar-number-help" required placeholder="XXXX XXXX XXXX"><small id="aadhaar-number-help">Enter all 12 digits. Spaces are added automatically after every 4 digits. This is the only Aadhaar number field; it is used only for in-browser matching with the uploaded document.</small></label>
 <label class="pan-span-2">Full address <textarea name="address_line" rows="2" maxlength="500" required></textarea><small id="aadhaar_address_status">Upload Aadhaar to detect address automatically. Please review the detected address.</small></label>
 <label>City / Town <input name="city" maxlength="100" required></label><label>State <input name="state" maxlength="100" value="Andhra Pradesh" required></label><label>PIN code <input name="pincode" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" required></label>
 <label class="pan-span-2">Additional notes (optional) <textarea name="notes" rows="2" maxlength="1000"></textarea></label>
@@ -167,7 +167,7 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
  </div>
 </div>
 <script>const p=new URLSearchParams(location.search).get("type");if(p&&["new_pan","correction","reprint"].includes(p)){const s=document.getElementById("request_type");if(s)s.value=p;}</script>
-<script type="module" src="../apply.js?v=85"></script>style>
+<script type="module" src="../apply.js?v=86"></script>style>
 
 <div class="slv-process-overlay" id="slv-process-overlay" role="status" aria-live="polite" aria-hidden="true">
  <div class="slv-process-card"><div class="slv-process-ring" id="slv-process-ring" aria-hidden="true"><span id="slv-process-ring-percent">0%</span></div><div class="slv-process-result" id="slv-process-result" aria-hidden="true"></div><h2 class="slv-process-title" id="slv-process-title">Please wait</h2><p class="slv-process-detail" id="slv-process-detail">Your request is being processed securely.</p><div class="slv-process-progress-row"><span>Progress</span><strong id="slv-process-percent">In progress</strong></div><div class="slv-process-track" aria-hidden="true"><div class="slv-process-progress" id="slv-process-progress"></div></div></div>
