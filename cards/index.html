@@ -1,58 +1,79 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f5fbfa">
-<title>ID Card Services | SLV Communications</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>ID Card Downloads | SLV Communications</title>
+<meta name="description" content="ID card download and document printing assistance from SLV Communications.">
 <link rel="stylesheet" href="../portal.css">
 <style>
-:root{--ink:#18333c;--muted:#667781;--teal:#0d9488;--line:#e2eeeb}
-*{box-sizing:border-box}
-body{min-height:100vh;background:radial-gradient(ellipse at 8% 5%,#dff8f1 0,transparent 34%),radial-gradient(ellipse at 95% 10%,#eee7ff 0,transparent 36%),#f8fbfc;color:var(--ink)}
-.cards-wrap{max-width:1120px;margin:24px auto;padding:0 18px 48px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{display:inline-flex;align-items:center;min-width:160px;height:58px;text-decoration:none}
-.brand img{width:100%;height:100%;max-width:225px;object-fit:contain}
-.back{color:#087f78;font-weight:800;text-decoration:none}
-.hero{margin:24px 0 22px;padding:clamp(25px,5vw,48px);border-radius:26px;background:linear-gradient(130deg,#0c827b,#166b78 55%,#7550b9);color:#fff;box-shadow:0 18px 48px #174b5625}
-.eyebrow{font-size:11px;font-weight:900;letter-spacing:.16em;color:#d6fff4}
-.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.08;margin:12px 0}
-.hero p{max-width:690px;color:#e4f7f6;line-height:1.7;margin:0}
-.tools{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0}
-.search{flex:1;min-width:220px;border:1px solid var(--line);border-radius:13px;padding:13px 15px;background:#fff;color:var(--ink);font:inherit;outline:none}
-.search:focus{border-color:var(--teal);box-shadow:0 0 0 3px #0d94881a}
+.cards-page{min-height:100vh;background:#f8faff;color:#172b50}
+.cards-wrap{width:min(1440px,100%);margin:auto;padding:0 6.5% 34px}
+.cards-header{height:86px;display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:1px solid #edf1f7}
+.cards-brand{display:flex;align-items:center;gap:12px;min-width:250px}
+.cards-brand img{width:102px;height:62px;object-fit:contain}
+.cards-brand span{display:flex;flex-direction:column;border-left:1px solid #d7dfed;padding-left:13px;line-height:1.05}
+.cards-brand b{font-size:20px;color:#f08a18;font-weight:900}
+.cards-brand small{margin-top:4px;color:#173b78;font-size:11px;font-weight:900;letter-spacing:.025em}
+.cards-nav{display:flex;align-items:center;gap:clamp(12px,2.4vw,32px);color:#142b55;font-size:14px;font-weight:750}
+.cards-nav a{padding:11px 13px;border-radius:13px}
+.cards-nav a:hover,.cards-nav a.active{background:#edf4ff;color:#075bc4}
+.cards-login{padding:13px 20px;border-radius:13px;background:#075bc4;color:#fff;font-size:13px;font-weight:800;white-space:nowrap}
+.cards-hero{position:relative;overflow:hidden;margin:0 -7.5% 30px;padding:46px 7.5% 42px;background:linear-gradient(110deg,#f1f6ff 0%,#f8fbff 54%,#edf4ff 100%)}
+.cards-hero:after{content:"";position:absolute;left:-5%;right:-5%;bottom:-78px;height:120px;border-radius:50%;background:#fff}
+.hero-content{position:relative;z-index:1;max-width:850px;margin:auto;text-align:center}
+.hero-kicker{display:inline-flex;align-items:center;gap:9px;color:#075bc4;font-size:12px;font-weight:850;letter-spacing:.08em}
+.hero-kicker:before{content:"";width:4px;height:18px;background:#f08a18;border-radius:4px}
+.cards-hero h1{margin:16px 0 12px;color:#173b78;font-size:clamp(34px,5vw,55px);line-height:1.05;letter-spacing:-.045em;font-weight:900}
+.cards-hero h1 em{font-style:normal;color:#f08a18}
+.cards-hero p{max-width:680px;margin:auto;color:#53627b;font-size:16px;line-height:1.65}
+.service-tools{position:relative;z-index:2;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:0 0 22px}
+.search{flex:1;min-width:230px;max-width:480px;padding:14px 16px;border:1px solid #dce6f4;border-radius:13px;background:#fff;color:#17345f;font:inherit;outline:none}
+.search:focus{border-color:#3985df;box-shadow:0 0 0 3px #3985df1b}
 .filters{display:flex;gap:8px;flex-wrap:wrap}
-.filter{border:1px solid var(--line);background:#fff;color:#47616a;border-radius:999px;padding:10px 14px;font-weight:800;cursor:pointer}
-.filter.active{background:#0d9488;color:#fff;border-color:#0d9488}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.service{background:#fff;border:1px solid var(--line);border-radius:19px;padding:20px;box-shadow:0 8px 25px #173c4610;min-height:190px;display:flex;flex-direction:column}
-.service-top{display:flex;align-items:center;gap:13px}
-.ico{width:48px;height:48px;border-radius:15px;background:#e8f8f4;display:grid;place-items:center;font-size:24px;flex:none}
-.service h2{font-size:17px;margin:0;line-height:1.3}
-.service p{font-size:13px;line-height:1.6;color:var(--muted);margin:13px 0 16px}
-.meta{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.tag{font-size:10px;letter-spacing:.04em;font-weight:900;padding:7px 9px;border-radius:999px;background:#eef7f5;color:#087f78}
-.kind{font-size:11px;color:#74858c;font-weight:700}
-.empty{display:none;text-align:center;padding:30px;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:16px}
-.note{margin:22px 0 0;padding:15px 17px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:12px;line-height:1.7;color:#657780}
-footer{text-align:center;color:#7b8b91;font-size:12px;padding:24px 0 0}
-@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:540px){.cards-wrap{padding:0 13px 35px}.grid{grid-template-columns:1fr}.hero{border-radius:20px}.service{min-height:unset}}
+.filter{border:1px solid #dce6f4;background:#fff;color:#34557e;border-radius:999px;padding:10px 15px;font-weight:800;cursor:pointer}
+.filter.active{background:#075bc4;border-color:#075bc4;color:#fff}
+.service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.service-card{display:flex;flex-direction:column;min-height:190px;padding:20px;border:1px solid #e2eaf6;border-top:4px solid var(--accent,#3985df);border-radius:19px;background:#fff;box-shadow:0 8px 22px #183d7810;transition:transform .2s,box-shadow .2s,border-color .2s}
+.service-card:hover{transform:translateY(-4px);box-shadow:0 14px 28px #183d7819}
+.service-head{display:flex;align-items:center;gap:13px}
+.service-icon{display:grid;place-items:center;flex:0 0 52px;height:52px;border-radius:15px;background:var(--tint,#eaf2ff);color:var(--accent,#0870e8);font-size:25px}
+.service-card h2{margin:0;color:#102d64;font-size:17px;font-weight:900;line-height:1.25}
+.service-card p{margin:13px 0 16px;color:#65758d;font-size:13px;line-height:1.6}
+.service-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+.service-tag{padding:7px 10px;border-radius:999px;background:var(--tint,#eaf2ff);color:var(--accent,#0870e8);font-size:10px;font-weight:900;letter-spacing:.04em}
+.service-kind{font-size:11px;color:#75849a;font-weight:700}
+.service-card[hidden]{display:none}
+.empty{display:none;text-align:center;padding:28px;color:#6b7d94;background:#fff;border:1px dashed #cbd9eb;border-radius:16px}
+.notice{margin:23px 0 0;padding:16px 18px;border:1px solid #e2eaf6;border-left:4px solid #f08a18;border-radius:13px;background:#fff;color:#65758d;font-size:12px;line-height:1.7}
+.notice strong{color:#173b78}
+.cards-footer{margin-top:30px;padding:20px 0;border-top:1px solid #e8edf5;color:#718096;text-align:center;font-size:11px}
+.cards-footer a{color:#345d9b}
+@media(max-width:900px){.cards-wrap{padding:0 4% 28px}.service-grid{gap:12px}}
+@media(max-width:650px){.cards-wrap{padding:0 15px 24px}.cards-header{height:auto;min-height:72px;flex-wrap:wrap;gap:8px;padding:9px 0 12px}.cards-brand{min-width:0;flex:1}.cards-brand img{width:75px;height:48px}.cards-brand span{padding-left:9px}.cards-brand b{font-size:17px}.cards-brand small{font-size:9px}.cards-login{padding:11px 13px;font-size:12px}.cards-nav{order:3;width:100%;justify-content:space-between;gap:2px;border-top:1px solid #edf1f7;padding-top:7px}.cards-nav a{padding:8px 9px;font-size:11px}.cards-hero{margin:0 -15px 23px;padding:31px 20px 35px}.cards-hero h1{font-size:clamp(34px,9vw,46px)}.cards-hero p{font-size:14px}.service-tools{gap:10px}.search{max-width:none;width:100%}.filters{width:100%}.filter{font-size:11px;padding:9px 12px}.service-grid{grid-template-columns:1fr;gap:12px}.service-card{min-height:unset;padding:17px}.cards-footer{margin-top:24px}}
+@media(prefers-reduced-motion:reduce){.service-card{transition:none}}
 </style>
 </head>
-<body>
+<body class="cards-page">
 <main class="cards-wrap">
-<header class="top">
-<a class="brand" href="../"><img src="../assets/slv-communications-logo.svg?v=20261206" alt="SLV Communications"></a>
-<a class="back" href="../">← Back to Home</a>
+<header class="cards-header">
+<a class="cards-brand" href="../" aria-label="SLV Communications home">
+<img src="../assets/slv-pc-logo.svg?v=20261206" alt="SLV logo">
+<span><b>SLV</b><small>COMMUNICATIONS</small></span>
+</a>
+<nav class="cards-nav" aria-label="Main navigation">
+<a href="../">Home</a><a href="../#modern-services">Services</a><a href="../jobs/">Job Updates</a><a href="../about/">About</a>
+</nav>
+<a class="cards-login" href="../shop/">♙ Shop Login</a>
 </header>
-<section class="hero">
-<div class="eyebrow">SLV COMMUNICATIONS · DIGITAL DOCUMENT SERVICES</div>
-<h1>ID Cards & Document Services</h1>
-<p>Access supported identity-card download, document and PVC printing services in one place. Search below to find the service you need.</p>
+<section class="cards-hero">
+<div class="hero-content">
+<div class="hero-kicker">SLV COMMUNICATIONS · DIGITAL DOCUMENT SERVICES</div>
+<h1>ID Cards &amp; <em>Document Services</em></h1>
+<p>Find supported identity-card download and document printing services in one convenient place.</p>
+</div>
 </section>
-<div class="tools">
+<div class="service-tools">
 <input class="search" id="serviceSearch" type="search" placeholder="Search ID card or service…" aria-label="Search services">
 <div class="filters" role="group" aria-label="Filter services">
 <button class="filter active" type="button" data-filter="all">All Services</button>
@@ -60,65 +81,48 @@ footer{text-align:center;color:#7b8b91;font-size:12px;padding:24px 0 0}
 <button class="filter" type="button" data-filter="printing">PVC / Printing</button>
 </div>
 </div>
-<section class="grid" id="serviceGrid" aria-label="ID card services">
-<article class="service" data-category="download" data-search="rc vehicle registration certificate download">
-<div class="service-top"><div class="ico">🚘</div><h2>RC Download</h2></div>
-<p>Vehicle Registration Certificate download assistance.</p>
-<div class="meta"><span class="tag">SERVICE LISTED</span><span class="kind">Download</span></div>
+<section class="service-grid" id="serviceGrid" aria-label="ID card services">
+<article class="service-card" style="--accent:#0870e8;--tint:#eaf2ff" data-category="download" data-search="rc vehicle registration certificate download">
+<div class="service-head"><div class="service-icon">🚘</div><h2>RC Download</h2></div><p>Vehicle Registration Certificate download assistance.</p><div class="service-meta"><span class="service-tag">SERVICE LISTED</span><span class="service-kind">Download</span></div>
 </article>
-<article class="service" data-category="download" data-search="driving licence dl download">
-<div class="service-top"><div class="ico">🚗</div><h2>Driving Licence (DL)</h2></div>
-<p>Driving Licence download assistance.</p>
-<div class="meta"><span class="tag">SERVICE LISTED</span><span class="kind">Download</span></div>
+<article class="service-card" style="--accent:#2caa53;--tint:#e9f8ed" data-category="download" data-search="driving licence dl download">
+<div class="service-head"><div class="service-icon">🚗</div><h2>Driving Licence (DL)</h2></div><p>Driving Licence download assistance.</p><div class="service-meta"><span class="service-tag">SERVICE LISTED</span><span class="service-kind">Download</span></div>
 </article>
-<article class="service" data-category="download" data-search="voter id electoral photo identity card ep ic download">
-<div class="service-top"><div class="ico">🗳️</div><h2>Voter ID Download</h2></div>
-<p>Voter ID download assistance. New Voter ID application is not included.</p>
-<div class="meta"><span class="tag">SERVICE LISTED</span><span class="kind">Download only</span></div>
+<article class="service-card" style="--accent:#8655dc;--tint:#f1eaff" data-category="download" data-search="voter id electoral photo identity card ep ic download">
+<div class="service-head"><div class="service-icon">🗳️</div><h2>Voter ID Download</h2></div><p>Voter ID download assistance. New Voter ID application is not included.</p><div class="service-meta"><span class="service-tag">SERVICE LISTED</span><span class="service-kind">Download only</span></div>
 </article>
-<article class="service" data-category="download" data-search="andhra pradesh telangana ration card download">
-<div class="service-top"><div class="ico">🍚</div><h2>Ration Card</h2></div>
-<p>AP and Telangana ration-card document download assistance.</p>
-<div class="meta"><span class="tag">SERVICE LISTED</span><span class="kind">Download</span></div>
+<article class="service-card" style="--accent:#ed8c0c;--tint:#fff2e2" data-category="download" data-search="andhra pradesh telangana ration card download">
+<div class="service-head"><div class="service-icon">🍚</div><h2>Ration Card</h2></div><p>AP and Telangana ration-card document download assistance.</p><div class="service-meta"><span class="service-tag">SERVICE LISTED</span><span class="service-kind">Download</span></div>
 </article>
-<article class="service" data-category="download" data-search="ayushman bharat pmjay health card download">
-<div class="service-top"><div class="ico">🏥</div><h2>Ayushman Card</h2></div>
-<p>Ayushman Bharat health-card download assistance, subject to eligibility and portal availability.</p>
-<div class="meta"><span class="tag">SERVICE LISTED</span><span class="kind">Download</span></div>
+<article class="service-card" style="--accent:#2caa53;--tint:#e9f8ed" data-category="download" data-search="ayushman bharat pmjay health card download">
+<div class="service-head"><div class="service-icon">🏥</div><h2>Ayushman Card</h2></div><p>Ayushman Bharat health-card download assistance, subject to eligibility and portal availability.</p><div class="service-meta"><span class="service-tag">SERVICE LISTED</span><span class="service-kind">Download</span></div>
 </article>
-<article class="service" data-category="download" data-search="e shram card unorganised worker download">
-<div class="service-top"><div class="ico">👷</div><h2>e-Shram Card</h2></div>
-<p>e-Shram card download assistance.</p>
-<div class="meta"><span class="tag">SERVICE LISTED</span><span class="kind">Download</span></div>
+<article class="service-card" style="--accent:#f08a18;--tint:#fff2e2" data-category="download" data-search="e shram card unorganised worker download">
+<div class="service-head"><div class="service-icon">👷</div><h2>e-Shram Card</h2></div><p>e-Shram card download assistance.</p><div class="service-meta"><span class="service-tag">SERVICE LISTED</span><span class="service-kind">Download</span></div>
 </article>
-<article class="service" data-category="printing" data-search="aadhaar pvc card print">
-<div class="service-top"><div class="ico">🪪</div><h2>Aadhaar PVC / Print</h2></div>
-<p>Aadhaar PVC and supported Aadhaar document printing services.</p>
-<div class="meta"><span class="tag">SERVICE LISTED</span><span class="kind">PVC / Printing</span></div>
+<article class="service-card" style="--accent:#0870e8;--tint:#eaf2ff" data-category="printing" data-search="aadhaar pvc card print">
+<div class="service-head"><div class="service-icon">🪪</div><h2>Aadhaar PVC / Print</h2></div><p>Aadhaar PVC and supported Aadhaar document printing services.</p><div class="service-meta"><span class="service-tag">SERVICE LISTED</span><span class="service-kind">PVC / Printing</span></div>
 </article>
-<article class="service" data-category="printing" data-search="other id cards pvc print ration card government id">
-<div class="service-top"><div class="ico">🖨️</div><h2>Other ID Card Printing</h2></div>
-<p>PVC printing for supported government ID cards and customer-provided documents.</p>
-<div class="meta"><span class="tag">SERVICE LISTED</span><span class="kind">PVC / Printing</span></div>
+<article class="service-card" style="--accent:#8655dc;--tint:#f1eaff" data-category="printing" data-search="other id cards pvc print ration card government id">
+<div class="service-head"><div class="service-icon">🖨️</div><h2>Other ID Card Printing</h2></div><p>PVC printing for supported government ID cards and customer-provided documents.</p><div class="service-meta"><span class="service-tag">SERVICE LISTED</span><span class="service-kind">PVC / Printing</span></div>
 </article>
 </section>
 <div class="empty" id="emptyState">No matching services found.</div>
-<div class="note"><strong>Important:</strong> This page lists service assistance offered by SLV Communications. Actual downloads depend on the relevant official portal, customer eligibility and authorized access. This page does not claim direct government API integration.</div>
-<footer>© SLV Communications · Digital Document Services</footer>
+<div class="notice"><strong>Important:</strong> This page lists service assistance offered by SLV Communications. Actual downloads depend on the relevant official portal, customer eligibility and authorized access. Direct government API integration is not implied.</div>
+<footer class="cards-footer">© SLV Communications · <a href="../">Home</a> · <a href="../contact/">Contact</a> · <a href="../privacy/">Privacy</a></footer>
 </main>
 <script>
 (function(){
  const search=document.getElementById('serviceSearch');
- const cards=[...document.querySelectorAll('.service')];
+ const cards=[...document.querySelectorAll('.service-card')];
  const buttons=[...document.querySelectorAll('.filter')];
  const empty=document.getElementById('emptyState');
  let active='all';
  function render(){
   const q=search.value.trim().toLowerCase();let shown=0;
   cards.forEach(card=>{
-   const matchCategory=active==='all'||card.dataset.category===active;
-   const matchText=(card.dataset.search+' '+card.innerText).toLowerCase().includes(q);
-   const visible=matchCategory&&matchText;card.hidden=!visible;if(visible)shown++;
+   const visible=(active==='all'||card.dataset.category===active)&&(card.dataset.search+' '+card.innerText).toLowerCase().includes(q);
+   card.hidden=!visible;if(visible)shown++;
   });
   empty.style.display=shown?'none':'block';
  }
@@ -128,5 +132,4 @@ footer{text-align:center;color:#7b8b91;font-size:12px;padding:24px 0 0}
  }));
 })();
 </script>
-</body>
-</html>
+</body></html>
