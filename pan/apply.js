@@ -3,11 +3,15 @@ import {FaceLandmarker,PoseLandmarker,FilesetResolver} from "https://cdn.jsdeliv
 const db=createClient("https://fvjtbefsuzhrjimpmdop.supabase.co","sb_publishable_ntLQ0BhfjcRnkxjt6xmRAQ_tBl5LtGD");
 function showRejectPopup(message){window.alert(String(message||"Document rejected. Please check and try again."));}
 const $=id=>document.getElementById(id),form=$("pan-customer-form"),msg=$("pan-form-message"),btn=$("pan-submit-btn");
-function setProcessing(show,title="Please wait",detail="Your request is being processed securely."){
+function setProcessing(show,title="Please wait",detail="Your request is being processed securely.",percent=null){
  const overlay=$("slv-process-overlay");
  if(!overlay)return;
  $("slv-process-title").textContent=title;
  $("slv-process-detail").textContent=detail;
+ const value=Number.isFinite(Number(percent))?Math.max(0,Math.min(100,Number(percent))):null;
+ const pct=$("slv-process-percent"),bar=$("slv-process-progress");
+ if(pct)pct.textContent=value===null?"In progress":Math.round(value)+"%";
+ if(bar)bar.style.width=value===null?"38%":value+"%";
  overlay.classList.toggle("active",!!show);
  overlay.setAttribute("aria-hidden",show?"false":"true");
 }
@@ -320,8 +324,17 @@ async function verifyDobProof(file){
   if(!docType)throw new Error("Select the DOB proof document type.");
   if(!expected)throw new Error("Enter the applicant's date of birth before uploading DOB proof.");
   if(!expectedName)throw new Error("Enter the applicant name before uploading DOB proof.");
+  setProcessing(true,"Checking date of birth proof","Preparing document pages…",5);
   const pages=await filePagesForCheck(file,3),worker=await getOcrWorker(),texts=[];
-  for(let i=0;i<pages.length;i++){status.textContent=`Reading DOB proof… page ${i+1}/${pages.length}`;const ocrPage=enhanceDobProofForOcr(pages[i]);const result=await worker.recognize(ocrPage);texts.push(result.data.text||"");}
+  setProcessing(true,"Checking date of birth proof","Reading applicant details and DOB from the document…",18);
+  for(let i=0;i<pages.length;i++){
+   const pagePercent=20+Math.round(((i+1)/pages.length)*65);
+   status.textContent=`Reading DOB proof… page ${i+1}/${pages.length}`;
+   setProcessing(true,"Checking date of birth proof",`Reading page ${i+1} of ${pages.length}…`,pagePercent);
+   const ocrPage=enhanceDobProofForOcr(pages[i]);
+   const result=await worker.recognize(ocrPage);texts.push(result.data.text||"");
+  }
+  setProcessing(true,"Checking date of birth proof","Matching applicant name and date of birth…",92);
   const combinedText=texts.join("\n"),upper=combinedText.toUpperCase();
   if(/\bAADHAAR\b|\bUIDAI\b|UNIQUE IDENTIFICATION AUTHORITY OF INDIA/.test(upper))throw new Error("Aadhaar is not accepted as Date of Birth proof. Upload another accepted DOB document.");
   if(/HALL\s*TICKET|HALL\s*PASS|ADMIT\s*CARD|EXAMINATION\s+HALL\s+TICKET|SSC.{0,30}(?:HALL|ADMIT)|(?:HALL|ADMIT).{0,30}SSC/.test(upper))throw new Error("SSC hall tickets are not accepted as Date of Birth proof.");
@@ -341,7 +354,7 @@ async function verifyDobProof(file){
   }else{
    throw new Error("Applicant-entered DOB was not found. The proof must show the matching full DOB, birth year, or age.");
   }
-  state.valid=true;status.textContent=expectedDateFound?"✓ Applicant name and full DOB matched in the document.":labelledDates.length?"✓ Applicant name and full DOB matched.":years.length?"✓ Applicant name and DOB year matched.":"✓ Applicant name matched; document shows age only.";
+  setProcessing(true,"DOB proof verified","Applicant name and date of birth matched successfully.",100);\n  state.valid=true;status.textContent=expectedDateFound?"✓ Applicant name and full DOB matched in the document.":labelledDates.length?"✓ Applicant name and full DOB matched.":years.length?"✓ Applicant name and DOB year matched.":"✓ Applicant name matched; document shows age only.";
  }catch(e){status.textContent="✕ "+e.message;showRejectPopup(e.message);const input=$("dob_proof");input.value="";selected.dob_proof=null;state.valid=false;}
  finally{state.checking=false;setProcessing(false);}
 }
@@ -610,7 +623,7 @@ form.addEventListener("submit",async e=>{
  payload.mobile=String(payload.mobile).replace(/\D/g,"");payload.applicant_name=generatedName;
  if(minor)payload.guardian_mobile=String(payload.guardian_mobile).replace(/\D/g,"");
  const meta=uploadMetadata();let applicationFinalized=false,applicationReference="";btn.disabled=true;btn.textContent="PREPARING SECURE UPLOAD…";
- setProcessing(true,"Preparing secure upload","Connecting securely and preparing your documents. Please do not close this page.");
+ setProcessing(true,"Preparing secure upload","Step 1 of 4 · Connecting securely and preparing your documents.",5);
  try{
   const {data:prep,error:prepError}=await db.functions.invoke("pan-intake",{body:{action:"prepare",payload,files:meta}});
   if(prepError||!prep?.uploads)throw new Error(prep?.error||prepError?.message||"Could not start secure upload.");
@@ -620,11 +633,11 @@ form.addEventListener("submit",async e=>{
    if(!target)throw new Error("Secure upload token missing for "+info.slot);
    const label=info.slot.replaceAll("_"," ");
    btn.textContent="UPLOADING "+(uploaded.length+1)+"/"+meta.length+"…";
-   setProcessing(true,"Uploading documents", "Uploading "+label+" ("+(uploaded.length+1)+" of "+meta.length+"). Please wait.");
+   setProcessing(true,"Uploading documents","Step 2 of 4 · "+label+" · File "+(uploaded.length+1)+" of "+meta.length,10+Math.round(((uploaded.length+1)/Math.max(1,meta.length))*65));
    uploaded.push(await uploadOne(info,target));
   }
   btn.textContent="FINALISING APPLICATION…";
-  setProcessing(true,"Finalising application","All documents uploaded. Confirming your application securely.");
+  setProcessing(true,"Finalising application","Step 3 of 4 · All documents uploaded. Confirming your application securely.",80);
   const {data:done,error:finishError}=await db.functions.invoke("pan-intake",{body:{action:"finalize",id:prep.id,files:uploaded}});
   if(finishError||!done?.success)throw new Error(done?.error||finishError?.message||"Could not confirm document uploads.");
   applicationFinalized=true;applicationReference=done.reference_no||prep.reference_no||prep.id;
@@ -634,14 +647,14 @@ form.addEventListener("submit",async e=>{
   finalizedRequestId=prep.id;finalizedServiceCode=serviceCode;
   if(!serviceCode)throw new Error("Selected PAN service is not supported for online payment.");
   btn.textContent="CREATING SECURE PAYMENT…";
-  setProcessing(true,"Preparing payment","Creating your secure Cashfree payment session.");
+  setProcessing(true,"Preparing payment","Step 4 of 4 · Creating your secure Cashfree payment session.",90);
   const {data:payment,error:paymentError}=await db.functions.invoke("cashfree-payments",{
    body:{action:"create_order",reference_id:prep.id,service_code:serviceCode}
   });
   if(paymentError||!payment?.payment_session_id)throw new Error(payment?.error||paymentError?.message||"Application saved, but payment could not be started. Please contact SLV Communications with reference "+(done.reference_no||prep.reference_no||prep.id)+".");
   const cashfree=await window.Cashfree({mode:payment.environment==="production"?"production":"sandbox"});
   btn.textContent="OPENING CASHFREE CHECKOUT…";
-  setProcessing(true,"Opening secure payment","Please complete the payment in the secure checkout.");
+  setProcessing(true,"Opening secure payment","Step 4 of 4 · Opening Cashfree secure checkout.",97);
   await cashfree.checkout({paymentSessionId:payment.payment_session_id,redirectTarget:"_self"});
  }catch(err){
   setProcessing(false);
