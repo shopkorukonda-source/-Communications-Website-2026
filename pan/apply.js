@@ -434,7 +434,7 @@ $("photo-crop-confirm").addEventListener("click",()=>{
    if(!blob)throw new Error("Could not prepare the cropped image. Please try again.");
    if(isSignature){const check=validateSignatureCanvas(canvas);if(!check.ok)throw new Error(check.reason);}
    const input=$(slot),original=input.files?.[0];
-   const cropped=new File([blob],(original?.name||slot).replace(/\\.[^.]+$/,"")+"_cropped.jpg",{type:"image/jpeg",lastModified:Date.now()});
+   const cropped=new File([blob],(original?.name||slot).replace(/\.[^.]+$/,"")+"_cropped.jpg",{type:"image/jpeg",lastModified:Date.now()});
    if(!cropped.size)throw new Error("The cropped image is empty. Please crop again.");
    if(cropped.size>maxBytes)throw new Error("Cropped file exceeds 8 MB. Please crop a smaller area.");
    selected[slot]=cropped;
