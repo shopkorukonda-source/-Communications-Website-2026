@@ -119,7 +119,7 @@ for(const id of ["pan_first_name","pan_middle_name","pan_last_name"]){
   if(previous!==next)resetAadhaarNameCheck();
   validateNameField(false);
  });
- field.addEventListener("blur",()=>validateNameField(true));
+ field.addEventListener("blur",()=>{if(!validateNameField(false)){const label=id==="pan_first_name"?"First Name":"Last Name";showRejectPopup(label+" is required; every word must contain at least 3 letters. Middle Name may contain single-letter initials.");}});
 }
 
 function ageIsMinor(dob){if(!dob)return false;const d=new Date(dob+"T00:00:00"),now=new Date();const cut=new Date(now.getFullYear()-18,now.getMonth(),now.getDate());return d>cut;}
@@ -833,6 +833,12 @@ function uploadMetadata(){return slots.filter(s=>selected[s]).map(s=>({slot:s,ty
 async function uploadOne(info,upload){const file=selected[info.slot];const {data,error}=await db.storage.from("pan-private-documents").uploadToSignedUrl(upload.path,upload.token,file,{contentType:file.type,upsert:false});if(error)throw new Error("Upload failed for "+info.slot+": "+error.message);return {slot:info.slot,path:upload.path};}
 form.addEventListener("submit",async e=>{
  e.preventDefault();msg.textContent="";
+ const firstNameField=$("pan_first_name"),lastNameField=$("pan_last_name"),middleNameField=$("pan_middle_name");
+ const firstNameValid=hasValidNameWords(firstNameField.value),lastNameValid=hasValidNameWords(lastNameField.value),middleNameValid=hasOnlyLettersAndSpaces(middleNameField.value);
+ firstNameField.setCustomValidity(firstNameValid?"":"First Name is required; every word must contain at least 3 letters.");
+ lastNameField.setCustomValidity(lastNameValid?"":"Last Name is required; every word must contain at least 3 letters.");
+ middleNameField.setCustomValidity(middleNameValid?"":"Middle Name may contain English letters and spaces only.");
+ if(!firstNameValid||!lastNameValid||!middleNameValid){const errors=[];if(!firstNameValid)errors.push("First Name: every word must contain at least 3 letters.");if(!lastNameValid)errors.push("Last Name: every word must contain at least 3 letters.");if(!middleNameValid)errors.push("Middle Name: use English letters and spaces only.");msg.textContent=errors.join(" ");showRejectPopup(msg.textContent);(!firstNameValid?firstNameField:!lastNameValid?lastNameField:middleNameField).focus();return;}
  if(!form.reportValidity())return;
  const first=$("pan_first_name").value.trim(),last=$("pan_last_name").value.trim();
  moveTrailingInitialToMiddle();
