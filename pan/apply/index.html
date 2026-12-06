@@ -98,7 +98,10 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
 </div>
 <div class="pan-form-heading"><span>02 · APPLICANT DETAILS</span><h2>Personal information</h2></div>
 <div class="pan-form-grid">
-<label class="pan-span-2">Full name (as per supporting documents) <input name="applicant_name" maxlength="120" required autocomplete="name"></label>
+<label>First Name * <input id="pan_first_name" name="pan_first_name" maxlength="60" required autocomplete="given-name" title="Enter a first name with at least 3 letters." placeholder="Enter first name"><small>At least 3 letters. Single-letter names are not accepted.</small></label>
+<label>Middle Name (optional) <input id="pan_middle_name" name="pan_middle_name" maxlength="60" autocomplete="additional-name" title="Enter a valid middle name." placeholder="Enter middle name"><small>Optional. A single letter is allowed.</small></label>
+<label>Last Name * <input id="pan_last_name" name="pan_last_name" maxlength="60" required autocomplete="family-name" title="Enter a last name with at least 3 letters." placeholder="Enter last name"><small>At least 3 letters. Single-letter names are not accepted.</small></label>
+<label class="pan-span-2">Name as per Aadhaar <input id="applicant_name" name="applicant_name" maxlength="180" readonly required aria-describedby="pan-aadhaar-name-help"><small id="pan-aadhaar-name-help">Automatically arranged as Last Name → Middle Name → First Name. Aadhaar upload will be accepted only when its readable name matches this order.</small></label>
 <label>Date of birth <input type="date" name="date_of_birth" id="pan-dob" required></label>
 <label>Gender <select name="gender"><option value="not_specified">Prefer not to specify</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select></label>
 <label>Father's name <input name="father_name" maxlength="120"></label><label>Mother's name <input name="mother_name" maxlength="120"></label>
