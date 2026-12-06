@@ -100,7 +100,7 @@ function buildAadhaarName(){
  $("applicant_name").value=full;
  return full;
 }
-function hasOnlyLettersAndSpaces(value){return /^[\\p{L}\\s]*$/u.test(String(value||""));}
+function hasOnlyLettersAndSpaces(value){return /^[A-Za-z\\s]*$/.test(String(value||""));}
 function hasValidNameWords(value){
  const words=String(value||"").trim().split(/\\s+/u).filter(Boolean);
  return hasOnlyLettersAndSpaces(value)&&words.length>0&&words.every(word=>(word.match(/\\p{L}/gu)||[]).length>=3);
