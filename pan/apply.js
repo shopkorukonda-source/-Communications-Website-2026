@@ -597,7 +597,9 @@ function matchAadhaarAddress(detected){
  if(!city||!pin)throw new Error("Enter Village / City and PIN code before uploading Aadhaar.");
  if(pin!==detected.pincode)throw new Error("PIN CODE MISMATCH — the PIN code entered in the form does not match the Aadhaar address.");
  const village=normalizeAddressPart(city),address=normalizeAddressPart(detected.address);
- if(village.length<3||!address.includes(village))throw new Error("VILLAGE / CITY MISMATCH — the Village / City entered in the form was not found in the Aadhaar address. Check the spelling or upload a clearer Aadhaar image.");
+ const villageWords=village.split(" ").filter(Boolean),addressWords=address.split(" ").filter(Boolean);
+ const exactVillageMatch=villageWords.length>0&&addressWords.some((_,index)=>villageWords.every((word,offset)=>addressWords[index+offset]===word));
+ if(village.length<3||!exactVillageMatch)throw new Error("VILLAGE / CITY SPELLING MISMATCH — the Village / City must match the Aadhaar address exactly. Spelling variations or partial matches are not accepted.");
  const status=$("aadhaar_address_status");
  if(status)status.textContent="✓ Aadhaar Village / City and PIN code matched.";
  return true;
