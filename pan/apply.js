@@ -3,15 +3,18 @@ import {FaceLandmarker,PoseLandmarker,FilesetResolver} from "https://cdn.jsdeliv
 const db=createClient("https://fvjtbefsuzhrjimpmdop.supabase.co","sb_publishable_ntLQ0BhfjcRnkxjt6xmRAQ_tBl5LtGD");
 function showRejectPopup(message){window.alert(String(message||"Document rejected. Please check and try again."));}
 const $=id=>document.getElementById(id),form=$("pan-customer-form"),msg=$("pan-form-message"),btn=$("pan-submit-btn");
-function setProcessing(show,title="Please wait",detail="Your request is being processed securely.",percent=null){
+function setProcessing(show,title="Please wait",detail="Your request is being processed securely.",percent=null,result="processing"){
  const overlay=$("slv-process-overlay");
  if(!overlay)return;
  $("slv-process-title").textContent=title;
  $("slv-process-detail").textContent=detail;
  const value=Number.isFinite(Number(percent))?Math.max(0,Math.min(100,Number(percent))):null;
- const pct=$("slv-process-percent"),bar=$("slv-process-progress");
+ const pct=$("slv-process-percent"),bar=$("slv-process-progress"),mark=$("slv-process-result");
  if(pct)pct.textContent=value===null?"In progress":Math.round(value)+"%";
  if(bar)bar.style.width=value===null?"38%":value+"%";
+ overlay.classList.toggle("result-success",result==="success");
+ overlay.classList.toggle("result-mismatch",result==="mismatch");
+ if(mark){mark.textContent=result==="success"?"✓":result==="mismatch"?"×":"";mark.setAttribute("aria-hidden",result==="processing"?"true":"false");}
  overlay.classList.toggle("active",!!show);
  overlay.setAttribute("aria-hidden",show?"false":"true");
 }
@@ -392,6 +395,7 @@ async function verifyDobProof(file){
   const combinedText=texts.join("\n"),upper=combinedText.toUpperCase();
   if(/\bAADHAAR\b|\bUIDAI\b|UNIQUE IDENTIFICATION AUTHORITY OF INDIA/.test(upper))throw new Error("Aadhaar is not accepted as Date of Birth proof. Upload another accepted DOB document.");
   if(/HALL\s*TICKET|HALL\s*PASS|ADMIT\s*CARD|EXAMINATION\s+HALL\s+TICKET|SSC.{0,30}(?:HALL|ADMIT)|(?:HALL|ADMIT).{0,30}SSC/.test(upper))throw new Error("SSC hall tickets are not accepted as Date of Birth proof.");
+  setProcessing(true,"Matching applicant details","Comparing the document name and date of birth…",90);
   const names=nameCandidates(combinedText).map(name=>({name,score:dobNameSimilarity(name,expectedName)})).sort((a,b)=>b.score-a.score);
   if(!names.length||names[0].score<0.70)throw new Error("Applicant name not matched. Upload a clear DOB proof showing the applicant name. Minor spelling differences are allowed.");
   const labelledDates=[...new Set([...dateCandidates(combinedText),...dobDatesWrittenInWords(combinedText)])],allDates=allNumericDateCandidates(combinedText),years=dobYearCandidates(combinedText),ages=ageCandidates(combinedText),expectedYear=Number(expected.slice(0,4));
@@ -408,9 +412,10 @@ async function verifyDobProof(file){
   }else{
    throw new Error("Applicant-entered DOB was not found. The proof must show the matching full DOB, birth year, or age.");
   }
-  setProcessing(true,"DOB proof verified","Applicant name and date of birth matched successfully.",100);
+  setProcessing(true,"MATCHED","Applicant name and DOB details matched successfully.",100,"success");
+  await new Promise(resolve=>setTimeout(resolve,900));
   state.valid=true;status.textContent=expectedDateFound?"✓ Applicant name and full DOB matched in the document.":labelledDates.length?"✓ Applicant name and full DOB matched.":years.length?"✓ Applicant name and DOB year matched.":"✓ Applicant name matched; document shows age only.";
- }catch(e){status.textContent="✕ "+e.message;showRejectPopup(e.message);const input=$("dob_proof");input.value="";selected.dob_proof=null;state.valid=false;}
+ }catch(e){status.textContent="✕ "+e.message;setProcessing(true,"MISMATCH","The uploaded document did not match. "+e.message,100,"mismatch");await new Promise(resolve=>setTimeout(resolve,1100));showRejectPopup(e.message);const input=$("dob_proof");input.value="";selected.dob_proof=null;state.valid=false;}
  finally{state.checking=false;setProcessing(false);}
 }
 function extractAadhaarNumber(text){
