@@ -375,7 +375,7 @@ async function checkPhoto(file){
   faceState.checking=false;
  }
 }
-async function validateSignatureCanvas(canvas){
+function validateSignatureCanvas(canvas){
  const ctx=canvas.getContext("2d",{willReadFrequently:true}),w=canvas.width,h=canvas.height;
  if(!w||!h)return {ok:false,reason:"Signature image is empty. Upload a clear handwritten signature."};
  const data=ctx.getImageData(0,0,w,h).data;let ink=0;
@@ -383,14 +383,7 @@ async function validateSignatureCanvas(canvas){
  const ratio=ink/(w*h);
  if(ratio<0.0015)return {ok:false,reason:"No clear signature detected. Sign with a dark pen on plain white paper and upload again."};
  if(ratio>0.32)return {ok:false,reason:"Signature area contains too much dark content. Crop only the handwritten signature."};
- try{
-  const worker=await getOcrWorker(),ocr=await worker.recognize(canvas);
-  const raw=String(ocr.data.text||"").trim(),letters=raw.replace(/[^A-Za-z]/g,""),confidence=Number(ocr.data.confidence||0);
-  // Reject only when OCR confidently identifies a block of uppercase printed letters.
-  // Unreadable cursive signatures are not rejected solely because OCR cannot read them.
-  if(letters.length>=3&&letters===letters.toUpperCase()&&confidence>=65&&/^[A-Z0-9\s.,'-]+$/.test(raw))
-   return {ok:false,reason:"Typed or block-capital letters are not accepted as a signature. Please upload your handwritten signature in normal cursive style."};
- }catch(error){console.warn("Signature OCR check unavailable:",error);}
+ // Keep confirmation immediate on mobile: do not block it while downloading OCR assets.
  return {ok:true};
 }
 function closePhotoCropper(clearInput=false){
@@ -431,24 +424,29 @@ $("photo-crop-cancel").addEventListener("click",()=>closePhotoCropper(true));
 $("photo-crop-confirm").addEventListener("click",()=>{
  if(!photoCropper)return;
  const slot=activeCropSlot,isSignature=slot==="applicant_signature"||slot==="guardian_signature";
+ const confirmButton=$("photo-crop-confirm");
+ confirmButton.disabled=true;confirmButton.textContent="Preparing…";
+ msg.textContent=isSignature?"Preparing cropped signature…":"Preparing cropped photo…";
  const canvas=photoCropper.getCroppedCanvas(isSignature?{maxWidth:1600,maxHeight:1000,imageSmoothingEnabled:true,imageSmoothingQuality:"high",fillColor:"#ffffff"}:{width:700,height:900,imageSmoothingEnabled:true,imageSmoothingQuality:"high",fillColor:"#ffffff"});
- if(!canvas){msg.textContent="Could not crop this image. Please adjust the frame and try again.";return;}
- canvas.toBlob(async blob=>{
-  if(!blob){msg.textContent="Could not prepare the cropped image. Please try again.";return;}
-  if(isSignature){
-   const signatureCheck=await validateSignatureCanvas(canvas);
-   if(!signatureCheck.ok){msg.textContent=signatureCheck.reason;showRejectPopup(signatureCheck.reason);return;}
-  }
-  const input=$(slot),original=input.files?.[0],cropped=new File([blob],(original?.name||slot).replace(/\.[^.]+$/,"")+"_cropped.jpg",{type:"image/jpeg",lastModified:Date.now()});
-  // Keep the native file input and secure-upload queue in sync with the cropped file.
-  try{const transfer=new DataTransfer();transfer.items.add(cropped);input.files=transfer.files;}
-  catch(error){console.warn("Could not sync cropped file to input; secure upload will use the selected cropped file.",error);}
-  selected[slot]=cropped;
-  $(slot+"_state").textContent="✓ Cropped "+(isSignature?"signature":"photo")+" ready to upload · "+(cropped.size/1024/1024).toFixed(2)+" MB";
-  if(isSignature){const preview=$(slot+"_preview");if(preview){if(preview.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);preview.dataset.objectUrl=URL.createObjectURL(cropped);preview.src=preview.dataset.objectUrl;preview.style.display="block";}}
-  closePhotoCropper(false);
-    if(slot==="applicant_photo")checkPhoto(cropped);
-  else msg.textContent="Cropped signature is ready. It will be securely uploaded when you submit the PAN application.";
+ if(!canvas){confirmButton.disabled=false;confirmButton.textContent="Use cropped photo";msg.textContent="Could not crop this image. Please adjust the frame and try again.";return;}
+ canvas.toBlob(blob=>{
+  try{
+   if(!blob)throw new Error("Could not prepare the cropped image. Please try again.");
+   if(isSignature){const check=validateSignatureCanvas(canvas);if(!check.ok)throw new Error(check.reason);}
+   const input=$(slot),original=input.files?.[0];
+   const cropped=new File([blob],(original?.name||slot).replace(/\\.[^.]+$/,"")+"_cropped.jpg",{type:"image/jpeg",lastModified:Date.now()});
+   if(!cropped.size)throw new Error("The cropped image is empty. Please crop again.");
+   if(cropped.size>maxBytes)throw new Error("Cropped file exceeds 8 MB. Please crop a smaller area.");
+   selected[slot]=cropped;
+   try{const transfer=new DataTransfer();transfer.items.add(cropped);input.files=transfer.files;}
+   catch(error){console.warn("Native input sync unavailable; selected upload file is retained.",error);}
+   $(slot+"_state").textContent="✓ Cropped "+(isSignature?"signature":"photo")+" ready · "+(cropped.size/1024).toFixed(0)+" KB";
+   if(isSignature){const preview=$(slot+"_preview");if(preview){if(preview.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);preview.dataset.objectUrl=URL.createObjectURL(cropped);preview.src=preview.dataset.objectUrl;preview.style.display="block";}}
+   closePhotoCropper(false);
+   if(slot==="applicant_photo")checkPhoto(cropped);
+   else msg.textContent="✓ Signature cropped and attached. It will upload when you submit the application.";
+  }catch(error){console.error("Crop confirmation failed:",error);msg.textContent=error.message||"Could not prepare the cropped file. Please try again.";showRejectPopup(msg.textContent);}
+  finally{confirmButton.disabled=false;confirmButton.textContent="Use cropped photo";}
  }, "image/jpeg",.92);
 });
 for(const slot of slots){const input=$(slot);if(!input)continue;input.addEventListener("change",async()=>{const file=input.files?.[0];selected[slot]=file||null;$(slot+"_state").textContent=file?file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB":"Not selected";if(file&&file.size>maxBytes){msg.textContent="Each file must be 8 MB or smaller.";input.value="";selected[slot]=null;$(slot+"_state").textContent="File too large";return}if(file&&(slot==="applicant_photo"||slot==="applicant_signature"||slot==="guardian_signature")){if(slot==="applicant_photo")faceState.valid=false;openPhotoCropper(file,slot);return}if(file&&slot==="dob_proof")await verifyDobProof(file);if(file&&(slot==="aadhaar_front"||slot==="aadhaar_back"))await verifyAadhaarClarity(file,slot);});}
