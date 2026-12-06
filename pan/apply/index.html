@@ -157,34 +157,60 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
  const middle=document.getElementById("pan_middle_name");
  const last=document.getElementById("pan_last_name");
  const full=document.getElementById("applicant_name");
+ const form=document.getElementById("pan-customer-form");
  if(!first||!middle||!last||!full)return;
- function letters(v){return (String(v||"").match(/\p{L}/gu)||[]).length;}
- function updateName(){full.value=[last.value,first.value,middle.value].filter(Boolean).join(" ").replace(/\s+/g," ").trim();}
- function check(field,label,showPopup){
-  const hasSpace=/\s/u.test(field.value);
-  const count=letters(field.value);
-  if(hasSpace){
-   field.value="";
-   field.setCustomValidity(label+" must not contain spaces. Enter at least 3 letters continuously.");
-   window.alert(label+" must not contain spaces. Please enter at least 3 letters continuously.");
-  }else if(field.value&&count<3){
-   field.setCustomValidity(label+" must contain at least 3 letters continuously.");
-   if(showPopup)window.alert(label+" must contain at least 3 letters continuously.");
-   else field.reportValidity();
-  }else{
-   field.setCustomValidity("");
+ function letterCount(value){return (String(value||"").match(/\p{L}/gu)||[]).length;}
+ function validName(value){
+  if(!value||value!==value.trim()||/\s{2,}/u.test(value))return false;
+  const words=value.split(" ");
+  return words.every(function(word){return letterCount(word)>=3;});
+ }
+ function updateName(){
+  full.value=[last.value,first.value,middle.value].filter(Boolean).join(" ").replace(/\s+/g," ").trim();
+ }
+ function validate(field,label,showPopup){
+  const valid=validName(field.value);
+  field.setCustomValidity(valid?"":label+" lo prati padamlo kanisam 3 aksharalu undali. Prati space tarvata kuda 3 aksharalu tappanisari.");
+  if(!valid&&showPopup){
+   window.alert(label+": prati space mundu mariyu tarvata kanisam 3 aksharalu undali. Udaharanaku: Bhanu Kumar");
   }
   updateName();
+  return valid;
  }
  [[first,"First Name"],[last,"Last Name"]].forEach(function(pair){
   const field=pair[0],label=pair[1];
-  field.addEventListener("input",function(){check(field,label,false);});
-  field.addEventListener("blur",function(){check(field,label,true);});
-  field.addEventListener("paste",function(){
-   setTimeout(function(){check(field,label,true);},0);
+  field.addEventListener("beforeinput",function(event){
+   if(event.inputType!=="insertText"||event.data!==" ")return;
+   const current=field.value;
+   const currentWord=current.slice(current.lastIndexOf(" ")+1);
+   if(letterCount(currentWord)<3||!current||current.endsWith(" ")){
+    event.preventDefault();
+    field.setCustomValidity(label+" lo space ivvadaniki mundu kanisam 3 aksharalu undali.");
+    window.alert(label+": space ivvadaniki mundu kanisam 3 aksharalu enter cheyyali.");
+   }
+  });
+  field.addEventListener("input",function(){validate(field,label,false);});
+  field.addEventListener("blur",function(){validate(field,label,false);});
+  field.addEventListener("paste",function(event){
+   const pasted=(event.clipboardData||window.clipboardData).getData("text");
+   const start=field.selectionStart,end=field.selectionEnd;
+   const proposed=field.value.slice(0,start)+pasted+field.value.slice(end);
+   if(!validName(proposed)){
+    event.preventDefault();
+    window.alert(label+": prati padamlo kanisam 3 aksharalu undali. Invalid space/name accept cheyyabadadu.");
+   }
   });
  });
  middle.addEventListener("input",updateName);
+ if(form)form.addEventListener("submit",function(event){
+  const firstOK=validate(first,"First Name",false);
+  const lastOK=validate(last,"Last Name",false);
+  if(!firstOK||!lastOK){
+   event.preventDefault();
+   window.alert("First Name mariyu Last Name lo prati padam kanisam 3 aksharalu undali. Space tarvata kuda 3 aksharalu tappanisari.");
+   (!firstOK?first:last).focus();
+  }
+ });
  updateName();
 })();
 </script><script type="module" src="../apply.js?v=38"></script></body></html>
