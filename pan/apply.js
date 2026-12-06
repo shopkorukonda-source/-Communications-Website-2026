@@ -371,11 +371,22 @@ async function verifyDobProof(file){
   const pages=await filePagesForCheck(file,3),worker=await getOcrWorker(),texts=[];
   setProcessing(true,"Checking date of birth proof","Reading applicant details and DOB from the document…",18);
   for(let i=0;i<pages.length;i++){
-   const pagePercent=20+Math.round(((i+1)/pages.length)*65);
-   status.textContent=`Reading DOB proof… page ${i+1}/${pages.length}`;
-   setProcessing(true,"Checking date of birth proof",`Reading page ${i+1} of ${pages.length}…`,pagePercent);
+   const pageStart=18+(i/pages.length)*68;
+   status.textContent=`Reading DOB proof… page ${i+1}/${pages.length} (0%)`;
+   setProcessing(true,"Checking date of birth proof",`Reading page ${i+1} of ${pages.length}… 0%`,Math.round(pageStart));
    const ocrPage=enhanceDobProofForOcr(pages[i]);
-   const result=await worker.recognize(ocrPage);texts.push(result.data.text||"");
+   const result=await worker.recognize(ocrPage,{},{
+    logger:message=>{
+     if(typeof message.progress!=="number")return;
+     const pageProgress=Math.max(0,Math.min(1,message.progress));
+     const overall=pageStart+(pageProgress/pages.length)*68;
+     const percent=Math.min(86,Math.round(overall));
+     const label=message.status==="recognizing text"?"Recognizing text":message.status==="loading tesseract core"?"Loading OCR engine":message.status||"Reading document";
+     status.textContent=`Reading DOB proof… page ${i+1}/${pages.length} (${Math.round(pageProgress*100)}%)`;
+     setProcessing(true,"Checking date of birth proof",`Page ${i+1}/${pages.length} · ${label} · ${Math.round(pageProgress*100)}%`,percent);
+    }
+   });
+   texts.push(result.data.text||"");
   }
   setProcessing(true,"Checking date of birth proof","Matching applicant name and date of birth…",92);
   const combinedText=texts.join("\n"),upper=combinedText.toUpperCase();
