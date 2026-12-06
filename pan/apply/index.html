@@ -167,7 +167,44 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
  </div>
 </div>
 <script>const p=new URLSearchParams(location.search).get("type");if(p&&["new_pan","correction","reprint"].includes(p)){const s=document.getElementById("request_type");if(s)s.value=p;}</script>
-<script type="module" src="../apply.js?v=87"></script>style>
+<script type="module" src="../apply.js?v=88"></script>
+<script>
+(function(){
+ const byId=id=>document.getElementById(id);
+ const first=byId("pan_first_name"),middle=byId("pan_middle_name"),last=byId("pan_last_name"),full=byId("applicant_name");
+ function syncName(){
+  if(!first||!middle||!full)return;
+  const words=first.value.trim().split(/\\s+/u).filter(Boolean),keep=[],initials=[];
+  for(const word of words){if(/^[\\p{L}]$/u.test(word))initials.push(word);else keep.push(word);}
+  if(initials.length){first.value=keep.join(" ");middle.value=[middle.value.trim(),...initials].filter(Boolean).join(" ");}
+  full.value=[last?.value.trim(),middle.value.trim(),first.value.trim()].filter(Boolean).join(" ").replace(/\\s+/g," ");
+ }
+ first?.addEventListener("blur",syncName);
+ first?.addEventListener("change",syncName);
+ middle?.addEventListener("input",syncName);
+ last?.addEventListener("input",syncName);
+ const dob=byId("pan-dob-display"),hidden=byId("pan-dob");
+ function syncDob(){
+  if(!dob||!hidden)return;
+  const raw=dob.value,caret=dob.selectionStart??raw.length,digits=raw.replace(/\\D/g,"").slice(0,8);
+  const before=raw.slice(0,caret).replace(/\\D/g,"").length;
+  const formatted=digits.length<=2?digits:digits.length<=4?digits.slice(0,2)+"/"+digits.slice(2):digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4);
+  if(dob.value!==formatted){dob.value=formatted;const p=Math.min(formatted.length,before+(before>=2?1:0)+(before>=4?1:0));try{dob.setSelectionRange(p,p)}catch{}}
+  hidden.value="";
+  if(digits.length!==8)return;
+  const d=Number(digits.slice(0,2)),m=Number(digits.slice(2,4)),y=Number(digits.slice(4));
+  const date=new Date(y,m-1,d);
+  if(y<1900||date.getFullYear()!==y||date.getMonth()!==m-1||date.getDate()!==d){dob.setCustomValidity("Enter a valid date in DD/MM/YYYY format.");return;}
+  const iso=y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+  if(hidden.max&&iso>hidden.max){dob.setCustomValidity("Date of birth cannot be in the future.");return;}
+  dob.setCustomValidity("");hidden.value=iso;hidden.dispatchEvent(new Event("change",{bubbles:true}));
+ }
+ dob?.addEventListener("input",syncDob);
+ dob?.addEventListener("change",syncDob);
+ dob?.addEventListener("blur",syncDob);
+ dob?.addEventListener("paste",()=>requestAnimationFrame(syncDob));
+})();
+</script>
 
 <div class="slv-process-overlay" id="slv-process-overlay" role="status" aria-live="polite" aria-hidden="true">
  <div class="slv-process-card"><div class="slv-process-ring" id="slv-process-ring" aria-hidden="true"><span id="slv-process-ring-percent">0%</span></div><div class="slv-process-result" id="slv-process-result" aria-hidden="true"></div><h2 class="slv-process-title" id="slv-process-title">Please wait</h2><p class="slv-process-detail" id="slv-process-detail">Your request is being processed securely.</p><div class="slv-process-progress-row"><span>Progress</span><strong id="slv-process-percent">In progress</strong></div><div class="slv-process-track" aria-hidden="true"><div class="slv-process-progress" id="slv-process-progress"></div></div></div>
