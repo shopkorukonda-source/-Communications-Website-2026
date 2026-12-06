@@ -34,6 +34,36 @@ function setProcessing(show,title="Please wait",detail="Your request is being pr
 const selected={},faceState={valid:false,checking:false};let detector=null,poseDetector=null,finalizedRequestId="",finalizedServiceCode="",photoCropper=null,cropSourceUrl="",activeCropSlot="applicant_photo";
 const slots=["applicant_photo","applicant_signature","dob_proof","aadhaar_front","aadhaar_back","guardian_signature","supporting_doc_1","supporting_doc_2","supporting_doc_3"];
 const maxBytes=8*1024*1024;
+// Register file selection handling immediately, before optional page setup.
+// This ensures the filename/status UI still updates if a later enhancement fails.
+document.addEventListener("change",async event=>{
+ const input=event.target;
+ const slot=input?.id;
+ if(!slots.includes(slot)||input.type!=="file")return;
+ const file=input.files?.[0]||null;
+ selected[slot]=file;
+ const state=$(slot+"_state");
+ if(state)state.textContent=file?file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB":"Not selected";
+ if(!file)return;
+ if(file.size>maxBytes){
+  msg.textContent="Each file must be 8 MB or smaller.";
+  input.value="";selected[slot]=null;
+  if(state)state.textContent="File too large";
+  showRejectPopup(msg.textContent);return;
+ }
+ try{
+  if(slot==="applicant_photo"||slot==="applicant_signature"||slot==="guardian_signature"){
+   if(slot==="applicant_photo")faceState.valid=false;
+   openPhotoCropper(file,slot);return;
+  }
+  if(slot==="dob_proof")await verifyDobProof(file);
+  if(slot==="aadhaar_front"||slot==="aadhaar_back")await verifyAadhaarClarity(file,slot);
+ }catch(error){
+  console.error("Document selection handler failed:",error);
+  if(state)state.textContent="Could not process file — please select again";
+  showRejectPopup(error?.message||"Could not process the selected file. Please try again.");
+ }
+},true);
 function moveTrailingInitialToMiddle(){
  const firstField=$("pan_first_name"),middleField=$("pan_middle_name");
  const match=firstField.value.trim().match(/^(.+?)\s+([\p{L}])$/u);
@@ -756,7 +786,7 @@ $("photo-crop-confirm").addEventListener("click",()=>{
   finally{setProcessing(false);confirmButton.disabled=false;confirmButton.textContent="Use cropped photo";}
  }, "image/jpeg",.92);
 });
-for(const slot of slots){const input=$(slot);if(!input)continue;input.addEventListener("change",async()=>{const file=input.files?.[0];selected[slot]=file||null;$(slot+"_state").textContent=file?file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB":"Not selected";if(file&&file.size>maxBytes){msg.textContent="Each file must be 8 MB or smaller.";input.value="";selected[slot]=null;$(slot+"_state").textContent="File too large";return}if(file&&(slot==="applicant_photo"||slot==="applicant_signature"||slot==="guardian_signature")){if(slot==="applicant_photo")faceState.valid=false;openPhotoCropper(file,slot);return}if(file&&slot==="dob_proof")await verifyDobProof(file);if(file&&(slot==="aadhaar_front"||slot==="aadhaar_back"))await verifyAadhaarClarity(file,slot);});}
+// File selection is handled by the early delegated listener above.
 function uploadMetadata(){return slots.filter(s=>selected[s]).map(s=>({slot:s,type:selected[s].type,size:selected[s].size}));}
 async function uploadOne(info,upload){const file=selected[info.slot];const {data,error}=await db.storage.from("pan-private-documents").uploadToSignedUrl(upload.path,upload.token,file,{contentType:file.type,upsert:false});if(error)throw new Error("Upload failed for "+info.slot+": "+error.message);return {slot:info.slot,path:upload.path};}
 form.addEventListener("submit",async e=>{
