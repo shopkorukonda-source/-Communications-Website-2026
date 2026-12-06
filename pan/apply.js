@@ -37,7 +37,7 @@ const maxBytes=8*1024*1024;
 const aadhaarNumberInput=$("entered_aadhaar_number");
 if(aadhaarNumberInput){
  const formatAadhaarNumber=()=>{
-  const digits=aadhaarNumberInput.value.replace(/\\D/g,"").slice(0,12);
+  const digits=aadhaarNumberInput.value.replace(/\D/g,"").slice(0,12);
   const formatted=digits.match(/.{1,4}/g)?.join(" ")||"";
   if(aadhaarNumberInput.value!==formatted)aadhaarNumberInput.value=formatted;
   const help=$("aadhaar-number-help");
@@ -529,7 +529,7 @@ function extractAadhaarNumber(text){
  const raw=String(text||"").replace(/[|]/g," ");
  const candidates=new Set();
  const valid=d=>d.length===12&&!/^([0-9])\\1{11}$/.test(d);
- const add=d=>{const digits=String(d||"").replace(/\\D/g,"");if(valid(digits))candidates.add(digits);};
+ const add=d=>{const digits=String(d||"").replace(/\D/g,"");if(valid(digits))candidates.add(digits);};
  const cue=/(?:your\\s*)?aadhaar\\s*(?:no\\.?|number|num(?:ber)?\\.?)?/ig;
  for(const m of raw.matchAll(cue)){
   const after=raw.slice(m.index+m[0].length,m.index+m[0].length+140);
@@ -543,7 +543,7 @@ function extractAadhaarNumber(text){
   const segment=lines.slice(i,i+4).join(" ");
   const groups=[...segment.matchAll(/(?:^|\\D)(\\d{4})\\s+(\\d{4})\\s+(\\d{4})(?=\\D|$)/g)];
   for(const g of groups)add(g[1]+g[2]+g[3]);
-  const compact=lines.slice(i,i+3).map(line=>line.replace(/\\D/g,"")).join("");
+  const compact=lines.slice(i,i+3).map(line=>line.replace(/\D/g,"")).join("");
   if(compact.length===12)add(compact);
  }
  // If OCR returns more than one distinct candidate (e.g. Aadhaar and VID fragments),
@@ -826,7 +826,9 @@ form.addEventListener("submit",async e=>{
  if(minor&&!selected.guardian_signature){msg.textContent="Please upload parent / guardian signature for a minor applicant.";showRejectPopup(msg.textContent);return}
  if(!minor&&!selected.applicant_signature){msg.textContent="Please upload applicant signature.";showRejectPopup(msg.textContent);return}
  if(!minor&&!selected.dob_proof){msg.textContent="Please upload date of birth proof for an adult applicant.";showRejectPopup(msg.textContent);return}
- const enteredAadhaarDigits=String($("entered_aadhaar_number")?.value||"").replace(/\\D/g,"");\n if(enteredAadhaarDigits.length!==12){msg.textContent="Enter the complete 12-digit Aadhaar number in 4-4-4 format.";showRejectPopup(msg.textContent);$("entered_aadhaar_number")?.focus();return}\n if(!selected.aadhaar_front){msg.textContent="Please upload Aadhaar.";showRejectPopup(msg.textContent);return}
+ const enteredAadhaarDigits=String($("entered_aadhaar_number")?.value||"").replace(/\D/g,"");
+ if(enteredAadhaarDigits.length!==12){msg.textContent="Enter the complete 12-digit Aadhaar number in 4-4-4 format.";showRejectPopup(msg.textContent);$("entered_aadhaar_number")?.focus();return}
+ if(!selected.aadhaar_front){msg.textContent="Please upload Aadhaar.";showRejectPopup(msg.textContent);return}
  if(documentChecks.aadhaar_front.checking||!documentChecks.aadhaar_front.valid){msg.textContent="Please upload a clear Aadhaar document and complete verification.";showRejectPopup(msg.textContent);return}
  if(aadhaarNeedsBack&&(!selected.aadhaar_back||documentChecks.aadhaar_back.checking||!documentChecks.aadhaar_back.valid)){msg.textContent="This looks like a pocket-size Aadhaar card. Please upload the back side and ensure both Aadhaar numbers match.";showRejectPopup(msg.textContent);return}
  if(!minor&&(documentChecks.dob_proof.checking||!documentChecks.dob_proof.valid)){msg.textContent="Upload a DOB proof with a clearly readable full date of birth matching the application DOB.";showRejectPopup(msg.textContent);return}
