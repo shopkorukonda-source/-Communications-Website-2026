@@ -213,7 +213,63 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
  });
  updateName();
 })();
-</script><script type="module" src="../apply.js?v=68"></script><style>
+</script>
+<script>
+(function(){
+ const dob=document.getElementById("pan-dob-display");
+ const isoDob=document.getElementById("pan-dob");
+ const first=document.getElementById("pan_first_name");
+ const middle=document.getElementById("pan_middle_name");
+ const last=document.getElementById("pan_last_name");
+ const full=document.getElementById("applicant_name");
+ function updateFullName(){
+  if(full) full.value=[last?.value,first?.value,middle?.value].filter(Boolean).join(" ").replace(/\\s+/g," ").trim();
+ }
+ function formatDob(){
+  if(!dob)return;
+  const old=dob.value;
+  const digits=old.replace(/\\D/g,"").slice(0,8);
+  const formatted=digits.length>4?digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4):digits.length>2?digits.slice(0,2)+"/"+digits.slice(2):digits;
+  if(old!==formatted)dob.value=formatted;
+  if(isoDob){
+   isoDob.value="";
+   if(digits.length===8){
+    const day=Number(digits.slice(0,2)),month=Number(digits.slice(2,4)),year=Number(digits.slice(4,8));
+    const date=new Date(year,month-1,day);
+    if(year>=1900&&date.getFullYear()===year&&date.getMonth()===month-1&&date.getDate()===day&&formatted.length===10){
+     const iso=year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+     if(!isoDob.max||iso<=isoDob.max){isoDob.value=iso;isoDob.dispatchEvent(new Event("change",{bubbles:true}));}
+    }
+   }
+  }
+ }
+ if(dob){
+  dob.addEventListener("input",formatDob);
+  dob.addEventListener("change",formatDob);
+  dob.addEventListener("paste",function(){setTimeout(formatDob,0);});
+  dob.addEventListener("blur",formatDob);
+ }
+ if(first&&middle){
+  first.addEventListener("input",function(){
+   const match=first.value.match(/^(.+?)\\s+([\\p{L}])$/u);
+   if(match && (match[1].match(/[\\p{L}]/gu)||[]).length>=3){
+    const initial=match[2];
+    first.value=match[1].trim();
+    middle.value=[middle.value.trim(),initial].filter(Boolean).join(" ");
+    updateFullName();
+    middle.focus();
+    middle.setSelectionRange(middle.value.length,middle.value.length);
+    return;
+   }
+   updateFullName();
+  });
+  middle.addEventListener("input",updateFullName);
+ }
+ if(last)last.addEventListener("input",updateFullName);
+ updateFullName();
+ formatDob();
+})();
+</script><script type="module" src="../apply.js?v=69"></script><style>
 .slv-process-overlay{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(7,25,54,.58);backdrop-filter:blur(5px)}
 .slv-process-overlay.active{display:flex}
 .slv-process-card{width:min(340px,100%);padding:28px 24px 24px;border:1px solid #dce7f7;border-radius:20px;background:#fff;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.24)}
