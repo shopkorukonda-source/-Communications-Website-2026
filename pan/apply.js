@@ -122,9 +122,13 @@ firstNameInput.addEventListener("keydown",event=>{
  middleNameInput.focus();
  middleNameInput.setSelectionRange(middleNameInput.value.length,middleNameInput.value.length);
 });
+function hasMiddleInitial(){
+ const tokens=middleNameInput.value.trim().split(/\\s+/u).filter(Boolean);
+ return tokens.some(token=>/^[\\p{L}]$/u.test(token));
+}
 function requireMiddleInitialBeforeDob(){
- if(middleNameInput.value.trim())return true;
- const message="Enter the applicant's middle-name initial before entering Date of Birth.";
+ if(hasMiddleInitial())return true;
+ const message="Enter at least one middle-name initial (single letter) before entering Date of Birth. Full middle name is optional.";
  showRejectPopup(message);
  middleNameInput.focus();
  return false;
@@ -135,8 +139,8 @@ dobDisplay.addEventListener("focus",event=>{
  }
 });
 dobDisplay.addEventListener("blur",()=>{
- if(!middleNameInput.value.trim()){
-  showRejectPopup("Middle-name initial is required. Enter it before continuing to Date of Birth.");
+ if(!hasMiddleInitial()){
+  showRejectPopup("Middle-name initial is required. Full middle name is optional; enter at least one single-letter initial.");
   middleNameInput.focus();
  }
 });
