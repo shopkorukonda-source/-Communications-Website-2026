@@ -218,7 +218,11 @@ const documentChecks={dob_proof:{valid:false,checking:false},aadhaar_front:{vali
 let aadhaarFrontNumber=null,aadhaarNeedsBack=true;
 let ocrWorkerPromise=null,pdfjsPromise=null;
 async function getOcrWorker(){
- if(!ocrWorkerPromise)ocrWorkerPromise=import("https://esm.sh/tesseract.js@5.1.1").then(async m=>m.createWorker("eng+tel"));
+ if(!ocrWorkerPromise){
+  ocrWorkerPromise=import("https://esm.sh/tesseract.js@5.1.1")
+   .then(async m=>m.createWorker("eng+tel"))
+   .catch(error=>{ocrWorkerPromise=null;throw new Error("DOB reading engine could not start. Check internet connection and try again. "+(error?.message||""));});
+ }
  return ocrWorkerPromise;
 }
 async function getPdfJs(){
@@ -241,8 +245,12 @@ async function filePagesForCheck(file,maxPages=3){
  finally{URL.revokeObjectURL(url);}
 }
 function enhanceDobProofForOcr(source){
- const scale=2,canvas=document.createElement("canvas");canvas.width=Math.min(4200,source.width*scale);canvas.height=Math.min(6000,source.height*scale);
- const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(source,0,0,canvas.width,canvas.height);
+ // Keep OCR canvases mobile-friendly: large phone photos previously expanded
+ // to 25 MP and could exhaust browser memory before Tesseract started.
+ const longest=Math.max(source.width,source.height),scale=Math.min(1.5,2600/Math.max(1,longest));
+ const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(source.width*scale));canvas.height=Math.max(1,Math.round(source.height*scale));
+ const ctx=canvas.getContext("2d",{willReadFrequently:true});if(!ctx)throw new Error("Could not prepare the DOB proof image. Please upload a JPG, PNG or PDF.");
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(source,0,0,canvas.width,canvas.height);
  const image=ctx.getImageData(0,0,canvas.width,canvas.height),d=image.data;
  for(let i=0;i<d.length;i+=4){const gray=.299*d[i]+.587*d[i+1]+.114*d[i+2];const value=Math.max(0,Math.min(255,(gray-118)*1.28+128));d[i]=d[i+1]=d[i+2]=value;}
  ctx.putImageData(image,0,0);return canvas;
@@ -375,7 +383,7 @@ async function verifyDobProof(file){
   if(!expected)throw new Error("Enter the applicant's date of birth before uploading DOB proof.");
   if(!expectedName)throw new Error("Enter the applicant name before uploading DOB proof.");
   setProcessing(true,"Checking date of birth proof","Preparing document pages…",5);
-  const pages=await filePagesForCheck(file,3),worker=await getOcrWorker(),texts=[];
+  const pages=await filePagesForCheck(file,3);if(!pages.length)throw new Error("No readable page found in the DOB proof. Upload the document again.");const worker=await getOcrWorker(),texts=[];
   setProcessing(true,"Checking date of birth proof","Reading applicant details and DOB from the document…",18);
   for(let i=0;i<pages.length;i++){
    const pageStart=18+(i/pages.length)*68;
