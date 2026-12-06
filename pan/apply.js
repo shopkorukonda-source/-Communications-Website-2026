@@ -590,6 +590,18 @@ function prepareAadhaarOcrCanvas(source){
 function normalizeAddressPart(value){
  return String(value||"").normalize("NFKC").toLowerCase().replace(/[^a-z0-9]/g,"").trim();
 }
+function addressWordNear(a,b){
+ if(a===b)return true;
+ if(Math.min(a.length,b.length)<5||Math.abs(a.length-b.length)>1)return false;
+ let i=0,j=0,edits=0;
+ while(i<a.length&&j<b.length){
+  if(a[i]===b[j]){i++;j++;continue;}
+  if(++edits>1)return false;
+  if(a.length===b.length){i++;j++;}else if(a.length>b.length)i++;else j++;
+ }
+ if(i<a.length||j<b.length)edits++;
+ return edits<=1;
+}
 function matchAadhaarAddress(detected){
  const cityField=form.elements.namedItem("city"),pinField=form.elements.namedItem("pincode");
  const city=String(cityField?.value||"").trim(),pin=String(pinField?.value||"").split("").filter(ch=>ch>="0"&&ch<="9").join("");
@@ -598,8 +610,8 @@ function matchAadhaarAddress(detected){
  if(pin!==detected.pincode)throw new Error("PIN CODE MISMATCH — the PIN code entered in the form does not match the Aadhaar address.");
  const village=normalizeAddressPart(city),address=normalizeAddressPart(detected.address);
  const villageWords=village.split(" ").filter(Boolean),addressWords=address.split(" ").filter(Boolean);
- const exactVillageMatch=villageWords.length>0&&addressWords.some((_,index)=>villageWords.every((word,offset)=>addressWords[index+offset]===word));
- if(village.length<3||!exactVillageMatch)throw new Error("VILLAGE / CITY SPELLING MISMATCH — the Village / City must match the Aadhaar address exactly. Spelling variations or partial matches are not accepted.");
+ const fuzzyVillageMatch=villageWords.length>0&&addressWords.some((_,index)=>villageWords.every((word,offset)=>addressWordNear(word,addressWords[index+offset]||"")));
+ if(village.length<3||!fuzzyVillageMatch)throw new Error("VILLAGE / CITY MISMATCH — the name must closely match the Aadhaar address. Only one small spelling difference in a word of 5 or more letters is allowed.");
  const status=$("aadhaar_address_status");
  if(status)status.textContent="✓ Aadhaar Village / City and PIN code matched.";
  return true;
