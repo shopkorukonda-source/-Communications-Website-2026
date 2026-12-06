@@ -241,6 +241,18 @@ function dateCandidates(text){
  }
  return [...new Set(found)];
 }
+function allNumericDateCandidates(text){
+ const raw=String(text||"").replace(/[०-९]/g,ch=>String("०१२३४५६७८९".indexOf(ch))).replace(/[০-৯]/g,ch=>String("০১২৩৪৫৬৭৮৯".indexOf(ch)));
+ const found=[];
+ const rx=/(?:\b(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})\b|\b(\d{4})[.\/-](\d{1,2})[.\/-](\d{1,2})\b)/g;
+ for(const m of raw.matchAll(rx)){
+  const d=Number(m[1]||m[6]),mo=Number(m[2]||m[5]),y=Number(m[3]||m[4]);
+  if(y<1900||y>new Date().getFullYear()||mo<1||mo>12||d<1||d>31)continue;
+  const dt=new Date(Date.UTC(y,mo-1,d));
+  if(dt.getUTCFullYear()===y&&dt.getUTCMonth()===mo-1&&dt.getUTCDate()===d)found.push(`${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`);
+ }
+ return [...new Set(found)];
+}
 function dobDatesWrittenInWords(text){
  const compact=String(text||"").toUpperCase().replace(/[^A-Z]/g,"");
  const months={JANUARY:1,JAN:1,FEBRUARY:2,FEB:2,MARCH:3,MAR:3,APRIL:4,APR:4,MAY:5,JUNE:6,JUN:6,JULY:7,JUL:7,AUGUST:8,AUG:8,SEPTEMBER:9,SEP:9,SEPT:9,OCTOBER:10,OCT:10,NOVEMBER:11,NOV:11,DECEMBER:12,DEC:12};
@@ -315,17 +327,21 @@ async function verifyDobProof(file){
   if(/HALL\s*TICKET|HALL\s*PASS|ADMIT\s*CARD|EXAMINATION\s+HALL\s+TICKET|SSC.{0,30}(?:HALL|ADMIT)|(?:HALL|ADMIT).{0,30}SSC/.test(upper))throw new Error("SSC hall tickets are not accepted as Date of Birth proof.");
   const names=nameCandidates(combinedText).map(name=>({name,score:dobNameSimilarity(name,expectedName)})).sort((a,b)=>b.score-a.score);
   if(!names.length||names[0].score<0.70)throw new Error("Applicant name not matched. Upload a clear DOB proof showing the applicant name. Minor spelling differences are allowed.");
-  const dates=[...new Set([...dateCandidates(combinedText),...dobDatesWrittenInWords(combinedText)])],years=dobYearCandidates(combinedText),ages=ageCandidates(combinedText),expectedYear=Number(expected.slice(0,4));
-  if(dates.length){
-   if(!dates.includes(expected))throw new Error(`DOB MISMATCH — document shows ${dates.map(value=>value.split("-").reverse().join("/")).join(", ")}, but application DOB is ${expected.split("-").reverse().join("/")}. Full date of birth must match exactly.`);
+  const labelledDates=[...new Set([...dateCandidates(combinedText),...dobDatesWrittenInWords(combinedText)])],allDates=allNumericDateCandidates(combinedText),years=dobYearCandidates(combinedText),ages=ageCandidates(combinedText),expectedYear=Number(expected.slice(0,4));
+  // Match the applicant-entered full DOB anywhere in the document, even when OCR misses/misreads the DOB label.
+  const expectedDateFound=allDates.includes(expected)||labelledDates.includes(expected);
+  if(expectedDateFound){
+   // Exact full DOB found anywhere: unrelated dates elsewhere on the certificate do not cause rejection.
+  }else if(labelledDates.length){
+   throw new Error(`DOB MISMATCH — document shows ${labelledDates.map(value=>value.split("-").reverse().join("/")).join(", ")}, but application DOB is ${expected.split("-").reverse().join("/")}. Full date of birth must match exactly.`);
   }else if(years.length){
    if(!years.includes(expectedYear))throw new Error(`DOB YEAR MISMATCH — document year ${years.join(", ")} does not match application year ${expectedYear}.`);
   }else if(ages.length){
    // If only age is printed, accept based on the already-verified applicant name.
   }else{
-   throw new Error("DOB proof must clearly show the full date of birth, birth year, or age. No DOB/age information was detected.");
+   throw new Error("Applicant-entered DOB was not found. The proof must show the matching full DOB, birth year, or age.");
   }
-  state.valid=true;status.textContent=dates.length?"✓ Applicant name and full DOB matched.":years.length?"✓ Applicant name and DOB year matched.":"✓ Applicant name matched; document shows age only.";
+  state.valid=true;status.textContent=expectedDateFound?"✓ Applicant name and full DOB matched in the document.":labelledDates.length?"✓ Applicant name and full DOB matched.":years.length?"✓ Applicant name and DOB year matched.":"✓ Applicant name matched; document shows age only.";
  }catch(e){status.textContent="✕ "+e.message;showRejectPopup(e.message);const input=$("dob_proof");input.value="";selected.dob_proof=null;state.valid=false;}
  finally{state.checking=false;setProcessing(false);}
 }
