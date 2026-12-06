@@ -88,10 +88,10 @@ function buildAadhaarName(){
  $("applicant_name").value=full;
  return full;
 }
-function hasOnlyLettersAndSpaces(value){return /^[A-Za-z\\s]*$/.test(String(value||""));}
+function hasOnlyLettersAndSpaces(value){return /^[A-Za-z\s]*$/.test(String(value||""));}
 function hasValidNameWords(value){
- const words=String(value||"").trim().split(/\\s+/u).filter(Boolean);
- return hasOnlyLettersAndSpaces(value)&&words.length>0&&words.every(word=>(word.match(/\\p{L}/gu)||[]).length>=3);
+ const words=String(value||"").trim().split(/\s+/u).filter(Boolean);
+ return hasOnlyLettersAndSpaces(value)&&words.length>0&&words.every(word=>word.length>=3);
 }
 function resetAadhaarNameCheck(){
  const input=$("aadhaar_front");
@@ -553,18 +553,18 @@ function extractAadhaarNumber(text){
  const candidates=new Set();
  const valid=d=>d.length===12&&!/^([0-9])\\1{11}$/.test(d);
  const add=d=>{const digits=String(d||"").replace(/\D/g,"");if(valid(digits))candidates.add(digits);};
- const cue=/(?:your\\s*)?aadhaar\\s*(?:no\\.?|number|num(?:ber)?\\.?)?/ig;
+ const cue=/(?:your\s*)?aadhaar\s*(?:no\\.?|number|num(?:ber)?\\.?)?/ig;
  for(const m of raw.matchAll(cue)){
   const after=raw.slice(m.index+m[0].length,m.index+m[0].length+140);
-  if(/^\\s*(?:vid|virtual\\s+id)\\b/i.test(after))continue;
-  const groups=[...after.matchAll(/\\b(\\d{4})\\s*[- ]?\\s*(\\d{4})\\s*[- ]?\\s*(\\d{4})\\b/g)];
+  if(/^\s*(?:vid|virtual\s+id)\\b/i.test(after))continue;
+  const groups=[...after.matchAll(/\\b(\\d{4})\s*[- ]?\s*(\\d{4})\s*[- ]?\s*(\\d{4})\\b/g)];
   for(const g of groups)add(g[1]+g[2]+g[3]);
  }
  // Also handle OCR that breaks the three four-digit groups over line boundaries.
  const lines=raw.split(/\\r?\\n/);
  for(let i=0;i<lines.length;i++){
   const segment=lines.slice(i,i+4).join(" ");
-  const groups=[...segment.matchAll(/(?:^|\\D)(\\d{4})\\s+(\\d{4})\\s+(\\d{4})(?=\\D|$)/g)];
+  const groups=[...segment.matchAll(/(?:^|\\D)(\\d{4})\s+(\\d{4})\s+(\\d{4})(?=\\D|$)/g)];
   for(const g of groups)add(g[1]+g[2]+g[3]);
   const compact=lines.slice(i,i+3).map(line=>line.replace(/\D/g,"")).join("");
   if(compact.length===12)add(compact);
@@ -613,7 +613,7 @@ function detectAadhaarAddress(rawText){
  let address=chosen.join(", ").replace(/^address\s*[:：-]?\s*/i,"").trim();
  if(address.length<12)return null;
  const stateNames=["Andhra Pradesh","Telangana","Karnataka","Tamil Nadu","Kerala","Maharashtra","Odisha","Chhattisgarh","Madhya Pradesh","Uttar Pradesh","Bihar","West Bengal","Jharkhand","Rajasthan","Gujarat","Goa","Punjab","Haryana","Himachal Pradesh","Uttarakhand","Assam","Arunachal Pradesh","Manipur","Meghalaya","Mizoram","Nagaland","Tripura","Sikkim","Delhi","Jammu and Kashmir","Ladakh"];
- const foundState=stateNames.find(name=>new RegExp(name.replace(/\s+/g,"\\s+"),"i").test(address));
+ const foundState=stateNames.find(name=>new RegExp(name.replace(/\s+/g,"\s+"),"i").test(address));
  return {address,pincode,state:foundState||""};
 }
 async function verifyAadhaarClarity(file,slot){
