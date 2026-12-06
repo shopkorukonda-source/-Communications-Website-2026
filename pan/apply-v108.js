@@ -529,7 +529,9 @@ async function verifyDobProof(file){
   const names=nameCandidates(combinedText).map(name=>({name,score:dobNameSimilarity(name,expectedName)})).sort((a,b)=>b.score-a.score);
   if(!names.length||names[0].score<0.70)throw new Error("Applicant name not matched. Upload a clear DOB proof showing the applicant name. Minor spelling differences are allowed.");
   const labelledDates=[...new Set([...dateCandidates(combinedText),...dobDatesWrittenInWords(combinedText)])],allDates=allNumericDateCandidates(combinedText),years=dobYearCandidates(combinedText),ages=ageCandidates(combinedText),expectedYear=Number(expected.slice(0,4));
-  const expectedDateFound=allDates.includes(expected)||labelledDates.includes(expected);\n  const displayDates=[...new Set([...labelledDates,...allDates])];\n  ocrDobSummary=displayDates.length?displayDates.map(value=>value.split("-").reverse().join("/")).join(", "):years.length?"Year: "+years.join(", "):ages.length?"Age: "+ages.join(", "):"DOB not detected";
+  const expectedDateFound=allDates.includes(expected)||labelledDates.includes(expected);
+  const displayDates=[...new Set([...labelledDates,...allDates])];
+  ocrDobSummarydisplayDates.length?displayDates.map(value=>value.split("-").reverse().join("/")).join(", "):years.length?"Year: "+years.join(", "):ages.length?"Age: "+ages.join(", "):"DOB not detected";
   if(expectedDateFound){
    // Exact full DOB found anywhere: unrelated dates elsewhere on the certificate do not cause rejection.
   }else if(labelledDates.length){
@@ -545,7 +547,7 @@ async function verifyDobProof(file){
   if(dobReadElapsed<1800)await new Promise(resolve=>setTimeout(resolve,1800-dobReadElapsed));
   setProcessing(true,"MATCHED","Applicant name and DOB details matched successfully.",100,"success");
   await new Promise(resolve=>setTimeout(resolve,1900));
-  state.valid=true;status.textContent=expectedDateFound?"✓ Applicant name and full DOB matched in the document.":labelledDates.length?"✓ Applicant name and full DOB matched.":years.length?"✓ Applicant name and DOB year matched.":"✓ Applicant name matched; document shows age only.";
+  state.valid=true;status.textContent="✓ OCR read: "+ocrDobSummary+" · Entered DOB: "+expected.split("-").reverse().join("/")+" · MATCH";
  }catch(e){
   dobOcrProgressHandler=null;
   status.textContent="✕ OCR read: "+ocrDobSummary+" · Entered DOB: "+(expected?expected.split("-").reverse().join("/"):"Not entered")+" · MISMATCH";
