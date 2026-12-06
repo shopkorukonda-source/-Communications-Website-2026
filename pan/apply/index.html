@@ -244,18 +244,18 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
  function removeShortWords(field,completedOnly){
   if(field===middle)return false;
   const original=String(field.value||"");
-  const tokens=original.split(/(\\s+)/);
+  const tokens=original.split(/(\s+)/);
   let changed=false,wordIndex=0;
   const kept=tokens.filter((token,index)=>{
-   if(/^\\s+$/.test(token))return true;
+   if(/^\s+$/.test(token))return true;
    const isWord=token.length>0;
    if(!isWord)return true;
-   const isCompleted=completedOnly?(index<tokens.length-1||/\\s$/.test(original)):true;
+   const isCompleted=completedOnly?(index<tokens.length-1||/\s$/.test(original)):true;
    if(isCompleted&&token.length<3){changed=true;return false;}
    wordIndex++;return true;
   });
   if(changed){
-   field.value=kept.join("").replace(/^\\s+|\\s+$/g,"").replace(/\\s{2,}/g," ");
+   field.value=kept.join("").replace(/^\s+|\s+$/g,"").replace(/\s{2,}/g," ");
    syncFullName();
    window.alert((field===first?"First Name":"Last Name")+": each word must contain at least 3 letters. The short word was removed.");
   }
