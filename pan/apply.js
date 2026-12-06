@@ -228,14 +228,16 @@ function dateCandidates(text){
  const labelIndexes=[...raw.matchAll(/date\s+of\s+birth|birth\s+date|d\s*\.?\s*o\s*\.?\s*b\s*\.?|పుట్టిన\s*తేదీ|జనన\s*తేదీ|జన్మ\s*తేదీ|పుట్టిన\s*సంవత్సరం|జనన\s*సంవత్సరం/gi)].map(m=>m.index);
  for(const m of raw.matchAll(rx)){
   const iso=parse(m[0]);if(!iso)continue;
-  const nearLabel=labelIndexes.some(index=>Math.abs(index-m.index)<180);
+  const nearLabel=labelIndexes.some(index=>Math.abs(index-m.index)<1200);
   const lineIndex=lines.findIndex(line=>line.includes(m[0]));
   if(nearLabel||(lineIndex>=0&&(label.test(lines[lineIndex])||label.test(lines[lineIndex-1]||"")||label.test(lines[lineIndex+1]||""))))found.push(iso);
  }
  return [...new Set(found)];
 }
 function dobYearCandidates(text){
- const lines=String(text||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),years=[],label=/\b(?:d\s*\.?\s*o\s*\.?\s*b\s*\.?|date\s+of\s+birth|birth\s+date|year\s+of\s+birth|birth\s+year|born)\b|పుట్టిన\s*తేదీ|జనన\s*తేదీ|జన్మ\s*తేదీ|పుట్టిన\s*సంవత్సరం|జనన\s*సంవత్సరం/i;
+ const raw=String(text||""),lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),years=[],label=/\b(?:d\s*\.?\s*o\s*\.?\s*b\s*\.?|date\s+of\s+birth|birth\s+date|year\s+of\s+birth|birth\s+year|born)\b|పుట్టిన\s*తేదీ|జనన\s*తేదీ|జన్మ\s*తేదీ|పుట్టిన\s*సంవత్సరం|జనన\s*సంవత్సరం/i;
+ const labelIndexes=[...raw.matchAll(/date\s+of\s+birth|birth\s+date|d\s*\.?\s*o\s*\.?\s*b\s*\.?|పుట్టిన\s*తేదీ|జనన\s*తేదీ|జన్మ\s*తేదీ|పుట్టిన\s*సంవత్సరం|జనన\s*సంవత్సరం/gi)].map(m=>m.index);
+ for(const m of raw.matchAll(/\b(?:19|20)\d{2}\b/g))if(labelIndexes.some(index=>Math.abs(index-m.index)<1200))years.push(Number(m[0]));
  for(let i=0;i<lines.length;i++)if(label.test(lines[i])||label.test(lines[i-1]||""))for(const m of lines[i].matchAll(/\b(?:19|20)\d{2}\b/g))years.push(Number(m[0]));
  return [...new Set(years)];
 }
