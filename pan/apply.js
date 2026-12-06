@@ -241,6 +241,24 @@ function dateCandidates(text){
  }
  return [...new Set(found)];
 }
+function dobDatesWrittenInWords(text){
+ const compact=String(text||"").toUpperCase().replace(/[^A-Z]/g,"");
+ const months={JANUARY:1,JAN:1,FEBRUARY:2,FEB:2,MARCH:3,MAR:3,APRIL:4,APR:4,MAY:5,JUNE:6,JUN:6,JULY:7,JUL:7,AUGUST:8,AUG:8,SEPTEMBER:9,SEP:9,SEPT:9,OCTOBER:10,OCT:10,NOVEMBER:11,NOV:11,DECEMBER:12,DEC:12};
+ const nums={ZERO:0,ONE:1,TWO:2,THREE:3,FOUR:4,FIVE:5,SIX:6,SEVEN:7,EIGHT:8,NINE:9};
+ const found=[];
+ for(const [monthName,month] of Object.entries(months)){
+  const at=compact.indexOf(monthName);if(at<0)continue;
+  const before=compact.slice(Math.max(0,at-18),at),after=compact.slice(at+monthName.length,at+monthName.length+28);
+  const dayTokens=Object.keys(nums).sort((a,b)=>b.length-a.length);
+  let day=null,dayText="";
+  for(const token of dayTokens)if(before.endsWith(token)){day=nums[token];dayText=token;break;}
+  if(day===null){for(const [token,value] of Object.entries(nums))if(before.endsWith(token)){day=value;dayText=token;break;}}
+  let yearDigits="",rest=after;
+  for(let n=0;n<4;n++){const token=dayTokens.find(t=>rest.startsWith(t));if(!token)break;yearDigits+=nums[token];rest=rest.slice(token.length);}
+  if(day!==null&&yearDigits.length===4){const year=Number(yearDigits),dt=new Date(Date.UTC(year,month-1,day));if(year>=1900&&year<=new Date().getFullYear()&&dt.getUTCFullYear()===year&&dt.getUTCMonth()===month-1&&dt.getUTCDate()===day)found.push(`${year}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`);}
+ }
+ return [...new Set(found)];
+}
 function dobYearCandidates(text){
  const raw=String(text||""),lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),years=[],label=/\b(?:d\s*\.?\s*o\s*\.?\s*b\s*\.?|date\s+of\s+birth|birth\s+date|year\s+of\s+birth|birth\s+year|born)\b|పుట్టిన\s*తేదీ|జనన\s*తేదీ|జన్మ\s*తేదీ|పుట్టిన\s*సంవత్సరం|జనన\s*సంవత్సరం/i;
  const labelIndexes=[...raw.matchAll(/date\s+of\s+birth|birth\s+date|d\s*\.?\s*o\s*\.?\s*b\s*\.?|పుట్టిన\s*తేదీ|జనన\s*తేదీ|జన్మ\s*తేదీ|పుట్టిన\s*సంవత్సరం|జనన\s*సంవత్సరం/gi)].map(m=>m.index);
@@ -297,7 +315,7 @@ async function verifyDobProof(file){
   if(/HALL\s*TICKET|HALL\s*PASS|ADMIT\s*CARD|EXAMINATION\s+HALL\s+TICKET|SSC.{0,30}(?:HALL|ADMIT)|(?:HALL|ADMIT).{0,30}SSC/.test(upper))throw new Error("SSC hall tickets are not accepted as Date of Birth proof.");
   const names=nameCandidates(combinedText).map(name=>({name,score:dobNameSimilarity(name,expectedName)})).sort((a,b)=>b.score-a.score);
   if(!names.length||names[0].score<0.70)throw new Error("Applicant name not matched. Upload a clear DOB proof showing the applicant name. Minor spelling differences are allowed.");
-  const dates=dateCandidates(combinedText),years=dobYearCandidates(combinedText),ages=ageCandidates(combinedText),expectedYear=Number(expected.slice(0,4));
+  const dates=[...new Set([...dateCandidates(combinedText),...dobDatesWrittenInWords(combinedText)])],years=dobYearCandidates(combinedText),ages=ageCandidates(combinedText),expectedYear=Number(expected.slice(0,4));
   if(dates.length){
    if(!dates.includes(expected))throw new Error(`DOB MISMATCH — document shows ${dates.map(value=>value.split("-").reverse().join("/")).join(", ")}, but application DOB is ${expected.split("-").reverse().join("/")}. Full date of birth must match exactly.`);
   }else if(years.length){
