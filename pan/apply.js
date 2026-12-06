@@ -41,7 +41,7 @@ for(const id of ["pan_first_name","pan_middle_name","pan_last_name"]){
   // If the operator types a one-letter initial after a completed first-name word,
   // move that initial into the optional Middle Name field automatically.
   if(id==="pan_first_name"){
-   const initialMatch=field.value.match(/^(.+?)\\s+(\\p{L})$/u);
+   const initialMatch=field.value.match(/^(.+?)\s+(\p{L})$/u);
    if(initialMatch&&initialMatch[1].trim().length){
     const middleField=$("pan_middle_name");
     const initial=initialMatch[2];
