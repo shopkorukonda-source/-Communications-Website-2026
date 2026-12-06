@@ -186,6 +186,13 @@ async function filePagesForCheck(file,maxPages=3){
  try{await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url;});const canvas=document.createElement("canvas");canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;canvas.getContext("2d").drawImage(img,0,0);return [canvas];}
  finally{URL.revokeObjectURL(url);}
 }
+function enhanceDobProofForOcr(source){
+ const scale=2,canvas=document.createElement("canvas");canvas.width=Math.min(4200,source.width*scale);canvas.height=Math.min(6000,source.height*scale);
+ const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(source,0,0,canvas.width,canvas.height);
+ const image=ctx.getImageData(0,0,canvas.width,canvas.height),d=image.data;
+ for(let i=0;i<d.length;i+=4){const gray=.299*d[i]+.587*d[i+1]+.114*d[i+2];const value=Math.max(0,Math.min(255,(gray-118)*1.28+128));d[i]=d[i+1]=d[i+2]=value;}
+ ctx.putImageData(image,0,0);return canvas;
+}
 function assessDocumentCanvas(canvas){
  const w=canvas.width,h=canvas.height;
  if(Math.min(w,h)<160||w*h<70000)return {ok:false,reason:"Aadhaar image is too small to read. Upload a larger image or take the photo closer, keeping the full card visible."};
@@ -284,7 +291,7 @@ async function verifyDobProof(file){
   if(!expected)throw new Error("Enter the applicant's date of birth before uploading DOB proof.");
   if(!expectedName)throw new Error("Enter the applicant name before uploading DOB proof.");
   const pages=await filePagesForCheck(file,3),worker=await getOcrWorker(),texts=[];
-  for(let i=0;i<pages.length;i++){status.textContent=`Reading DOB proof… page ${i+1}/${pages.length}`;const result=await worker.recognize(pages[i]);texts.push(result.data.text||"");}
+  for(let i=0;i<pages.length;i++){status.textContent=`Reading DOB proof… page ${i+1}/${pages.length}`;const ocrPage=enhanceDobProofForOcr(pages[i]);const result=await worker.recognize(ocrPage);texts.push(result.data.text||"");}
   const combinedText=texts.join("\n"),upper=combinedText.toUpperCase();
   if(/\bAADHAAR\b|\bUIDAI\b|UNIQUE IDENTIFICATION AUTHORITY OF INDIA/.test(upper))throw new Error("Aadhaar is not accepted as Date of Birth proof. Upload another accepted DOB document.");
   if(/HALL\s*TICKET|HALL\s*PASS|ADMIT\s*CARD|EXAMINATION\s+HALL\s+TICKET|SSC.{0,30}(?:HALL|ADMIT)|(?:HALL|ADMIT).{0,30}SSC/.test(upper))throw new Error("SSC hall tickets are not accepted as Date of Birth proof.");
