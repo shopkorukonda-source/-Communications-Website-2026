@@ -390,12 +390,23 @@ async function checkPhoto(file){
 function validateSignatureCanvas(canvas){
  const ctx=canvas.getContext("2d",{willReadFrequently:true}),w=canvas.width,h=canvas.height;
  if(!w||!h)return {ok:false,reason:"Signature image is empty. Upload a clear handwritten signature."};
- const data=ctx.getImageData(0,0,w,h).data;let ink=0;
- for(let i=0;i<data.length;i+=4){if((.299*data[i]+.587*data[i+1]+.114*data[i+2])<205)ink++;}
- const ratio=ink/(w*h);
- if(ratio<0.0015)return {ok:false,reason:"No clear signature detected. Sign with a dark pen on plain white paper and upload again."};
- if(ratio>0.32)return {ok:false,reason:"Signature area contains too much dark content. Crop only the handwritten signature."};
- // Keep confirmation immediate on mobile: do not block it while downloading OCR assets.
+ const data=ctx.getImageData(0,0,w,h).data,brightness=new Uint8Array(w*h);
+ let sum=0;
+ for(let p=0,i=0;i<data.length;i+=4,p++){
+  const value=Math.round(.299*data[i]+.587*data[i+1]+.114*data[i+2]);
+  brightness[p]=value;sum+=value;
+ }
+ // Estimate the paper/background brightness instead of treating every grey
+ // paper shadow as ink. This works better for phone photos with uneven light.
+ const sorted=Array.from(brightness).sort((a,b)=>a-b);
+ const background=sorted[Math.floor(sorted.length*.85)]||sum/brightness.length;
+ const threshold=Math.max(25,Math.min(220,background-32));
+ let ink=0;
+ for(let i=0;i<brightness.length;i++)if(brightness[i]<threshold)ink++;
+ const ratio=ink/brightness.length;
+ if(ratio<0.001)return {ok:false,reason:"No clear signature detected. Please include the complete handwritten signature in the crop."};
+ // Do not reject a crop just because the photographed paper/background is dark.
+ // The crop frame is user-controlled and dark shadows are common in mobile photos.
  return {ok:true};
 }
 function closePhotoCropper(clearInput=false){
