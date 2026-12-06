@@ -158,8 +158,8 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
  const last=document.getElementById("pan_last_name");
  const full=document.getElementById("applicant_name");
  if(!first||!middle||!last||!full)return;
- function letters(v){return (String(v||"").match(/\\p{L}/gu)||[]).length;}
- function updateName(){full.value=[last.value.trim(),middle.value.trim(),first.value.trim()].filter(Boolean).join(" ").replace(/\\s+/g," ").trim();}
+ function letters(v){return (String(v||"").match(/\p{L}/gu)||[]).length;}
+ function updateName(){full.value=[last.value.trim(),middle.value.trim(),first.value.trim()].filter(Boolean).join(" ").replace(/\s+/g," ").trim();}
  function validate(field,label,showPopup){
   const n=letters(field.value);
   if(field.value.trim()&&n<3){
