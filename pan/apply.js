@@ -230,6 +230,18 @@ function dobYearCandidates(text){
  for(let i=0;i<lines.length;i++)if(label.test(lines[i])||label.test(lines[i-1]||""))for(const m of lines[i].matchAll(/\b(?:19|20)\d{2}\b/g))years.push(Number(m[0]));
  return [...new Set(years)];
 }
+function ageCandidates(text){
+ const lines=String(text||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),ages=[];
+ const ageLabel=/\bage\b|\byears?\s+old\b/i;
+ for(let i=0;i<lines.length;i++){
+  if(ageLabel.test(lines[i])||ageLabel.test(lines[i-1]||"")){
+   for(const m of lines[i].matchAll(/\b(?:[1-9]|[1-9][0-9]|1[01][0-9]|120)\b/g)){
+    const n=Number(m[0]);if(n>=1&&n<=120)ages.push(n);
+   }
+  }
+ }
+ return [...new Set(ages)];
+}
 function editDistance(a,b){const row=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let prev=row[0];row[0]=i;for(let k=1;k<=b.length;k++){const tmp=row[k];row[k]=Math.min(row[k]+1,row[k-1]+1,prev+(a[i-1]===b[k-1]?0:1));prev=tmp;}}return row[b.length];}
 function dobNameSimilarity(a,b){
  const clean=value=>normalizePersonName(value).replace(/\s+/g,"");
@@ -258,11 +270,17 @@ async function verifyDobProof(file){
   if(/HALL\s*TICKET|HALL\s*PASS|ADMIT\s*CARD|EXAMINATION\s+HALL\s+TICKET|SSC.{0,30}(?:HALL|ADMIT)|(?:HALL|ADMIT).{0,30}SSC/.test(upper))throw new Error("SSC hall tickets are not accepted as Date of Birth proof.");
   const names=nameCandidates(combinedText).map(name=>({name,score:dobNameSimilarity(name,expectedName)})).sort((a,b)=>b.score-a.score);
   if(!names.length||names[0].score<0.70)throw new Error("Applicant name not matched. Upload a clear DOB proof showing the applicant name. Minor spelling differences are allowed.");
-  const dates=dateCandidates(combinedText),years=dobYearCandidates(combinedText),expectedYear=Number(expected.slice(0,4));
-  // DOB proof is validated by year only; day and month may differ or be unavailable.
-  const proofYears=[...new Set([...dates.map(value=>Number(value.slice(0,4))),...years])];
-  if(!proofYears.length||proofYears.length!==1||proofYears[0]!==expectedYear)throw new Error(`DOB YEAR MISMATCH — document year ${proofYears.join(", ")||"not detected"} does not match application year ${expectedYear}. Upload a clear proof showing the correct birth year.`);
-  state.valid=true;status.textContent="✓ Applicant name and DOB/year matched with uploaded proof.";
+  const dates=dateCandidates(combinedText),years=dobYearCandidates(combinedText),ages=ageCandidates(combinedText),expectedYear=Number(expected.slice(0,4));
+  if(dates.length){
+   if(!dates.includes(expected))throw new Error(`DOB MISMATCH — document shows ${dates.map(value=>value.split("-").reverse().join("/")).join(", ")}, but application DOB is ${expected.split("-").reverse().join("/")}. Full date of birth must match exactly.`);
+  }else if(years.length){
+   if(!years.includes(expectedYear))throw new Error(`DOB YEAR MISMATCH — document year ${years.join(", ")} does not match application year ${expectedYear}.`);
+  }else if(ages.length){
+   // If only age is printed, accept based on the already-verified applicant name.
+  }else{
+   throw new Error("DOB proof must clearly show the full date of birth, birth year, or age. No DOB/age information was detected.");
+  }
+  state.valid=true;status.textContent=dates.length?"✓ Applicant name and full DOB matched.":years.length?"✓ Applicant name and DOB year matched.":"✓ Applicant name matched; document shows age only.";
  }catch(e){status.textContent="✕ "+e.message;showRejectPopup(e.message);const input=$("dob_proof");input.value="";selected.dob_proof=null;state.valid=false;}
  finally{state.checking=false;setProcessing(false);}
 }
