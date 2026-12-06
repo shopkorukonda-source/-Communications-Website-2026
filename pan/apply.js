@@ -11,7 +11,7 @@ function buildAadhaarName(){
  $("applicant_name").value=full;
  return full;
 }
-function hasAtLeastThreeLetters(value){return (String(value||"").match(/\p{L}/gu)||[]).length>=3;}
+function hasAtLeastThreeLetters(value){return !/\s/u.test(String(value||""))&&(String(value||"").match(/\p{L}/gu)||[]).length>=3;}
 function resetAadhaarNameCheck(){
  const input=$("aadhaar_front");
  if(input?.files?.length){
@@ -271,7 +271,7 @@ async function verifyAadhaarClarity(file,slot){
    if(slot==="aadhaar_front"){
     const expectedName=buildAadhaarName();
     const first=$("pan_first_name").value.trim(),last=$("pan_last_name").value.trim();
-    if(!hasAtLeastThreeLetters(first)||!hasAtLeastThreeLetters(last))throw new Error("First Name and Last Name must each contain at least 3 letters.");
+    if(!hasAtLeastThreeLetters(first)||!hasAtLeastThreeLetters(last))throw new Error("First Name and Last Name must each contain at least 3 letters with no spaces.");
     if(!expectedName)throw new Error("Enter First Name and Last Name before uploading Aadhaar.");
     const aadhaarName=bestNameMatch(text,expectedName);
     if(!aadhaarName.name||normalizePersonName(aadhaarName.name)!==normalizePersonName(expectedName))throw new Error("NAME MISMATCH — Aadhaar name must exactly match the generated name order: LAST NAME, MIDDLE NAME, FIRST NAME. Correct the name or upload a clearer Aadhaar image.");
@@ -433,7 +433,7 @@ form.addEventListener("submit",async e=>{
  e.preventDefault();msg.textContent="";
  if(!form.reportValidity())return;
  const first=$("pan_first_name").value.trim(),last=$("pan_last_name").value.trim();
- if(!hasAtLeastThreeLetters(first)||!hasAtLeastThreeLetters(last)){msg.textContent="First Name and Last Name must each contain at least 3 letters.";return;}
+ if(!hasAtLeastThreeLetters(first)||!hasAtLeastThreeLetters(last)){msg.textContent="First Name and Last Name must each contain at least 3 letters with no spaces.";return;}
  const generatedName=buildAadhaarName();
  if(!generatedName){msg.textContent="Enter First Name and Last Name.";return;}
  if(faceState.checking||!faceState.valid){msg.textContent="Please upload a straight, front-facing applicant photo and pass the face check.";return}
