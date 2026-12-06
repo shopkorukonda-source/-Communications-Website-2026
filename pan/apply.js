@@ -95,10 +95,17 @@ function formatDobDisplay(raw){
  return digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4);
 }
 function syncDobDisplay(){
- const start=dobDisplay.selectionStart;
- const digits=String(dobDisplay.value||"").replace(/[^0-9]/g,"").slice(0,8);
+ const raw=String(dobDisplay.value||"");
+ const caret=dobDisplay.selectionStart??raw.length;
+ const digitsBeforeCaret=raw.slice(0,caret).replace(/\\D/g,"").length;
+ const digits=raw.replace(/\\D/g,"").slice(0,8);
  const formatted=formatDobDisplay(digits);
- if(dobDisplay.value!==formatted){dobDisplay.value=formatted;try{const pos=Math.min(formatted.length,(start||formatted.length)+(digits.length===2||digits.length===4?1:0));dobDisplay.setSelectionRange(pos,pos);}catch{}}
+ if(dobDisplay.value!==formatted){
+  dobDisplay.value=formatted;
+  const slashCount=(digitsBeforeCaret>4?2:digitsBeforeCaret>2?1:0);
+  const newCaret=Math.min(formatted.length,digitsBeforeCaret+slashCount);
+  try{dobDisplay.setSelectionRange(newCaret,newCaret);}catch{}
+ }
  $("pan-dob").value="";
  dobDisplay.setCustomValidity("");
  if(digits.length!==8)return;
@@ -112,11 +119,10 @@ function syncDobDisplay(){
  $("pan-dob").dispatchEvent(new Event("change",{bubbles:true}));
 }
 dobDisplay.addEventListener("input",syncDobDisplay);
-dobDisplay.addEventListener("keyup",syncDobDisplay);
 dobDisplay.addEventListener("change",syncDobDisplay);
 dobDisplay.addEventListener("blur",syncDobDisplay);
 dobDisplay.addEventListener("paste",()=>requestAnimationFrame(syncDobDisplay));
-dobDisplay.addEventListener("beforeinput",event=>{if(event.inputType==="insertText"&&event.data&&!/[0-9]/.test(event.data))event.preventDefault();});
+dobDisplay.addEventListener("beforeinput",event=>{if(event.inputType==="insertText"&&event.data&&!/^[0-9]+$/.test(event.data))event.preventDefault();});
 $("pan-dob").addEventListener("change",()=>{updateMinor();if(selected.dob_proof)verifyDobProof(selected.dob_proof);});
 updateMinor();
 async function getDetector(){if(detector)return detector;const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");detector=await FaceLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",delegate:"CPU"},runningMode:"IMAGE",numFaces:2,outputFaceBlendshapes:false,outputFacialTransformationMatrixes:true});return detector;}
