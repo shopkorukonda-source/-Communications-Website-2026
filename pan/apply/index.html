@@ -181,7 +181,7 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
  },true);
 })();
 </script>
-<script type="module" src="../apply.js?v=97"></script>
+<script type="module" src="../apply.js?v=98"></script>
 <script>
 (function(){
  const byId=id=>document.getElementById(id);
@@ -217,6 +217,51 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
 })();
 </script>
 
+<script>
+/* SLV_INLINE_NAME_GUARD_V1: independent fallback, does not depend on apply.js module loading. */
+(function(){
+ const first=document.getElementById("pan_first_name");
+ const middle=document.getElementById("pan_middle_name");
+ const last=document.getElementById("pan_last_name");
+ const full=document.getElementById("applicant_name");
+ const form=document.getElementById("pan-customer-form");
+ if(!first||!middle||!last||!form)return;
+ function validRequiredName(value){
+  const v=String(value||"").trim();
+  return /^[A-Za-z ]+$/.test(v)&&v.length>0&&v.split(/\s+/).every(word=>word.length>=3);
+ }
+ function syncFullName(){
+  if(full)full.value=[last.value,middle.value,first.value].map(v=>String(v||"").trim()).filter(Boolean).join(" ").replace(/\s+/g," ");
+ }
+ function fieldError(field){
+  if(field===middle)return /^[A-Za-z ]*$/.test(field.value)?"":"Middle Name: only English letters and spaces are allowed.";
+  const label=field===first?"First Name":"Last Name";
+  if(!String(field.value||"").trim())return label+" is required.";
+  if(!/^[A-Za-z ]+$/.test(field.value))return label+": only English letters and spaces are allowed.";
+  if(!validRequiredName(field.value))return label+": every word must contain at least 3 letters.";
+  return "";
+ }
+ [first,middle,last].forEach(field=>{
+  field.addEventListener("input",syncFullName);
+  field.addEventListener("blur",function(){
+   syncFullName();
+   const error=fieldError(field);
+   if(error)window.alert(error);
+  });
+ });
+ form.addEventListener("submit",function(event){
+  syncFullName();
+  const errors=[fieldError(first),fieldError(middle),fieldError(last)].filter(Boolean);
+  if(errors.length){
+   event.preventDefault();
+   event.stopImmediatePropagation();
+   window.alert(errors.join("\\n"));
+   const invalid=fieldError(first)?first:fieldError(middle)?middle:last;
+   invalid.focus();
+  }
+ },true);
+})();
+</script>
 <div class="slv-process-overlay" id="slv-process-overlay" role="status" aria-live="polite" aria-hidden="true">
  <div class="slv-process-card"><div class="slv-process-ring" id="slv-process-ring" aria-hidden="true"><span id="slv-process-ring-percent">0%</span></div><div class="slv-process-result" id="slv-process-result" aria-hidden="true"></div><h2 class="slv-process-title" id="slv-process-title">Please wait</h2><p class="slv-process-detail" id="slv-process-detail">Your request is being processed securely.</p><div class="slv-process-progress-row"><span>Progress</span><strong id="slv-process-percent">In progress</strong></div><div class="slv-process-track" aria-hidden="true"><div class="slv-process-progress" id="slv-process-progress"></div></div></div>
 </div>
