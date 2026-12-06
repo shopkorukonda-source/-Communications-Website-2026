@@ -488,7 +488,7 @@ async function verifyAadhaarClarity(file,slot){
     if(!hasValidNameWords(first)||!hasValidNameWords(last))throw new Error("Every word in First Name and Last Name must contain at least 3 letters.");
     if(!expectedName)throw new Error("Enter First Name and Last Name. Every word must contain at least 3 letters.");
     const aadhaarName=bestNameMatch(text,expectedName);
-    if(!aadhaarName.name||aadhaarName.score<0.9)throw new Error("NAME MISMATCH — The name read from your uploaded Aadhaar does not sufficiently match the “Name as per Aadhaar” field. Small OCR spelling errors and letter confusion are allowed; please check the entered name and upload a clear Aadhaar image.");
+    if(!aadhaarName.name||normalizePersonName(aadhaarName.name)!==normalizePersonName(expectedName))throw new Error("AADHAAR NAME NOT CLEAR / NOT MATCHED — The name printed on Aadhaar must match the “Name as per Aadhaar” field. Please check the entered name. If it is already correct, upload a clearer, straight and well-lit Aadhaar image so the printed name can be read accurately.");
    }
   const detectedAddress=detectAadhaarAddress(text);
   if(detectedAddress){
