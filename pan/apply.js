@@ -7,7 +7,7 @@ const slots=["applicant_photo","applicant_signature","dob_proof","aadhaar_front"
 const maxBytes=8*1024*1024;
 function buildAadhaarName(){
  const first=$("pan_first_name").value.trim(),middle=$("pan_middle_name").value.trim(),last=$("pan_last_name").value.trim();
- const full=[last,middle,first].filter(Boolean).join(" ").replace(/\s+/g," ").trim();
+ const full=[last,first,middle].filter(Boolean).join(" ").replace(/\s+/g," ").trim();
  $("applicant_name").value=full;
  return full;
 }
