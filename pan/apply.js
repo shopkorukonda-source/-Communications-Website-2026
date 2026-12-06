@@ -163,7 +163,7 @@ const documentChecks={dob_proof:{valid:false,checking:false},aadhaar_front:{vali
 let aadhaarFrontNumber=null,aadhaarNeedsBack=true;
 let ocrWorkerPromise=null,pdfjsPromise=null;
 async function getOcrWorker(){
- if(!ocrWorkerPromise)ocrWorkerPromise=import("https://esm.sh/tesseract.js@5.1.1").then(async m=>m.createWorker("eng"));
+ if(!ocrWorkerPromise)ocrWorkerPromise=import("https://esm.sh/tesseract.js@5.1.1").then(async m=>m.createWorker("eng+tel"));
  return ocrWorkerPromise;
 }
 async function getPdfJs(){
@@ -222,10 +222,9 @@ function dateCandidates(text){
  const raw=String(text||"").replace(/\\\\n/g,"\n"),lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),found=[];
  const parse=m=>{let y,mo,d;if(/^\d{4}[.\/-]\d{1,2}[.\/-]\d{1,2}$/.test(m)){[y,mo,d]=m.split(/[.\/-]/).map(Number);}else{[d,mo,y]=m.split(/[.\/-]/).map(Number);if(y<100)y+=y>=50?1900:2000;}if(y<1900||y>new Date().getFullYear()||mo<1||mo>12||d<1||d>31)return null;const dt=new Date(Date.UTC(y,mo-1,d));if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return null;return `${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;};
  const rx=/\b(?:\d{1,2}[.\/-]\d{1,2}[.\/-]\d{2,4}|\d{4}[.\/-]\d{1,2}[.\/-]\d{1,2})\b/g;
- const label=/\b(?:d\s*\.?\s*o\s*\.?\s*b\s*\.?|date\s+of\s+birth|birth\s+date|date\s+born|born\s+on|birth)\b/i;
- // OCR often places the DATE OF BIRTH label and its value in separate table columns/lines.
- // Check a generous local window around the label as well as the same/adjacent OCR lines.
- const labelIndexes=[...raw.matchAll(/date\s+of\s+birth|birth\s+date|d\s*\.?\s*o\s*\.?\s*b\s*\.?/gi)].map(m=>m.index);
+ const label=/\b(?:d\s*\.?\s*o\s*\.?\s*b\s*\.?|date\s+of\s+birth|birth\s+date|date\s+born|born\s+on|birth)\b|పుట్టిన\s*తేదీ|జనన\s*తేదీ|జన్మ\s*తేదీ|పుట్టిన\s*సంవత్సరం|జనన\s*సంవత్సరం/i;
+ // Support English and Telugu DOB labels, including labels separated from the value in certificate tables.
+ const labelIndexes=[...raw.matchAll(/date\s+of\s+birth|birth\s+date|d\s*\.?\s*o\s*\.?\s*b\s*\.?|పుట్టిన\s*తేదీ|జనన\s*తేదీ|జన్మ\s*తేదీ|పుట్టిన\s*సంవత్సరం|జనన\s*సంవత్సరం/gi)].map(m=>m.index);
  for(const m of raw.matchAll(rx)){
   const iso=parse(m[0]);if(!iso)continue;
   const nearLabel=labelIndexes.some(index=>Math.abs(index-m.index)<180);
@@ -235,13 +234,13 @@ function dateCandidates(text){
  return [...new Set(found)];
 }
 function dobYearCandidates(text){
- const lines=String(text||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),years=[],label=/\b(?:d\s*\.?\s*o\s*\.?\s*b\s*\.?|date\s+of\s+birth|birth\s+date|year\s+of\s+birth|birth\s+year|born)\b/i;
+ const lines=String(text||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),years=[],label=/\b(?:d\s*\.?\s*o\s*\.?\s*b\s*\.?|date\s+of\s+birth|birth\s+date|year\s+of\s+birth|birth\s+year|born)\b|పుట్టిన\s*తేదీ|జనన\s*తేదీ|జన్మ\s*తేదీ|పుట్టిన\s*సంవత్సరం|జనన\s*సంవత్సరం/i;
  for(let i=0;i<lines.length;i++)if(label.test(lines[i])||label.test(lines[i-1]||""))for(const m of lines[i].matchAll(/\b(?:19|20)\d{2}\b/g))years.push(Number(m[0]));
  return [...new Set(years)];
 }
 function ageCandidates(text){
  const lines=String(text||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),ages=[];
- const ageLabel=/\bage\b|\byears?\s+old\b/i;
+ const ageLabel=/\bage\b|\byears?\s+old\b|వయస్సు|వయసు/i;
  for(let i=0;i<lines.length;i++){
   if(ageLabel.test(lines[i])||ageLabel.test(lines[i-1]||"")){
    for(const m of lines[i].matchAll(/\b(?:[1-9]|[1-9][0-9]|1[01][0-9]|120)\b/g)){
