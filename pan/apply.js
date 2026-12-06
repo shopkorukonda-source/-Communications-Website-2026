@@ -1,6 +1,7 @@
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2.57.0";
 import {FaceLandmarker,PoseLandmarker,FilesetResolver} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 const db=createClient("https://fvjtbefsuzhrjimpmdop.supabase.co","sb_publishable_ntLQ0BhfjcRnkxjt6xmRAQ_tBl5LtGD");
+function showRejectPopup(message){window.alert(String(message||"Document rejected. Please check and try again."));}
 const $=id=>document.getElementById(id),form=$("pan-customer-form"),msg=$("pan-form-message"),btn=$("pan-submit-btn");
 const selected={},faceState={valid:false,checking:false};let detector=null,poseDetector=null,finalizedRequestId="",finalizedServiceCode="",photoCropper=null,cropSourceUrl="",activeCropSlot="applicant_photo";
 const slots=["applicant_photo","applicant_signature","dob_proof","aadhaar_front","aadhaar_back","guardian_signature","supporting_doc_1","supporting_doc_2","supporting_doc_3"];
@@ -248,7 +249,7 @@ async function verifyDobProof(file){
   if(dates.length===1&&dates[0]!==expected)throw new Error(`DOB MISMATCH — document shows ${dates[0].split("-").reverse().join("/")}, but application DOB is ${expected.split("-").reverse().join("/")}. `);
   if(!dates.length&&(!years.length||years.length!==1||years[0]!==expectedYear))throw new Error("Matching DOB year not found. A clearly labelled birth year is accepted when it matches the application year.");
   state.valid=true;status.textContent="✓ Applicant name and DOB/year matched with uploaded proof.";
- }catch(e){status.textContent="✕ "+e.message;const input=$("dob_proof");input.value="";selected.dob_proof=null;state.valid=false;}
+ }catch(e){status.textContent="✕ "+e.message;showRejectPopup(e.message);const input=$("dob_proof");input.value="";selected.dob_proof=null;state.valid=false;}
  finally{state.checking=false;}
 }
 function extractAadhaarNumber(text){
@@ -327,7 +328,7 @@ async function verifyAadhaarClarity(file,slot){
    state.valid=true;status.textContent="✓ Aadhaar number matches the front side · clarity OK";
   }
  }
- catch(e){status.textContent="Rejected — "+e.message;$(slot).value="";selected[slot]=null;state.valid=false;}
+ catch(e){status.textContent="Rejected — "+e.message;showRejectPopup(e.message);$(slot).value="";selected[slot]=null;state.valid=false;}
  finally{state.checking=false;}
 }
 
@@ -365,7 +366,7 @@ async function checkPhoto(file){
   $("applicant_photo_state").textContent="✓ Cropped photo verified · "+(file.size/1024/1024).toFixed(2)+" MB";
  }catch(e){
   console.error("Applicant photo validation:",e);
-  status.textContent="✕ "+(e.message||"Photo validation failed. Please adjust the crop and try again.");
+  status.textContent="✕ "+(e.message||"Photo validation failed. Please adjust the crop and try again.");showRejectPopup(e.message||"Photo validation failed. Please adjust the crop and try again.");
   status.className="pan-face-status bad";
   $("applicant_photo_state").textContent="Photo needs adjustment";
   faceState.valid=false;
@@ -452,22 +453,22 @@ form.addEventListener("submit",async e=>{
  e.preventDefault();msg.textContent="";
  if(!form.reportValidity())return;
  const first=$("pan_first_name").value.trim(),last=$("pan_last_name").value.trim();
- if(!hasAtLeastThreeLetters(first)||!hasAtLeastThreeLetters(last)){msg.textContent="First Name and Last Name must each contain at least 3 letters with no spaces.";return;}
+ if(!hasAtLeastThreeLetters(first)||!hasAtLeastThreeLetters(last)){msg.textContent="First Name and Last Name must each contain at least 3 letters with no spaces.";showRejectPopup(msg.textContent);return;}
  const generatedName=buildAadhaarName();
- if(!generatedName){msg.textContent="Enter First Name and Last Name.";return;}
- if(faceState.checking||!faceState.valid){msg.textContent="Please upload a straight, front-facing applicant photo and pass the face check.";return}
+ if(!generatedName){msg.textContent="Enter First Name and Last Name.";showRejectPopup(msg.textContent);return;}
+ if(faceState.checking||!faceState.valid){msg.textContent="Please upload a straight, front-facing applicant photo and pass the face check.";showRejectPopup(msg.textContent);return}
  const minor=ageIsMinor($("pan-dob").value);
- if(minor&&!selected.guardian_signature){msg.textContent="Please upload parent / guardian signature for a minor applicant.";return}
- if(!minor&&!selected.applicant_signature){msg.textContent="Please upload applicant signature.";return}
- if(!minor&&!selected.dob_proof){msg.textContent="Please upload date of birth proof for an adult applicant.";return}
- if(!selected.aadhaar_front){msg.textContent="Please upload Aadhaar.";return}
- if(documentChecks.aadhaar_front.checking||!documentChecks.aadhaar_front.valid){msg.textContent="Please upload a clear Aadhaar document and complete verification.";return}
- if(aadhaarNeedsBack&&(!selected.aadhaar_back||documentChecks.aadhaar_back.checking||!documentChecks.aadhaar_back.valid)){msg.textContent="This looks like a pocket-size Aadhaar card. Please upload the back side and ensure both Aadhaar numbers match.";return}
- if(!minor&&(documentChecks.dob_proof.checking||!documentChecks.dob_proof.valid)){msg.textContent="Upload a DOB proof with a clearly readable full date of birth matching the application DOB.";return}
+ if(minor&&!selected.guardian_signature){msg.textContent="Please upload parent / guardian signature for a minor applicant.";showRejectPopup(msg.textContent);return}
+ if(!minor&&!selected.applicant_signature){msg.textContent="Please upload applicant signature.";showRejectPopup(msg.textContent);return}
+ if(!minor&&!selected.dob_proof){msg.textContent="Please upload date of birth proof for an adult applicant.";showRejectPopup(msg.textContent);return}
+ if(!selected.aadhaar_front){msg.textContent="Please upload Aadhaar.";showRejectPopup(msg.textContent);return}
+ if(documentChecks.aadhaar_front.checking||!documentChecks.aadhaar_front.valid){msg.textContent="Please upload a clear Aadhaar document and complete verification.";showRejectPopup(msg.textContent);return}
+ if(aadhaarNeedsBack&&(!selected.aadhaar_back||documentChecks.aadhaar_back.checking||!documentChecks.aadhaar_back.valid)){msg.textContent="This looks like a pocket-size Aadhaar card. Please upload the back side and ensure both Aadhaar numbers match.";showRejectPopup(msg.textContent);return}
+ if(!minor&&(documentChecks.dob_proof.checking||!documentChecks.dob_proof.valid)){msg.textContent="Upload a DOB proof with a clearly readable full date of birth matching the application DOB.";showRejectPopup(msg.textContent);return}
  const formData=new FormData(form),payload=Object.fromEntries(formData.entries());
  delete payload.entered_aadhaar_number; // Keep Aadhaar number only in memory for matching; do not submit or store it.
  delete payload.pan_first_name;delete payload.pan_middle_name;delete payload.pan_last_name;
- if(!payload.consent){msg.textContent="Please confirm the declaration.";return}
+ if(!payload.consent){msg.textContent="Please confirm the declaration.";showRejectPopup(msg.textContent);return}
  delete payload.consent;payload.is_minor=minor;
  for(const k of ["notes","father_name","mother_name","guardian_email","guardian_address"])payload[k]=String(payload[k]||"").trim()||null;
  payload.mobile=String(payload.mobile).replace(/\D/g,"");payload.applicant_name=generatedName;
