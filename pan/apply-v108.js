@@ -480,7 +480,7 @@ function dobNameSimilarity(a,b){
 async function verifyDobProof(file){
  const state=documentChecks.dob_proof,status=$("dob_proof_state"),expected=$("pan-dob").value,expectedName=buildAadhaarName(),docType=$("dob-proof-type").value;state.valid=false;state.checking=true;
  dobProcessingActive=true;dobOcrProgressHandler=null;
- const dobCheckStartedAt=Date.now();
+ const dobCheckStartedAt=Date.now();let ocrDobSummary="DOB not detected";
  setProcessing(true,"Checking date of birth proof","Starting the document reader…",2);
  try{
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
@@ -529,7 +529,7 @@ async function verifyDobProof(file){
   const names=nameCandidates(combinedText).map(name=>({name,score:dobNameSimilarity(name,expectedName)})).sort((a,b)=>b.score-a.score);
   if(!names.length||names[0].score<0.70)throw new Error("Applicant name not matched. Upload a clear DOB proof showing the applicant name. Minor spelling differences are allowed.");
   const labelledDates=[...new Set([...dateCandidates(combinedText),...dobDatesWrittenInWords(combinedText)])],allDates=allNumericDateCandidates(combinedText),years=dobYearCandidates(combinedText),ages=ageCandidates(combinedText),expectedYear=Number(expected.slice(0,4));
-  const expectedDateFound=allDates.includes(expected)||labelledDates.includes(expected);
+  const expectedDateFound=allDates.includes(expected)||labelledDates.includes(expected);\n  const displayDates=[...new Set([...labelledDates,...allDates])];\n  ocrDobSummary=displayDates.length?displayDates.map(value=>value.split("-").reverse().join("/")).join(", "):years.length?"Year: "+years.join(", "):ages.length?"Age: "+ages.join(", "):"DOB not detected";
   if(expectedDateFound){
    // Exact full DOB found anywhere: unrelated dates elsewhere on the certificate do not cause rejection.
   }else if(labelledDates.length){
@@ -548,8 +548,8 @@ async function verifyDobProof(file){
   state.valid=true;status.textContent=expectedDateFound?"✓ Applicant name and full DOB matched in the document.":labelledDates.length?"✓ Applicant name and full DOB matched.":years.length?"✓ Applicant name and DOB year matched.":"✓ Applicant name matched; document shows age only.";
  }catch(e){
   dobOcrProgressHandler=null;
-  status.textContent="✕ "+e.message;
-  setProcessing(true,"MISMATCH","The uploaded document could not be verified. "+e.message,100,"mismatch");
+  status.textContent="✕ OCR read: "+ocrDobSummary+" · Entered DOB: "+(expected?expected.split("-").reverse().join("/"):"Not entered")+" · MISMATCH";
+  setProcessing(true,"MISMATCH","OCR read: "+ocrDobSummary+" | Customer entered: "+(expected?expected.split("-").reverse().join("/"):"Not entered")+". "+e.message,100,"mismatch");
   await new Promise(resolve=>setTimeout(resolve,1900));
   showRejectPopup(e.message);
   const input=$("dob_proof");input.value="";selected.dob_proof=null;state.valid=false;
