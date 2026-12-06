@@ -531,7 +531,7 @@ async function verifyDobProof(file){
   const labelledDates=[...new Set([...dateCandidates(combinedText),...dobDatesWrittenInWords(combinedText)])],allDates=allNumericDateCandidates(combinedText),years=dobYearCandidates(combinedText),ages=ageCandidates(combinedText),expectedYear=Number(expected.slice(0,4));
   const expectedDateFound=allDates.includes(expected)||labelledDates.includes(expected);
   const displayDates=[...new Set([...labelledDates,...allDates])];
-  ocrDobSummarydisplayDates.length?displayDates.map(value=>value.split("-").reverse().join("/")).join(", "):years.length?"Year: "+years.join(", "):ages.length?"Age: "+ages.join(", "):"DOB not detected";
+  ocrDobSummary=displayDates.length?displayDates.map(value=>value.split("-").reverse().join("/")).join(", "):years.length?"Year: "+years.join(", "):ages.length?"Age: "+ages.join(", "):"DOB not detected";
   if(expectedDateFound){
    // Exact full DOB found anywhere: unrelated dates elsewhere on the certificate do not cause rejection.
   }else if(labelledDates.length){
