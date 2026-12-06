@@ -288,12 +288,12 @@ async function verifyAadhaarClarity(file,slot){
   // Do not reject only because OCR failed to recognize the printed Aadhaar heading.
   // The front side is validated using the entered 12-digit number and applicant-name match below.
    if(slot==="aadhaar_front"){
-    const expectedName=buildAadhaarName();
+    buildAadhaarName();const expectedName=$("applicant_name").value.trim();
     const first=$("pan_first_name").value.trim(),last=$("pan_last_name").value.trim();
     if(!hasAtLeastThreeLetters(first)||!hasAtLeastThreeLetters(last))throw new Error("First Name and Last Name must each contain at least 3 letters with no spaces.");
     if(!expectedName)throw new Error("Enter First Name and Last Name before uploading Aadhaar.");
     const aadhaarName=bestNameMatch(text,expectedName);
-    if(!aadhaarName.name||normalizePersonName(aadhaarName.name)!==normalizePersonName(expectedName))throw new Error("NAME MISMATCH — Aadhaar name must exactly match the generated name order: LAST NAME, MIDDLE NAME, FIRST NAME. Correct the name or upload a clearer Aadhaar image.");
+    if(!aadhaarName.name||normalizePersonName(aadhaarName.name)!==normalizePersonName($("applicant_name").value))throw new Error("NAME MISMATCH — The name read from Aadhaar must match the Name as per Aadhaar field exactly. Please correct the name fields or upload a clearer Aadhaar image.");
    }
   const detectedAddress=detectAadhaarAddress(text);
   if(detectedAddress){
