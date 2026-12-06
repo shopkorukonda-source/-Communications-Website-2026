@@ -50,7 +50,7 @@ for(const id of ["pan_first_name","pan_middle_name","pan_last_name"]){
 }
 
 function ageIsMinor(dob){if(!dob)return false;const d=new Date(dob+"T00:00:00"),now=new Date();const cut=new Date(now.getFullYear()-18,now.getMonth(),now.getDate());return d>cut;}
-function updateMinor(){const minor=ageIsMinor($("pan-dob").value);$("pan-guardian-section").hidden=!minor;$("guardian-signature-card").hidden=!minor;$("dob-proof-card").hidden=minor;$("dob_proof").required=!minor;$("signature-title").textContent=minor?"Applicant signature (optional)":"Applicant signature *";$("applicant_signature").required=!minor;$("guardian_signature").required=minor;for(const n of ["guardian_name","guardian_relationship","guardian_mobile"])form.elements[n].required=minor;}
+function updateMinor(){const minor=ageIsMinor($("pan-dob").value);$("pan-guardian-section").hidden=!minor;$("guardian-signature-card").hidden=!minor;$("dob-proof-card").hidden=minor;$("dob_proof").required=!minor;$("dob-proof-type").required=!minor;$("signature-title").textContent=minor?"Applicant signature (optional)":"Applicant signature *";$("applicant_signature").required=!minor;$("guardian_signature").required=minor;for(const n of ["guardian_name","guardian_relationship","guardian_mobile"])form.elements[n].required=minor;}
 $("pan-dob").max=new Date().toISOString().slice(0,10);
 const dobDisplay=$("pan-dob-display");
 dobDisplay.addEventListener("input",()=>{
@@ -239,7 +239,7 @@ async function verifyDobProof(file){
   const pages=await filePagesForCheck(file,3),worker=await getOcrWorker(),texts=[];
   for(let i=0;i<pages.length;i++){status.textContent=`Reading DOB proof… page ${i+1}/${pages.length}`;const result=await worker.recognize(pages[i]);texts.push(result.data.text||"");}
   const combinedText=texts.join("\n"),upper=combinedText.toUpperCase();
-  if(/\bSSC\b|\bS\.?S\.?C\.?\b|HALL\s*TICKET|HALL\s*PASS|EXAMINATION\s*HALL\s*TICKET/.test(upper))throw new Error("SSC hall tickets are not accepted as Date of Birth proof.");
+  if(/HALL\s*TICKET|HALL\s*PASS|ADMIT\s*CARD|EXAMINATION\s+HALL\s+TICKET|SSC.{0,30}(?:HALL|ADMIT)|(?:HALL|ADMIT).{0,30}SSC/.test(upper))throw new Error("SSC hall tickets are not accepted as Date of Birth proof.");
   const names=nameCandidates(combinedText).map(name=>({name,score:dobNameSimilarity(name,expectedName)})).sort((a,b)=>b.score-a.score);
   if(!names.length||names[0].score<0.70)throw new Error("Applicant name not matched. Upload a clear DOB proof showing the applicant name. Minor spelling differences are allowed.");
   const dates=dateCandidates(combinedText),years=dobYearCandidates(combinedText),expectedYear=Number(expected.slice(0,4));
