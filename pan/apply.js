@@ -82,22 +82,31 @@ function ageIsMinor(dob){if(!dob)return false;const d=new Date(dob+"T00:00:00"),
 function updateMinor(){const minor=ageIsMinor($("pan-dob").value);$("pan-guardian-section").hidden=!minor;$("guardian-signature-card").hidden=!minor;$("dob-proof-card").hidden=false;$("dob_proof").required=!minor;$("dob-proof-type").required=!minor;$("signature-title").textContent=minor?"Applicant signature (optional)":"Applicant signature *";$("applicant_signature").required=!minor;$("guardian_signature").required=minor;for(const n of ["guardian_name","guardian_relationship","guardian_mobile"])form.elements[n].required=minor;}
 $("pan-dob").max=new Date().toISOString().slice(0,10);
 const dobDisplay=$("pan-dob-display");
-dobDisplay.addEventListener("input",()=>{
- const digits=dobDisplay.value.replace(/\D/g,"").slice(0,8);
- dobDisplay.value=digits.length>4?digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4):digits.length>2?digits.slice(0,2)+"/"+digits.slice(2):digits;
+function formatDobDisplay(raw){
+ const digits=String(raw||"").replace(/\\D/g,"").slice(0,8);
+ if(digits.length<=2)return digits;
+ if(digits.length<=4)return digits.slice(0,2)+"/"+digits.slice(2);
+ return digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4);
+}
+function syncDobDisplay(){
+ const digits=dobDisplay.value.replace(/\\D/g,"").slice(0,8);
+ dobDisplay.value=formatDobDisplay(digits);
  $("pan-dob").value="";
  dobDisplay.setCustomValidity("");
- if(digits.length===8){
-  const day=Number(digits.slice(0,2)),month=Number(digits.slice(2,4)),year=Number(digits.slice(4,8));
-  const d=new Date(year,month-1,day);
-  const valid=year>=1900&&d.getFullYear()===year&&d.getMonth()===month-1&&d.getDate()===day;
-  if(!valid){dobDisplay.setCustomValidity("Enter a valid date in DDMMYYYY format.");dobDisplay.reportValidity();return;}
-  const iso=year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
-  if(iso>$("pan-dob").max){dobDisplay.setCustomValidity("Date of birth cannot be in the future.");dobDisplay.reportValidity();return;}
-  $("pan-dob").value=iso;
-  $("pan-dob").dispatchEvent(new Event("change",{bubbles:true}));
- }
-});
+ if(digits.length!==8)return;
+ const day=Number(digits.slice(0,2)),month=Number(digits.slice(2,4)),year=Number(digits.slice(4,8));
+ const d=new Date(year,month-1,day);
+ const valid=year>=1900&&d.getFullYear()===year&&d.getMonth()===month-1&&d.getDate()===day;
+ if(!valid){dobDisplay.setCustomValidity("Enter a valid date in DD/MM/YYYY format.");return;}
+ const iso=year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+ if(iso>$("pan-dob").max){dobDisplay.setCustomValidity("Date of birth cannot be in the future.");return;}
+ $("pan-dob").value=iso;
+ $("pan-dob").dispatchEvent(new Event("change",{bubbles:true}));
+}
+dobDisplay.addEventListener("input",syncDobDisplay);
+dobDisplay.addEventListener("change",syncDobDisplay);
+dobDisplay.addEventListener("blur",syncDobDisplay);
+dobDisplay.addEventListener("paste",()=>setTimeout(syncDobDisplay,0));
 $("pan-dob").addEventListener("change",()=>{updateMinor();if(selected.dob_proof)verifyDobProof(selected.dob_proof);});
 updateMinor();
 async function getDetector(){if(detector)return detector;const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");detector=await FaceLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",delegate:"CPU"},runningMode:"IMAGE",numFaces:2,outputFaceBlendshapes:false,outputFacialTransformationMatrixes:true});return detector;}
