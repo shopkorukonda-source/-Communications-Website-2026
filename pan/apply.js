@@ -387,6 +387,29 @@ async function checkPhoto(file){
   setProcessing(false);
  }
 }
+function makeSignatureBackgroundWhite(source){
+ const w=source.width,h=source.height;
+ const output=document.createElement("canvas");output.width=w;output.height=h;
+ const srcCtx=source.getContext("2d",{willReadFrequently:true});
+ const original=srcCtx.getImageData(0,0,w,h);
+ const bgCanvas=document.createElement("canvas");bgCanvas.width=w;bgCanvas.height=h;
+ const bgCtx=bgCanvas.getContext("2d",{willReadFrequently:true});
+ bgCtx.filter="blur(18px)";bgCtx.drawImage(source,0,0,w,h);bgCtx.filter="none";
+ const background=bgCtx.getImageData(0,0,w,h).data;
+ const out=output.getContext("2d",{willReadFrequently:true}),result=out.createImageData(w,h);
+ for(let i=0;i<original.data.length;i+=4){
+  const r=original.data[i],g=original.data[i+1],b=original.data[i+2];
+  const br=.299*r+.587*g+.114*b;
+  const bgr=.299*background[i]+.587*background[i+1]+.114*background[i+2];
+  const contrast=bgr-br;
+  // Remove paper tone/shadows; retain only strokes darker than their local paper background.
+  const darkness=Math.max(0,Math.min(255,(contrast-12)*5.2));
+  const value=255-darkness;
+  result.data[i]=value;result.data[i+1]=value;result.data[i+2]=value;result.data[i+3]=255;
+ }
+ out.putImageData(result,0,0);
+ return output;
+}
 function validateSignatureCanvas(canvas){
  const ctx=canvas.getContext("2d",{willReadFrequently:true}),w=canvas.width,h=canvas.height;
  if(!w||!h)return {ok:false,reason:"Signature image is empty. Upload a clear handwritten signature."};
@@ -453,10 +476,12 @@ $("photo-crop-confirm").addEventListener("click",()=>{
  setProcessing(true,"Preparing cropped "+(isSignature?"signature":"photo"),"Please wait while we create and attach your cropped image.");
  const canvas=photoCropper.getCroppedCanvas(isSignature?{maxWidth:1600,maxHeight:1000,imageSmoothingEnabled:true,imageSmoothingQuality:"high",fillColor:"#ffffff"}:{width:700,height:900,imageSmoothingEnabled:true,imageSmoothingQuality:"high",fillColor:"#ffffff"});
  if(!canvas){setProcessing(false);confirmButton.disabled=false;confirmButton.textContent="Use cropped photo";msg.textContent="Could not crop this image. Please adjust the frame and try again.";return;}
- canvas.toBlob(blob=>{
+ // Signatures are normalized to black ink on a clean white background before validation and upload.
+ const finalCanvas=isSignature?makeSignatureBackgroundWhite(canvas):canvas;
+ finalCanvas.toBlob(blob=>{
   try{
    if(!blob)throw new Error("Could not prepare the cropped image. Please try again.");
-   if(isSignature){const check=validateSignatureCanvas(canvas);if(!check.ok)throw new Error(check.reason);}
+   if(isSignature){const check=validateSignatureCanvas(finalCanvas);if(!check.ok)throw new Error(check.reason);}
    const input=$(slot),original=input.files?.[0];
    const cropped=new File([blob],(original?.name||slot).replace(/\.[^.]+$/,"")+"_cropped.jpg",{type:"image/jpeg",lastModified:Date.now()});
    if(!cropped.size)throw new Error("The cropped image is empty. Please crop again.");
