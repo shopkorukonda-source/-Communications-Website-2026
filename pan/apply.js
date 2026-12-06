@@ -102,7 +102,7 @@ function syncDobDisplay(){
  const formatted=formatDobDisplay(digits);
  if(dobDisplay.value!==formatted){
   dobDisplay.value=formatted;
-  const slashCount=(digitsBeforeCaret>4?2:digitsBeforeCaret>2?1:0);
+  const slashCount=(digitsBeforeCaret>=2?1:0)+(digitsBeforeCaret>=4?1:0);
   const newCaret=Math.min(formatted.length,digitsBeforeCaret+slashCount);
   try{dobDisplay.setSelectionRange(newCaret,newCaret);}catch{}
  }
