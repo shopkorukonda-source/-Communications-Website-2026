@@ -479,14 +479,49 @@ async function verifyDobProof(file){
  }
 }
 function extractAadhaarNumber(text){
- const found=new Set();
- for(const line of String(text||"").split(/\r?\n/)){
-  for(const m of line.matchAll(/(?:\d[\s-]*){12}/g)){
-   const digits=m[0].replace(/\D/g,"");
-   if(digits.length===12&&!/^([0-9])\1{11}$/.test(digits))found.add(digits);
+ // OCR engines sometimes split the printed 12 digits across adjacent lines.
+ // Accept only an exact 12-digit line/window; never take a 12-digit substring
+ // from a longer number such as the 16-digit VID.
+ const found=new Set(),lines=String(text||"").split(/\r?\n/);
+ const add=digits=>{
+  if(digits.length===12&&!/^([0-9])\1{11}$/.test(digits))found.add(digits);
+ };
+ for(let i=0;i<lines.length;i++){
+  const current=lines[i].replace(/\D/g,"");
+  add(current);
+  for(let span=2;span<=3&&i+span<=lines.length;span++){
+   const window=lines.slice(i,i+span).map(line=>line.replace(/\D/g,"")).join("");
+   if(window.length===12)add(window);
+   if(window.length>12)break;
   }
  }
  return found.size===1?[...found][0]:null;
+}
+function prepareAadhaarOcrCanvas(source){
+ // Upscale small mobile scans and improve contrast before OCR. Keep dimensions
+ // bounded to avoid excessive memory use on phones.
+ const longest=Math.max(source.width,source.height),scale=Math.min(2,3000/Math.max(1,longest));
+ const canvas=document.createElement("canvas");
+ canvas.width=Math.max(1,Math.round(source.width*scale));
+ canvas.height=Math.max(1,Math.round(source.height*scale));
+ const ctx=canvas.getContext("2d",{willReadFrequently:true});
+ if(!ctx)throw new Error("Could not prepare Aadhaar image for reading. Upload a JPG, PNG or PDF.");
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+ ctx.drawImage(source,0,0,canvas.width,canvas.height);
+ const image=ctx.getImageData(0,0,canvas.width,canvas.height),data=image.data;
+ let min=255,max=0;
+ for(let i=0;i<data.length;i+=4){
+  const gray=.299*data[i]+.587*data[i+1]+.114*data[i+2];
+  if(gray<min)min=gray;if(gray>max)max=gray;
+ }
+ const range=Math.max(1,max-min);
+ for(let i=0;i<data.length;i+=4){
+  const gray=.299*data[i]+.587*data[i+1]+.114*data[i+2];
+  const value=Math.max(0,Math.min(255,((gray-min)/range)*255));
+  data[i]=data[i+1]=data[i+2]=value;
+ }
+ ctx.putImageData(image,0,0);
+ return canvas;
 }
 function detectAadhaarAddress(rawText){
  const lines=String(rawText||"").split(/\r?\n/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);
@@ -511,7 +546,13 @@ async function verifyAadhaarClarity(file,slot){
  try{
   const pages=await filePagesForCheck(file,1),quality=assessDocumentCanvas(pages[0]);
   if(!quality.ok)throw new Error(quality.reason);
-  const worker=await getOcrWorker(),ocr=await worker.recognize(pages[0]),text=String(ocr.data.text||"");
+  const worker=await getOcrWorker();
+  setProcessing(true,"Verifying Aadhaar","Reading the original image…",35);
+  const originalOcr=await worker.recognize(pages[0]);
+  const enhancedCanvas=prepareAadhaarOcrCanvas(pages[0]);
+  setProcessing(true,"Verifying Aadhaar","Improving image readability and checking digits…",65);
+  const enhancedOcr=await worker.recognize(enhancedCanvas);
+  const text=[String(originalOcr.data.text||""),String(enhancedOcr.data.text||"")].join("\n");
   const number=extractAadhaarNumber(text);
   // Do not reject only because OCR failed to recognize the printed Aadhaar heading.
   // The front side is validated using the entered 12-digit number and applicant-name match below.
@@ -758,49 +799,3 @@ form.addEventListener("submit",async e=>{
    setProcessing(true,"Uploading documents","Step 2 of 4 · "+label+" · File "+(uploaded.length+1)+" of "+meta.length,10+Math.round(((uploaded.length+1)/Math.max(1,meta.length))*65));
    uploaded.push(await uploadOne(info,target));
   }
-  btn.textContent="FINALISING APPLICATION…";
-  setProcessing(true,"Finalising application","Step 3 of 4 · All documents uploaded. Confirming your application securely.",80);
-  const {data:done,error:finishError}=await db.functions.invoke("pan-intake",{body:{action:"finalize",id:prep.id,files:uploaded}});
-  if(finishError||!done?.success)throw new Error(done?.error||finishError?.message||"Could not confirm document uploads.");
-  applicationFinalized=true;applicationReference=done.reference_no||prep.reference_no||prep.id;
-
-  const serviceMap={new_pan:"pan_new",correction:"pan_correction",reprint:"pan_reprint"};
-  const serviceCode=serviceMap[payload.request_type];
-  finalizedRequestId=prep.id;finalizedServiceCode=serviceCode;
-  if(!serviceCode)throw new Error("Selected PAN service is not supported for online payment.");
-  btn.textContent="CREATING SECURE PAYMENT…";
-  setProcessing(true,"Preparing payment","Step 4 of 4 · Creating your secure Cashfree payment session.",90);
-  const {data:payment,error:paymentError}=await db.functions.invoke("cashfree-payments",{
-   body:{action:"create_order",reference_id:prep.id,service_code:serviceCode}
-  });
-  if(paymentError||!payment?.payment_session_id)throw new Error(payment?.error||paymentError?.message||"Application saved, but payment could not be started. Please contact SLV Communications with reference "+(done.reference_no||prep.reference_no||prep.id)+".");
-  const cashfree=await window.Cashfree({mode:payment.environment==="production"?"production":"sandbox"});
-  btn.textContent="OPENING CASHFREE CHECKOUT…";
-  setProcessing(true,"Opening secure payment","Step 4 of 4 · Opening Cashfree secure checkout.",97);
-  await cashfree.checkout({paymentSessionId:payment.payment_session_id,redirectTarget:"_self"});
- }catch(err){
-  setProcessing(false);
-  console.error(err);
-  if(applicationFinalized){
-   form.hidden=true;$("pan-success").hidden=false;$("pan-reference").textContent=applicationReference;
-   $("#pan-success h2").textContent="Application registered — payment pending";
-   $("#pan-success p").textContent="Your details and documents are safely received by SLV Communications, but payment has not been confirmed. Please contact SLV Communications with the reference number below. Do not submit the same application again.";
-   $("#pan-success .pan-success-note").textContent="Payment status: not paid / pending. Your application is not treated as paid or completed until Cashfree verification succeeds."; 
-   const retry=document.createElement("button");retry.type="button";retry.className="pan-action";retry.textContent="RETRY PAYMENT";
-   const retryStatus=document.createElement("p");retryStatus.className="pan-success-note";retryStatus.setAttribute("role","status");
-   retry.addEventListener("click",async()=>{
-    retry.disabled=true;retry.textContent="CHECKING PREVIOUS PAYMENT…";retryStatus.textContent="Checking the earlier Cashfree order before creating another payment attempt."; 
-    try{
-     const {data:retryPayment,error:retryError}=await db.functions.invoke("cashfree-payments",{body:{action:"create_order",reference_id:finalizedRequestId,service_code:finalizedServiceCode}});
-     if(retryError||!retryPayment?.payment_session_id)throw new Error(retryPayment?.error||retryError?.message||"Payment could not be resumed. No new application was created.");
-     const cf=await window.Cashfree({mode:retryPayment.environment==="production"?"production":"sandbox"});await cf.checkout({paymentSessionId:retryPayment.payment_session_id,redirectTarget:"_self"});
-    }catch(e){retry.disabled=false;retry.textContent="RETRY PAYMENT";retryStatus.textContent=e.message||"Payment retry failed. Please contact SLV Communications with the reference above.";}
-   });
-   const another=$("pan-success").querySelector("button");$("pan-success").insertBefore(retry,another);$("pan-success").insertBefore(retryStatus,another);
-   return;
-  }
-  setProcessing(false);
-  msg.textContent=err.message||"Submission failed. Please retry or contact SLV.";
-  btn.disabled=false;btn.innerHTML='SUBMIT PAN REQUEST <span>→</span>';
- }
-});
