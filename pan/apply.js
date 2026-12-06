@@ -2,8 +2,11 @@ import {createClient} from "https://esm.sh/@supabase/supabase-js@2.57.0";
 import {FaceLandmarker,PoseLandmarker,FilesetResolver} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 const db=createClient("https://fvjtbefsuzhrjimpmdop.supabase.co","sb_publishable_ntLQ0BhfjcRnkxjt6xmRAQ_tBl5LtGD");
 function showRejectPopup(message){window.alert(String(message||"Document rejected. Please check and try again."));}
+let dobProcessingActive=false,dobOcrProgressHandler=null;
 const $=id=>document.getElementById(id),form=$("pan-customer-form"),msg=$("pan-form-message"),btn=$("pan-submit-btn");
 function setProcessing(show,title="Please wait",detail="Your request is being processed securely.",percent=null,result="processing"){
+ const isDobStage=/DOB|date of birth|applicant details|matched|mismatch/i.test(String(title||""));
+ if(dobProcessingActive&&!isDobStage)return;
  const overlay=$("slv-process-overlay");
  if(!overlay)return;
  $("slv-process-title").textContent=title;
@@ -13,13 +16,19 @@ function setProcessing(show,title="Please wait",detail="Your request is being pr
  if(pct)pct.textContent=value===null?"In progress":Math.round(value)+"%";
  if(bar)bar.style.width=value===null?"38%":value+"%";
  const ring=$("slv-process-ring"),ringPct=$("slv-process-ring-percent");
- if(ring){ring.style.setProperty("--slv-progress",(value===null?8:value)+"%");}
+ if(ring)ring.style.setProperty("--slv-progress",(value===null?8:value)+"%");
  if(ringPct)ringPct.textContent=value===null?"…":Math.round(value)+"%";
  overlay.classList.toggle("result-success",result==="success");
  overlay.classList.toggle("result-mismatch",result==="mismatch");
  if(mark){mark.textContent=result==="success"?"✓":result==="mismatch"?"×":"";mark.setAttribute("aria-hidden",result==="processing"?"true":"false");}
  overlay.classList.toggle("active",!!show);
- overlay.style.display=show?"flex":"none";
+ overlay.style.setProperty("display",show?"flex":"none","important");
+ if(show){
+  overlay.style.setProperty("position","fixed","important");
+  overlay.style.setProperty("inset","0","important");
+  overlay.style.setProperty("z-index","2147483000","important");
+  overlay.style.setProperty("visibility","visible","important");
+ }
  overlay.setAttribute("aria-hidden",show?"false":"true");
 }
 const selected={},faceState={valid:false,checking:false};let detector=null,poseDetector=null,finalizedRequestId="",finalizedServiceCode="",photoCropper=null,cropSourceUrl="",activeCropSlot="applicant_photo";
@@ -220,7 +229,10 @@ let ocrWorkerPromise=null,pdfjsPromise=null;
 async function getOcrWorker(){
  if(!ocrWorkerPromise){
   ocrWorkerPromise=import("https://esm.sh/tesseract.js@5.1.1")
-   .then(async m=>m.createWorker("eng+tel"))
+   .then(async m=>m.createWorker("eng+tel",1,{
+    logger:message=>{if(typeof dobOcrProgressHandler==="function")dobOcrProgressHandler(message);},
+    errorHandler:error=>{if(typeof dobOcrProgressHandler==="function")dobOcrProgressHandler({status:"OCR engine error",progress:0,error});}
+   }))
    .catch(error=>{ocrWorkerPromise=null;throw new Error("DOB reading engine could not start. Check internet connection and try again. "+(error?.message||""));});
  }
  return ocrWorkerPromise;
@@ -392,41 +404,51 @@ function dobNameSimilarity(a,b){
 }
 async function verifyDobProof(file){
  const state=documentChecks.dob_proof,status=$("dob_proof_state"),expected=$("pan-dob").value,expectedName=buildAadhaarName(),docType=$("dob-proof-type").value;state.valid=false;state.checking=true;
- setProcessing(true,"Checking date of birth proof","Reading the document and matching the name and date of birth.");
+ dobProcessingActive=true;dobOcrProgressHandler=null;
+ setProcessing(true,"Checking date of birth proof","Starting the document reader…",2);
  try{
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   if(!docType)throw new Error("Select the DOB proof document type.");
   if(!expected)throw new Error("Enter the applicant's date of birth before uploading DOB proof.");
   if(!expectedName)throw new Error("Enter the applicant name before uploading DOB proof.");
   setProcessing(true,"Checking date of birth proof","Preparing document pages…",5);
-  const pages=await filePagesForCheck(file,3);if(!pages.length)throw new Error("No readable page found in the DOB proof. Upload the document again.");const worker=await getOcrWorker(),texts=[];
+  const pages=await filePagesForCheck(file,3);
+  if(!pages.length)throw new Error("No readable page found in the DOB proof. Upload the document again.");
+  const texts=[];
+  dobOcrProgressHandler=message=>{
+   const p=typeof message.progress==="number"?Math.max(0,Math.min(1,message.progress)):0;
+   const label=message.status||"Loading OCR engine";
+   const percent=5+Math.round(p*12);
+   status.textContent="Starting DOB reader… "+Math.round(p*100)+"%";
+   setProcessing(true,"Checking date of birth proof",label+" · "+Math.round(p*100)+"%",percent);
+  };
+  setProcessing(true,"Checking date of birth proof","Loading English and Telugu reading engine…",5);
+  const worker=await getOcrWorker();
   setProcessing(true,"Checking date of birth proof","Reading applicant details and DOB from the document…",18);
   for(let i=0;i<pages.length;i++){
    const pageStart=18+(i/pages.length)*68;
+   const ocrPage=enhanceDobProofForOcr(pages[i]);
    status.textContent=`Reading DOB proof… page ${i+1}/${pages.length} (0%)`;
    setProcessing(true,"Checking date of birth proof",`Reading page ${i+1} of ${pages.length}… 0%`,Math.round(pageStart));
-   const ocrPage=enhanceDobProofForOcr(pages[i]);
-   const result=await worker.recognize(ocrPage,{},{
-    logger:message=>{
-     if(typeof message.progress!=="number")return;
-     const pageProgress=Math.max(0,Math.min(1,message.progress));
-     const overall=pageStart+(pageProgress/pages.length)*68;
-     const percent=Math.min(86,Math.round(overall));
-     const label=message.status==="recognizing text"?"Recognizing text":message.status==="loading tesseract core"?"Loading OCR engine":message.status||"Reading document";
-     status.textContent=`Reading DOB proof… page ${i+1}/${pages.length} (${Math.round(pageProgress*100)}%)`;
-     setProcessing(true,"Checking date of birth proof",`Page ${i+1}/${pages.length} · ${label} · ${Math.round(pageProgress*100)}%`,percent);
-    }
-   });
+   dobOcrProgressHandler=message=>{
+    const pageProgress=typeof message.progress==="number"?Math.max(0,Math.min(1,message.progress)):0;
+    const overall=pageStart+(pageProgress/pages.length)*68;
+    const percent=Math.min(86,Math.round(overall));
+    const label=message.status==="recognizing text"?"Recognizing text":message.status==="loading tesseract core"?"Loading OCR engine":message.status||"Reading document";
+    status.textContent=`Reading DOB proof… page ${i+1}/${pages.length} (${Math.round(pageProgress*100)}%)`;
+    setProcessing(true,"Checking date of birth proof",`Page ${i+1}/${pages.length} · ${label} · ${Math.round(pageProgress*100)}%`,percent);
+   };
+   const result=await worker.recognize(ocrPage);
    texts.push(result.data.text||"");
   }
-  setProcessing(true,"Checking date of birth proof","Matching applicant name and date of birth…",92);
+  dobOcrProgressHandler=null;
+  setProcessing(true,"Matching applicant details","Comparing the document name and date of birth…",90);
   const combinedText=texts.join("\n"),upper=combinedText.toUpperCase();
   if(/\bAADHAAR\b|\bUIDAI\b|UNIQUE IDENTIFICATION AUTHORITY OF INDIA/.test(upper))throw new Error("Aadhaar is not accepted as Date of Birth proof. Upload another accepted DOB document.");
   if(/HALL\s*TICKET|HALL\s*PASS|ADMIT\s*CARD|EXAMINATION\s+HALL\s+TICKET|SSC.{0,30}(?:HALL|ADMIT)|(?:HALL|ADMIT).{0,30}SSC/.test(upper))throw new Error("SSC hall tickets are not accepted as Date of Birth proof.");
-  setProcessing(true,"Matching applicant details","Comparing the document name and date of birth…",90);
   const names=nameCandidates(combinedText).map(name=>({name,score:dobNameSimilarity(name,expectedName)})).sort((a,b)=>b.score-a.score);
   if(!names.length||names[0].score<0.70)throw new Error("Applicant name not matched. Upload a clear DOB proof showing the applicant name. Minor spelling differences are allowed.");
   const labelledDates=[...new Set([...dateCandidates(combinedText),...dobDatesWrittenInWords(combinedText)])],allDates=allNumericDateCandidates(combinedText),years=dobYearCandidates(combinedText),ages=ageCandidates(combinedText),expectedYear=Number(expected.slice(0,4));
-  // Match the applicant-entered full DOB anywhere in the document, even when OCR misses/misreads the DOB label.
   const expectedDateFound=allDates.includes(expected)||labelledDates.includes(expected);
   if(expectedDateFound){
    // Exact full DOB found anywhere: unrelated dates elsewhere on the certificate do not cause rejection.
@@ -442,8 +464,16 @@ async function verifyDobProof(file){
   setProcessing(true,"MATCHED","Applicant name and DOB details matched successfully.",100,"success");
   await new Promise(resolve=>setTimeout(resolve,900));
   state.valid=true;status.textContent=expectedDateFound?"✓ Applicant name and full DOB matched in the document.":labelledDates.length?"✓ Applicant name and full DOB matched.":years.length?"✓ Applicant name and DOB year matched.":"✓ Applicant name matched; document shows age only.";
- }catch(e){status.textContent="✕ "+e.message;setProcessing(true,"MISMATCH","The uploaded document did not match. "+e.message,100,"mismatch");await new Promise(resolve=>setTimeout(resolve,1100));showRejectPopup(e.message);const input=$("dob_proof");input.value="";selected.dob_proof=null;state.valid=false;}
- finally{state.checking=false;setProcessing(false);}
+ }catch(e){
+  dobOcrProgressHandler=null;
+  status.textContent="✕ "+e.message;
+  setProcessing(true,"MISMATCH","The uploaded document could not be verified. "+e.message,100,"mismatch");
+  await new Promise(resolve=>setTimeout(resolve,1100));
+  showRejectPopup(e.message);
+  const input=$("dob_proof");input.value="";selected.dob_proof=null;state.valid=false;
+ }finally{
+  state.checking=false;dobOcrProgressHandler=null;dobProcessingActive=false;setProcessing(false);
+ }
 }
 function extractAadhaarNumber(text){
  const found=new Set();
