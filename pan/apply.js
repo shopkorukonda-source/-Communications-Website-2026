@@ -534,30 +534,38 @@ async function verifyDobProof(file){
  }
 }
 function extractAadhaarNumber(text){
- // Prefer digits printed next to the Aadhaar-number label. Ignore VID labels.
+ // Read the printed 12-digit Aadhaar number from OCR. Prefer digits adjacent
+ // to an Aadhaar label and never mistake a VID (Virtual ID) for Aadhaar.
  const raw=String(text||"").replace(/[|]/g," ");
- const candidates=new Set();
- const valid=d=>d.length===12&&!/^([0-9])\\1{11}$/.test(d);
- const add=d=>{const digits=String(d||"").replace(/\D/g,"");if(valid(digits))candidates.add(digits);};
- const cue=/(?:your\s*)?aadhaar\s*(?:no\\.?|number|num(?:ber)?\\.?)?/ig;
- for(const m of raw.matchAll(cue)){
-  const after=raw.slice(m.index+m[0].length,m.index+m[0].length+140);
-  if(/^\s*(?:vid|virtual\s+id)\\b/i.test(after))continue;
-  const groups=[...after.matchAll(/\\b(\\d{4})\s*[- ]?\s*(\\d{4})\s*[- ]?\s*(\\d{4})\\b/g)];
-  for(const g of groups)add(g[1]+g[2]+g[3]);
+ const valid=d=>d.length===12&&!/^(\d)\1{11}$/.test(d);
+ const collect=source=>{
+  const found=new Set();
+  const patterns=[/\b(\d{4})[\s-]*(\d{4})[\s-]*(\d{4})\b/g,/\b(\d{12})\b/g];
+  for(const pattern of patterns){
+   for(const match of source.matchAll(pattern)){
+    const digits=(match[1]&&match[2]&&match[3])?match[1]+match[2]+match[3]:match[1];
+    if(valid(digits))found.add(digits);
+   }
+  }
+  return found;
+ };
+ const labelled=new Set();
+ const cue=/(?:your\s*)?aadhaar\s*(?:no\.?|number|num(?:ber)?\.?)?/ig;
+ for(const match of raw.matchAll(cue)){
+  const after=raw.slice(match.index+match[0].length,match.index+match[0].length+180);
+  if(/^\s*(?:vid|virtual\s+id)\b/i.test(after))continue;
+  for(const value of collect(after))labelled.add(value);
  }
- // Also handle OCR that breaks the three four-digit groups over line boundaries.
- const lines=raw.split(/\\r?\\n/);
+ if(labelled.size===1)return [...labelled][0];
+ if(labelled.size>1)return null;
+ const lines=raw.split(/\r?\n/);
+ const unlabelled=new Set();
  for(let i=0;i<lines.length;i++){
-  const segment=lines.slice(i,i+4).join(" ");
-  const groups=[...segment.matchAll(/(?:^|\\D)(\\d{4})\s+(\\d{4})\s+(\\d{4})(?=\\D|$)/g)];
-  for(const g of groups)add(g[1]+g[2]+g[3]);
-  const compact=lines.slice(i,i+3).map(line=>line.replace(/\D/g,"")).join("");
-  if(compact.length===12)add(compact);
+  const segment=lines.slice(i,i+3).join(" ");
+  if(/\b(?:vid|virtual\s+id)\b/i.test(segment))continue;
+  for(const value of collect(segment))unlabelled.add(value);
  }
- // If OCR returns more than one distinct candidate (e.g. Aadhaar and VID fragments),
- // do not guess; fail closed and ask for a clearer document.
- return candidates.size===1?[...candidates][0]:null;
+ return unlabelled.size===1?[...unlabelled][0]:null;
 }
 function prepareAadhaarOcrCanvas(source){
  // Upscale small mobile scans and improve contrast before OCR. Keep dimensions
