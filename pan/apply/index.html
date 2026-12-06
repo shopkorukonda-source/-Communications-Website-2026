@@ -159,26 +159,32 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
  const full=document.getElementById("applicant_name");
  if(!first||!middle||!last||!full)return;
  function letters(v){return (String(v||"").match(/\p{L}/gu)||[]).length;}
- function updateName(){full.value=[last.value.trim(),middle.value.trim(),first.value.trim()].filter(Boolean).join(" ").replace(/\s+/g," ").trim();}
- function validate(field,label,showPopup){
-  const n=letters(field.value);
-  if(field.value.trim()&&n<3){
-   field.setCustomValidity("Minimum 3 letters required for "+label+".");
-   if(showPopup&&!field.dataset.shortNameWarned){
-    field.dataset.shortNameWarned="1";
-    window.alert(label+" must contain at least 3 letters. Single-letter names are not accepted.");
-   }
+ function updateName(){full.value=[last.value,middle.value,first.value].filter(Boolean).join(" ").replace(/\s+/g," ").trim();}
+ function check(field,label,showPopup){
+  const hasSpace=/\s/u.test(field.value);
+  const count=letters(field.value);
+  if(hasSpace){
+   field.value="";
+   field.setCustomValidity(label+" must not contain spaces. Enter at least 3 letters continuously.");
+   if(showPopup)window.alert(label+" must not contain spaces. Please enter at least 3 letters continuously.");
+  }else if(field.value&&count<3){
+   field.setCustomValidity(label+" must contain at least 3 letters continuously.");
+   if(showPopup)window.alert(label+" must contain at least 3 letters continuously.");
+   else field.reportValidity();
   }else{
    field.setCustomValidity("");
-   delete field.dataset.shortNameWarned;
   }
+  updateName();
  }
- [first,middle,last].forEach(function(field){field.addEventListener("input",updateName);});
  [[first,"First Name"],[last,"Last Name"]].forEach(function(pair){
   const field=pair[0],label=pair[1];
-  field.addEventListener("input",function(){validate(field,label,false);updateName();});
-  field.addEventListener("blur",function(){validate(field,label,true);});
+  field.addEventListener("input",function(){check(field,label,false);});
+  field.addEventListener("blur",function(){check(field,label,true);});
+  field.addEventListener("paste",function(){
+   setTimeout(function(){check(field,label,true);},0);
+  });
  });
+ middle.addEventListener("input",updateName);
  updateName();
-})();
+})();;
 </script><script type="module" src="../apply.js?v=32"></script></body></html>
