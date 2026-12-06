@@ -83,13 +83,13 @@ function updateMinor(){const minor=ageIsMinor($("pan-dob").value);$("pan-guardia
 $("pan-dob").max=new Date().toISOString().slice(0,10);
 const dobDisplay=$("pan-dob-display");
 function formatDobDisplay(raw){
- const digits=String(raw||"").replace(/\\D/g,"").slice(0,8);
+ const digits=String(raw||"").replace(/\D/g,"").slice(0,8);
  if(digits.length<=2)return digits;
  if(digits.length<=4)return digits.slice(0,2)+"/"+digits.slice(2);
  return digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4);
 }
 function syncDobDisplay(){
- const digits=dobDisplay.value.replace(/\\D/g,"").slice(0,8);
+ const digits=dobDisplay.value.replace(/\D/g,"").slice(0,8);
  dobDisplay.value=formatDobDisplay(digits);
  $("pan-dob").value="";
  dobDisplay.setCustomValidity("");
