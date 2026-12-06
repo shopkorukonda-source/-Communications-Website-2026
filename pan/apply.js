@@ -5,6 +5,31 @@ const $=id=>document.getElementById(id),form=$("pan-customer-form"),msg=$("pan-f
 const selected={},faceState={valid:false,checking:false};let detector=null,poseDetector=null,finalizedRequestId="",finalizedServiceCode="",photoCropper=null,cropSourceUrl="",activeCropSlot="applicant_photo";
 const slots=["applicant_photo","applicant_signature","dob_proof","aadhaar_front","aadhaar_back","guardian_signature","supporting_doc_1","supporting_doc_2","supporting_doc_3"];
 const maxBytes=8*1024*1024;
+function buildAadhaarName(){
+ const first=$("pan_first_name").value.trim(),middle=$("pan_middle_name").value.trim(),last=$("pan_last_name").value.trim();
+ const full=[last,middle,first].filter(Boolean).join(" ").replace(/\s+/g," ").trim();
+ $("applicant_name").value=full;
+ return full;
+}
+function hasAtLeastThreeLetters(value){return (String(value||"").match(/\p{L}/gu)||[]).length>=3;}
+function resetAadhaarNameCheck(){
+ const input=$("aadhaar_front");
+ if(input?.files?.length){
+  input.value="";selected.aadhaar_front=null;documentChecks.aadhaar_front.valid=false;
+  documentChecks.aadhaar_front.checking=false;aadhaarFrontNumber=null;
+  $("aadhaar_front_state").textContent="Name changed — upload Aadhaar again";
+  if($("aadhaar_back")){$("aadhaar_back").value="";selected.aadhaar_back=null;documentChecks.aadhaar_back.valid=false;$("aadhaar_back_state").textContent="Not required yet";}
+  aadhaarNeedsBack=true;$("aadhaar_back_card").hidden=true;$("aadhaar_back").required=false;
+ }
+}
+for(const id of ["pan_first_name","pan_middle_name","pan_last_name"]){
+ $(id).addEventListener("input",()=>{
+  const previous=$("applicant_name").value;
+  const next=buildAadhaarName();
+  if(previous!==next)resetAadhaarNameCheck();
+ });
+}
+
 function ageIsMinor(dob){if(!dob)return false;const d=new Date(dob+"T00:00:00"),now=new Date();const cut=new Date(now.getFullYear()-18,now.getMonth(),now.getDate());return d>cut;}
 function updateMinor(){const minor=ageIsMinor($("pan-dob").value);$("pan-guardian-section").hidden=!minor;$("guardian-signature-card").hidden=!minor;$("dob-proof-card").hidden=minor;$("dob_proof").required=!minor;$("signature-title").textContent=minor?"Applicant signature (optional)":"Applicant signature *";$("applicant_signature").required=!minor;$("guardian_signature").required=minor;for(const n of ["guardian_name","guardian_relationship","guardian_mobile"])form.elements[n].required=minor;}
 $("pan-dob").max=new Date().toISOString().slice(0,10);$("pan-dob").addEventListener("change",()=>{updateMinor();if(selected.dob_proof)verifyDobProof(selected.dob_proof);});
@@ -134,7 +159,7 @@ function assessDocumentCanvas(canvas){
  return {ok:true,reason:"Document clarity looks acceptable."};
 }
 function normalizePersonName(value){
- return String(value||"").toUpperCase().replace(/[^A-Z\s]/g," ").replace(/\b(SHRI|SMT|KUMARI|MR|MRS|MS|S\/O|D\/O|W\/O|C\/O)\b/g," ").replace(/\s+/g," ").trim();
+ return String(value||"").normalize("NFKC").toUpperCase().replace(/[^A-Z\s]/g," ").replace(/\b(SHRI|SMT|KUMARI|MR|MRS|MS|S\/O|D\/O|W\/O|C\/O)\b/g," ").replace(/\s+/g," ").trim();
 }
 function nameCandidates(rawText){
  const lines=String(rawText||"").split(/\r?\n/).map(x=>x.replace(/[^A-Za-z .'-]/g," ").replace(/\s+/g," ").trim()).filter(Boolean);
@@ -225,10 +250,12 @@ async function verifyAadhaarClarity(file,slot){
   // Do not reject only because OCR failed to recognize the printed Aadhaar heading.
   // The front side is validated using the entered 12-digit number and applicant-name match below.
    if(slot==="aadhaar_front"){
-    const expectedName=form.elements.namedItem("applicant_name")?.value||"";
-    if(!expectedName.trim())throw new Error("Enter the applicant's full name before uploading Aadhaar.");
+    const expectedName=buildAadhaarName();
+    const first=$("pan_first_name").value.trim(),last=$("pan_last_name").value.trim();
+    if(!hasAtLeastThreeLetters(first)||!hasAtLeastThreeLetters(last))throw new Error("First Name and Last Name must each contain at least 3 letters.");
+    if(!expectedName)throw new Error("Enter First Name and Last Name before uploading Aadhaar.");
     const aadhaarName=bestNameMatch(text,expectedName);
-    if(!aadhaarName.name||aadhaarName.score<0.75)throw new Error("NAME MISMATCH — name on Aadhaar does not match the application name. Check spelling or upload a clearer Aadhaar image.");
+    if(!aadhaarName.name||normalizePersonName(aadhaarName.name)!==normalizePersonName(expectedName))throw new Error("NAME MISMATCH — Aadhaar name must exactly match the generated name order: LAST NAME, MIDDLE NAME, FIRST NAME. Correct the name or upload a clearer Aadhaar image.");
    }
   const detectedAddress=detectAadhaarAddress(text);
   if(detectedAddress){
@@ -386,6 +413,10 @@ async function uploadOne(info,upload){const file=selected[info.slot];const {data
 form.addEventListener("submit",async e=>{
  e.preventDefault();msg.textContent="";
  if(!form.reportValidity())return;
+ const first=$("pan_first_name").value.trim(),last=$("pan_last_name").value.trim();
+ if(!hasAtLeastThreeLetters(first)||!hasAtLeastThreeLetters(last)){msg.textContent="First Name and Last Name must each contain at least 3 letters.";return;}
+ const generatedName=buildAadhaarName();
+ if(!generatedName){msg.textContent="Enter First Name and Last Name.";return;}
  if(faceState.checking||!faceState.valid){msg.textContent="Please upload a straight, front-facing applicant photo and pass the face check.";return}
  const minor=ageIsMinor($("pan-dob").value);
  if(minor&&!selected.guardian_signature){msg.textContent="Please upload parent / guardian signature for a minor applicant.";return}
@@ -400,7 +431,7 @@ form.addEventListener("submit",async e=>{
  if(!payload.consent){msg.textContent="Please confirm the declaration.";return}
  delete payload.consent;payload.is_minor=minor;
  for(const k of ["notes","father_name","mother_name","guardian_email","guardian_address"])payload[k]=String(payload[k]||"").trim()||null;
- payload.mobile=String(payload.mobile).replace(/\D/g,"");payload.applicant_name=String(payload.applicant_name).trim();
+ payload.mobile=String(payload.mobile).replace(/\D/g,"");payload.applicant_name=generatedName;
  if(minor)payload.guardian_mobile=String(payload.guardian_mobile).replace(/\D/g,"");
  const meta=uploadMetadata();let applicationFinalized=false,applicationReference="";btn.disabled=true;btn.textContent="PREPARING SECURE UPLOAD…";
  try{
