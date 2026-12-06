@@ -18,7 +18,13 @@ function setProcessing(show,title="Please wait",detail="Your request is being pr
 const selected={},faceState={valid:false,checking:false};let detector=null,poseDetector=null,finalizedRequestId="",finalizedServiceCode="",photoCropper=null,cropSourceUrl="",activeCropSlot="applicant_photo";
 const slots=["applicant_photo","applicant_signature","dob_proof","aadhaar_front","aadhaar_back","guardian_signature","supporting_doc_1","supporting_doc_2","supporting_doc_3"];
 const maxBytes=8*1024*1024;
+function moveTrailingInitialToMiddle(){
+ const firstField=$("pan_first_name"),middleField=$("pan_middle_name");
+ const match=firstField.value.trim().match(/^(.+?)\s+([\\p{L}])$/u);
+ if(match){firstField.value=match[1].trim();middleField.value=[middleField.value.trim(),match[2]].filter(Boolean).join(" ");}
+}
 function buildAadhaarName(){
+ moveTrailingInitialToMiddle();
  const first=$("pan_first_name").value.trim(),middle=$("pan_middle_name").value.trim(),last=$("pan_last_name").value.trim();
  const full=[last,first,middle].filter(Boolean).join(" ").replace(/\s+/g," ").trim();
  $("applicant_name").value=full;
@@ -89,8 +95,10 @@ function formatDobDisplay(raw){
  return digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4);
 }
 function syncDobDisplay(){
- const digits=dobDisplay.value.replace(/\D/g,"").slice(0,8);
- dobDisplay.value=formatDobDisplay(digits);
+ const start=dobDisplay.selectionStart;
+ const digits=String(dobDisplay.value||"").replace(/[^0-9]/g,"").slice(0,8);
+ const formatted=formatDobDisplay(digits);
+ if(dobDisplay.value!==formatted){dobDisplay.value=formatted;try{const pos=Math.min(formatted.length,(start||formatted.length)+(digits.length===2||digits.length===4?1:0));dobDisplay.setSelectionRange(pos,pos);}catch{}}
  $("pan-dob").value="";
  dobDisplay.setCustomValidity("");
  if(digits.length!==8)return;
@@ -104,9 +112,11 @@ function syncDobDisplay(){
  $("pan-dob").dispatchEvent(new Event("change",{bubbles:true}));
 }
 dobDisplay.addEventListener("input",syncDobDisplay);
+dobDisplay.addEventListener("keyup",syncDobDisplay);
 dobDisplay.addEventListener("change",syncDobDisplay);
 dobDisplay.addEventListener("blur",syncDobDisplay);
-dobDisplay.addEventListener("paste",()=>setTimeout(syncDobDisplay,0));
+dobDisplay.addEventListener("paste",()=>requestAnimationFrame(syncDobDisplay));
+dobDisplay.addEventListener("beforeinput",event=>{if(event.inputType==="insertText"&&event.data&&!/[0-9]/.test(event.data))event.preventDefault();});
 $("pan-dob").addEventListener("change",()=>{updateMinor();if(selected.dob_proof)verifyDobProof(selected.dob_proof);});
 updateMinor();
 async function getDetector(){if(detector)return detector;const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");detector=await FaceLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",delegate:"CPU"},runningMode:"IMAGE",numFaces:2,outputFaceBlendshapes:false,outputFacialTransformationMatrixes:true});return detector;}
@@ -629,7 +639,9 @@ form.addEventListener("submit",async e=>{
  e.preventDefault();msg.textContent="";
  if(!form.reportValidity())return;
  const first=$("pan_first_name").value.trim(),last=$("pan_last_name").value.trim();
- if(!hasValidNameWords(first)||!hasValidNameWords(last)){msg.textContent="Every word in First Name and Last Name must contain at least 3 letters.";showRejectPopup(msg.textContent);return;}
+ moveTrailingInitialToMiddle();
+ const normalizedFirst=$("pan_first_name").value.trim(),normalizedLast=$("pan_last_name").value.trim();
+ if(!hasValidNameWords(normalizedFirst)||!hasValidNameWords(normalizedLast)){msg.textContent="Every word in First Name and Last Name must contain at least 3 letters. Single-letter initials are moved to Middle Name.";showRejectPopup(msg.textContent);return;}
  const generatedName=buildAadhaarName();
  if(!generatedName){msg.textContent="Enter First Name and Last Name.";showRejectPopup(msg.textContent);return;}
  if(faceState.checking||!faceState.valid){msg.textContent="Please upload a straight, front-facing applicant photo and pass the face check.";showRejectPopup(msg.textContent);return}
