@@ -405,6 +405,7 @@ function dobNameSimilarity(a,b){
 async function verifyDobProof(file){
  const state=documentChecks.dob_proof,status=$("dob_proof_state"),expected=$("pan-dob").value,expectedName=buildAadhaarName(),docType=$("dob-proof-type").value;state.valid=false;state.checking=true;
  dobProcessingActive=true;dobOcrProgressHandler=null;
+ const dobCheckStartedAt=Date.now();
  setProcessing(true,"Checking date of birth proof","Starting the document reader…",2);
  try{
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
@@ -461,14 +462,16 @@ async function verifyDobProof(file){
   }else{
    throw new Error("Applicant-entered DOB was not found. The proof must show the matching full DOB, birth year, or age.");
   }
+  const dobReadElapsed=Date.now()-dobCheckStartedAt;
+  if(dobReadElapsed<1800)await new Promise(resolve=>setTimeout(resolve,1800-dobReadElapsed));
   setProcessing(true,"MATCHED","Applicant name and DOB details matched successfully.",100,"success");
-  await new Promise(resolve=>setTimeout(resolve,900));
+  await new Promise(resolve=>setTimeout(resolve,1900));
   state.valid=true;status.textContent=expectedDateFound?"✓ Applicant name and full DOB matched in the document.":labelledDates.length?"✓ Applicant name and full DOB matched.":years.length?"✓ Applicant name and DOB year matched.":"✓ Applicant name matched; document shows age only.";
  }catch(e){
   dobOcrProgressHandler=null;
   status.textContent="✕ "+e.message;
   setProcessing(true,"MISMATCH","The uploaded document could not be verified. "+e.message,100,"mismatch");
-  await new Promise(resolve=>setTimeout(resolve,1100));
+  await new Promise(resolve=>setTimeout(resolve,1900));
   showRejectPopup(e.message);
   const input=$("dob_proof");input.value="";selected.dob_proof=null;state.valid=false;
  }finally{
