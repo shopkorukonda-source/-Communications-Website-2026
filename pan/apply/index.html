@@ -85,6 +85,21 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
 }
 @media(prefers-reduced-motion:reduce){.pan-form-grid input,.pan-form-grid select,.pan-form-grid textarea{transition:none}}
 </style>
+<style>
+
+.slv-process-overlay{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(7,25,54,.58);backdrop-filter:blur(5px)}
+.slv-process-overlay.active{display:flex}
+.slv-process-card{width:min(340px,100%);padding:28px 24px 24px;border:1px solid #dce7f7;border-radius:20px;background:#fff;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.24)}
+.slv-process-result{display:none;width:58px;height:58px;margin:0 auto 16px;border-radius:50%;align-items:center;justify-content:center;font-size:34px;font-weight:900;animation:slvResultPop .35s cubic-bezier(.2,.8,.2,1) both}.slv-process-overlay.result-success .slv-process-result{display:flex;background:#e7f8ee;color:#168447;border:3px solid #25a45f}.slv-process-overlay.result-mismatch .slv-process-result{display:flex;background:#fff0f0;color:#c62828;border:3px solid #dc4545}.slv-process-overlay.result-success .slv-process-spinner,.slv-process-overlay.result-mismatch .slv-process-spinner{display:none}@keyframes slvResultPop{0%{transform:scale(.55);opacity:0}75%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}.slv-process-ring{--slv-progress:0%;width:76px;height:76px;margin:0 auto 17px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#0758c9 var(--slv-progress),#e7edf7 var(--slv-progress));position:relative;animation:slvRingPulse 1.5s ease-in-out infinite}.slv-process-ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff}.slv-process-ring span{position:relative;z-index:1;color:#092d68;font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}@keyframes slvRingPulse{50%{transform:scale(1.045)}}.slv-process-overlay.result-success .slv-process-ring,.slv-process-overlay.result-mismatch .slv-process-ring{display:none}.slv-process-spinner{width:52px;height:52px;margin:0 auto 17px;border:5px solid #e3edfb;border-top-color:#0758c9;border-right-color:#f28a08;border-radius:50%;animation:slvProcessSpin .8s linear infinite}
+@keyframes slvProcessSpin{to{transform:rotate(360deg)}}
+.slv-process-title{margin:0 0 7px;color:#092d68;font-size:16px;font-weight:900}
+.slv-process-detail{margin:0;color:#60718a;font-size:12px;line-height:1.6}
+.slv-process-track{height:5px;margin-top:18px;overflow:hidden;border-radius:99px;background:#eaf0f9}
+.slv-process-track:after{content:"";display:block;width:38%;height:100%;border-radius:99px;background:linear-gradient(90deg,#0758c9,#f28a08);animation:slvProcessBar 1.3s ease-in-out infinite}
+@keyframes slvProcessBar{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+@media(prefers-reduced-motion:reduce){.slv-process-spinner,.slv-process-track:after{animation-duration:2.5s}}
+
+</style>
 </head>
 <body><main class="wrap">
 <header class="top"><a class="brand brand-box slv-logo-link" href="../../"><img class="slv-page-logo" src="../../assets/slv-pc-logo.svg?v=20261205" alt="SLV Communications logo"></a><div class="pill portal-box">PAN CUSTOMER REQUEST</div></header>
@@ -268,19 +283,8 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
  formatDob();
 
 })();
-</script><script type="module" src="../apply.js?v=78"></script>style>
-.slv-process-overlay{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(7,25,54,.58);backdrop-filter:blur(5px)}
-.slv-process-overlay.active{display:flex}
-.slv-process-card{width:min(340px,100%);padding:28px 24px 24px;border:1px solid #dce7f7;border-radius:20px;background:#fff;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.24)}
-.slv-process-result{display:none;width:58px;height:58px;margin:0 auto 16px;border-radius:50%;align-items:center;justify-content:center;font-size:34px;font-weight:900;animation:slvResultPop .35s cubic-bezier(.2,.8,.2,1) both}.slv-process-overlay.result-success .slv-process-result{display:flex;background:#e7f8ee;color:#168447;border:3px solid #25a45f}.slv-process-overlay.result-mismatch .slv-process-result{display:flex;background:#fff0f0;color:#c62828;border:3px solid #dc4545}.slv-process-overlay.result-success .slv-process-spinner,.slv-process-overlay.result-mismatch .slv-process-spinner{display:none}@keyframes slvResultPop{0%{transform:scale(.55);opacity:0}75%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}.slv-process-ring{--slv-progress:0%;width:76px;height:76px;margin:0 auto 17px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#0758c9 var(--slv-progress),#e7edf7 var(--slv-progress));position:relative;animation:slvRingPulse 1.5s ease-in-out infinite}.slv-process-ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff}.slv-process-ring span{position:relative;z-index:1;color:#092d68;font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}@keyframes slvRingPulse{50%{transform:scale(1.045)}}.slv-process-overlay.result-success .slv-process-ring,.slv-process-overlay.result-mismatch .slv-process-ring{display:none}.slv-process-spinner{width:52px;height:52px;margin:0 auto 17px;border:5px solid #e3edfb;border-top-color:#0758c9;border-right-color:#f28a08;border-radius:50%;animation:slvProcessSpin .8s linear infinite}
-@keyframes slvProcessSpin{to{transform:rotate(360deg)}}
-.slv-process-title{margin:0 0 7px;color:#092d68;font-size:16px;font-weight:900}
-.slv-process-detail{margin:0;color:#60718a;font-size:12px;line-height:1.6}
-.slv-process-track{height:5px;margin-top:18px;overflow:hidden;border-radius:99px;background:#eaf0f9}
-.slv-process-track:after{content:"";display:block;width:38%;height:100%;border-radius:99px;background:linear-gradient(90deg,#0758c9,#f28a08);animation:slvProcessBar 1.3s ease-in-out infinite}
-@keyframes slvProcessBar{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
-@media(prefers-reduced-motion:reduce){.slv-process-spinner,.slv-process-track:after{animation-duration:2.5s}}
-</style>
+</script><script type="module" src="../apply.js?v=79"></script>style>
+
 <div class="slv-process-overlay" id="slv-process-overlay" role="status" aria-live="polite" aria-hidden="true">
  <div class="slv-process-card"><div class="slv-process-ring" id="slv-process-ring" aria-hidden="true"><span id="slv-process-ring-percent">0%</span></div><div class="slv-process-result" id="slv-process-result" aria-hidden="true"></div><h2 class="slv-process-title" id="slv-process-title">Please wait</h2><p class="slv-process-detail" id="slv-process-detail">Your request is being processed securely.</p><div class="slv-process-progress-row"><span>Progress</span><strong id="slv-process-percent">In progress</strong></div><div class="slv-process-track" aria-hidden="true"><div class="slv-process-progress" id="slv-process-progress"></div></div></div>
 </div>
