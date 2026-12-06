@@ -167,7 +167,21 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
  </div>
 </div>
 <script>const p=new URLSearchParams(location.search).get("type");if(p&&["new_pan","correction","reprint"].includes(p)){const s=document.getElementById("request_type");if(s)s.value=p;}</script>
-<script type="module" src="../apply.js?v=96"></script>
+<script>
+/* Keep upload filename/status feedback working even if the optional module/CDN scripts fail to load. */
+(function(){
+ const uploadSlots=["applicant_photo","applicant_signature","dob_proof","aadhaar_front","aadhaar_back","guardian_signature","supporting_doc_1","supporting_doc_2","supporting_doc_3"];
+ document.addEventListener("change",function(event){
+  const input=event.target;
+  if(!input||input.type!=="file"||!uploadSlots.includes(input.id))return;
+  const state=document.getElementById(input.id+"_state");
+  if(!state)return;
+  const file=input.files&&input.files[0];
+  state.textContent=file?"Selected: "+file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB":"Not selected";
+ },true);
+})();
+</script>
+<script type="module" src="../apply.js?v=97"></script>
 <script>
 (function(){
  const byId=id=>document.getElementById(id);
