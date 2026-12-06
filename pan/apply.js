@@ -241,6 +241,7 @@ function dobNameSimilarity(a,b){
 }
 async function verifyDobProof(file){
  const state=documentChecks.dob_proof,status=$("dob_proof_state"),expected=$("pan-dob").value,expectedName=buildAadhaarName(),docType=$("dob-proof-type").value;state.valid=false;state.checking=true;
+ setProcessing(true,"Checking date of birth proof","Reading the document and matching the name and date of birth.");
  try{
   if(!docType)throw new Error("Select the DOB proof document type.");
   if(!expected)throw new Error("Enter the applicant's date of birth before uploading DOB proof.");
@@ -258,7 +259,7 @@ async function verifyDobProof(file){
   if(!dates.length&&(!years.length||years.length!==1||years[0]!==expectedYear))throw new Error("Matching DOB year not found. A clearly labelled birth year is accepted when it matches the application year.");
   state.valid=true;status.textContent="✓ Applicant name and DOB/year matched with uploaded proof.";
  }catch(e){status.textContent="✕ "+e.message;showRejectPopup(e.message);const input=$("dob_proof");input.value="";selected.dob_proof=null;state.valid=false;}
- finally{state.checking=false;}
+ finally{state.checking=false;setProcessing(false);}
 }
 function extractAadhaarNumber(text){
  const found=new Set();
@@ -289,6 +290,7 @@ function detectAadhaarAddress(rawText){
 }
 async function verifyAadhaarClarity(file,slot){
  const state=documentChecks[slot],status=$(slot+"_state");state.valid=false;state.checking=true;
+ setProcessing(true,"Verifying Aadhaar", "Checking image clarity, Aadhaar number and name. Please wait.");
  try{
   const pages=await filePagesForCheck(file,1),quality=assessDocumentCanvas(pages[0]);
   if(!quality.ok)throw new Error(quality.reason);
@@ -337,7 +339,7 @@ async function verifyAadhaarClarity(file,slot){
   }
  }
  catch(e){status.textContent="Rejected — "+e.message;showRejectPopup(e.message);$(slot).value="";selected[slot]=null;state.valid=false;}
- finally{state.checking=false;}
+ finally{state.checking=false;setProcessing(false);}
 }
 
 async function checkPhoto(file){
@@ -346,6 +348,7 @@ async function checkPhoto(file){
  if(!file){status.textContent="Face check pending";status.className="pan-face-status";return;}
  if(file.size>5*1024*1024){status.textContent="Photo must be 5 MB or less.";status.className="pan-face-status bad";return;}
  faceState.checking=true;
+ setProcessing(true,"Checking applicant photo","Detecting the face and checking photo clarity.");
  status.textContent="Preparing photo…";
  status.className="pan-face-status checking";
  $("applicant_photo_state").textContent="Checking cropped photo…";
@@ -381,6 +384,7 @@ async function checkPhoto(file){
  }finally{
   if(url)URL.revokeObjectURL(url);
   faceState.checking=false;
+  setProcessing(false);
  }
 }
 function validateSignatureCanvas(canvas){
