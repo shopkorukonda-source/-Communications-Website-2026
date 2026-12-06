@@ -20,7 +20,7 @@ function buildAadhaarName(){
  $("applicant_name").value=full;
  return full;
 }
-function hasAtLeastThreeLetters(value){return (String(value||"").match(/\p{L}/gu)||[]).length>=1;}
+function hasAtLeastTwoLetters(value){return (String(value||"").match(/\p{L}/gu)||[]).length>=2;}
 function resetAadhaarNameCheck(){
  const input=$("aadhaar_front");
  if(input?.files?.length){
@@ -39,8 +39,8 @@ for(const id of ["pan_first_name","pan_middle_name","pan_last_name"]){
   if(previous!==next)resetAadhaarNameCheck();
   if(id==="pan_first_name"||id==="pan_last_name"){
    const letters=(field.value.match(/\p{L}/gu)||[]).length;
-   if(field.value.trim()&&letters===0){
-    field.setCustomValidity("At least 1 letter is required for "+(id==="pan_first_name"?"First Name":"Last Name")+".");
+   if(field.value.trim()&&letters<2){
+    field.setCustomValidity("At least 2 letters are required for "+(id==="pan_first_name"?"First Name":"Last Name")+".");
     field.reportValidity();
    }else{
     field.setCustomValidity("");
@@ -51,7 +51,7 @@ for(const id of ["pan_first_name","pan_middle_name","pan_last_name"]){
   if(id==="pan_first_name"||id==="pan_last_name"){
    const letters=(field.value.match(/\p{L}/gu)||[]).length;
    if(field.value.trim()&&letters===0){
-    field.setCustomValidity("Minimum 3 letters required for "+(id==="pan_first_name"?"First Name":"Last Name")+".");
+    field.setCustomValidity("At least 2 letters are required for "+(id==="pan_first_name"?"First Name":"Last Name")+".");
     field.reportValidity();
    }else field.setCustomValidity("");
   }
@@ -301,10 +301,10 @@ async function verifyAadhaarClarity(file,slot){
    if(slot==="aadhaar_front"){
     buildAadhaarName();const expectedName=$("applicant_name").value.trim();
     const first=$("pan_first_name").value.trim(),last=$("pan_last_name").value.trim();
-    if(!hasAtLeastThreeLetters(first)||!hasAtLeastThreeLetters(last))throw new Error("Enter a valid First Name and Last Name.");
-    if(!expectedName)throw new Error("Enter First Name and Last Name before uploading Aadhaar.");
+    if(!hasAtLeastTwoLetters(first)||!hasAtLeastTwoLetters(last))throw new Error("First Name and Last Name must each contain at least 2 letters.");
+    if(!expectedName)throw new Error("Enter First Name and Last Name (at least 2 letters each) before uploading Aadhaar.");
     const aadhaarName=bestNameMatch(text,expectedName);
-    if(!aadhaarName.name||normalizePersonName(aadhaarName.name)!==normalizePersonName($("applicant_name").value))throw new Error("NAME MISMATCH — The name read from Aadhaar must match the Name as per Aadhaar field exactly. Please correct the name fields or upload a clearer Aadhaar image.");
+    if(!aadhaarName.name||normalizePersonName(aadhaarName.name)!==normalizePersonName($("applicant_name").value))throw new Error("NAME MISMATCH — The name read from your uploaded Aadhaar does not match the “Name as per Aadhaar” field. Please correct the name fields or upload a clearer Aadhaar image.");
    }
   const detectedAddress=detectAadhaarAddress(text);
   if(detectedAddress){
@@ -505,7 +505,7 @@ form.addEventListener("submit",async e=>{
  e.preventDefault();msg.textContent="";
  if(!form.reportValidity())return;
  const first=$("pan_first_name").value.trim(),last=$("pan_last_name").value.trim();
- if(!hasAtLeastThreeLetters(first)||!hasAtLeastThreeLetters(last)){msg.textContent="First Name and Last Name must each contain at least one letter.";showRejectPopup(msg.textContent);return;}
+ if(!hasAtLeastTwoLetters(first)||!hasAtLeastTwoLetters(last)){msg.textContent="First Name and Last Name must each contain at least 2 letters.";showRejectPopup(msg.textContent);return;}
  const generatedName=buildAadhaarName();
  if(!generatedName){msg.textContent="Enter First Name and Last Name.";showRejectPopup(msg.textContent);return;}
  if(faceState.checking||!faceState.valid){msg.textContent="Please upload a straight, front-facing applicant photo and pass the face check.";showRejectPopup(msg.textContent);return}
