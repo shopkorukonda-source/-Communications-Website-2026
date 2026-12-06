@@ -437,13 +437,18 @@ $("photo-crop-confirm").addEventListener("click",()=>{
   if(!blob){msg.textContent="Could not prepare the cropped image. Please try again.";return;}
   if(isSignature){
    const signatureCheck=await validateSignatureCanvas(canvas);
-   if(!signatureCheck.ok){msg.textContent=signatureCheck.reason;return;}
+   if(!signatureCheck.ok){msg.textContent=signatureCheck.reason;showRejectPopup(signatureCheck.reason);return;}
   }
-  const original=$(slot).files?.[0],cropped=new File([blob],(original?.name||slot).replace(/\.[^.]+$/,"")+"_cropped.jpg",{type:"image/jpeg",lastModified:Date.now()});
-  selected[slot]=cropped;$(slot+"_state").textContent="✓ Cropped "+(isSignature?"signature":"photo")+" · "+(cropped.size/1024/1024).toFixed(2)+" MB";
-  if(isSignature){const preview=$(slot+"_preview");if(preview){preview.src=URL.createObjectURL(cropped);preview.style.display="block";}}
+  const input=$(slot),original=input.files?.[0],cropped=new File([blob],(original?.name||slot).replace(/\.[^.]+$/,"")+"_cropped.jpg",{type:"image/jpeg",lastModified:Date.now()});
+  // Keep the native file input and secure-upload queue in sync with the cropped file.
+  try{const transfer=new DataTransfer();transfer.items.add(cropped);input.files=transfer.files;}
+  catch(error){console.warn("Could not sync cropped file to input; secure upload will use the selected cropped file.",error);}
+  selected[slot]=cropped;
+  $(slot+"_state").textContent="✓ Cropped "+(isSignature?"signature":"photo")+" ready to upload · "+(cropped.size/1024/1024).toFixed(2)+" MB";
+  if(isSignature){const preview=$(slot+"_preview");if(preview){if(preview.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);preview.dataset.objectUrl=URL.createObjectURL(cropped);preview.src=preview.dataset.objectUrl;preview.style.display="block";}}
   closePhotoCropper(false);
-  if(slot==="applicant_photo")checkPhoto(cropped);
+    if(slot==="applicant_photo")checkPhoto(cropped);
+  else msg.textContent="Cropped signature is ready. It will be securely uploaded when you submit the PAN application.";
  }, "image/jpeg",.92);
 });
 for(const slot of slots){const input=$(slot);if(!input)continue;input.addEventListener("change",async()=>{const file=input.files?.[0];selected[slot]=file||null;$(slot+"_state").textContent=file?file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB":"Not selected";if(file&&file.size>maxBytes){msg.textContent="Each file must be 8 MB or smaller.";input.value="";selected[slot]=null;$(slot+"_state").textContent="File too large";return}if(file&&(slot==="applicant_photo"||slot==="applicant_signature"||slot==="guardian_signature")){if(slot==="applicant_photo")faceState.valid=false;openPhotoCropper(file,slot);return}if(file&&slot==="dob_proof")await verifyDobProof(file);if(file&&(slot==="aadhaar_front"||slot==="aadhaar_back"))await verifyAadhaarClarity(file,slot);});}
