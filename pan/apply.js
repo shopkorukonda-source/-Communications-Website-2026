@@ -428,6 +428,7 @@ form.addEventListener("submit",async e=>{
  if(!minor&&(documentChecks.dob_proof.checking||!documentChecks.dob_proof.valid)){msg.textContent="Upload a DOB proof with a clearly readable full date of birth matching the application DOB.";return}
  const formData=new FormData(form),payload=Object.fromEntries(formData.entries());
  delete payload.entered_aadhaar_number; // Keep Aadhaar number only in memory for matching; do not submit or store it.
+ delete payload.pan_first_name;delete payload.pan_middle_name;delete payload.pan_last_name;
  if(!payload.consent){msg.textContent="Please confirm the declaration.";return}
  delete payload.consent;payload.is_minor=minor;
  for(const k of ["notes","father_name","mother_name","guardian_email","guardian_address"])payload[k]=String(payload[k]||"").trim()||null;
