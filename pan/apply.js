@@ -20,7 +20,7 @@ function buildAadhaarName(){
  $("applicant_name").value=full;
  return full;
 }
-function hasValidNameWords(value){const words=String(value||"").trim().split(/\s+/u).filter(Boolean);return words.length>0&&words.every(word=>(word.match(/\p{L}/gu)||[]).length>=3);}/gu)||[]).length>=2;}
+function hasValidNameWords(value){const words=String(value||"").trim().split(/\s+/u).filter(Boolean);return words.length>0&&words.every(word=>(word.match(/\p{L}/gu)||[]).length>=3);}
 function resetAadhaarNameCheck(){
  const input=$("aadhaar_front");
  if(input?.files?.length){
