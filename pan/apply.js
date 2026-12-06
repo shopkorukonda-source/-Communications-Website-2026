@@ -39,8 +39,8 @@ for(const id of ["pan_first_name","pan_middle_name","pan_last_name"]){
   if(previous!==next)resetAadhaarNameCheck();
   if(id==="pan_first_name"||id==="pan_last_name"){
    const letters=(field.value.match(/\p{L}/gu)||[]).length;
-   if(field.value.trim()&&letters>0&&letters<3){
-    field.setCustomValidity("Minimum 3 letters required for "+(id==="pan_first_name"?"First Name":"Last Name")+".");
+   if(field.value.trim()&&letters===0){
+    field.setCustomValidity("At least 1 letter is required for "+(id==="pan_first_name"?"First Name":"Last Name")+".");
     field.reportValidity();
    }else{
     field.setCustomValidity("");
@@ -50,7 +50,7 @@ for(const id of ["pan_first_name","pan_middle_name","pan_last_name"]){
  field.addEventListener("blur",()=>{
   if(id==="pan_first_name"||id==="pan_last_name"){
    const letters=(field.value.match(/\p{L}/gu)||[]).length;
-   if(field.value.trim()&&letters<3){
+   if(field.value.trim()&&letters===0){
     field.setCustomValidity("Minimum 3 letters required for "+(id==="pan_first_name"?"First Name":"Last Name")+".");
     field.reportValidity();
    }else field.setCustomValidity("");
@@ -505,7 +505,7 @@ form.addEventListener("submit",async e=>{
  e.preventDefault();msg.textContent="";
  if(!form.reportValidity())return;
  const first=$("pan_first_name").value.trim(),last=$("pan_last_name").value.trim();
- if(!hasAtLeastThreeLetters(first)||!hasAtLeastThreeLetters(last)){msg.textContent="First Name and Last Name must each contain at least 3 letters with no spaces.";showRejectPopup(msg.textContent);return;}
+ if(!hasAtLeastThreeLetters(first)||!hasAtLeastThreeLetters(last)){msg.textContent="First Name and Last Name must each contain at least one letter.";showRejectPopup(msg.textContent);return;}
  const generatedName=buildAadhaarName();
  if(!generatedName){msg.textContent="Enter First Name and Last Name.";showRejectPopup(msg.textContent);return;}
  if(faceState.checking||!faceState.valid){msg.textContent="Please upload a straight, front-facing applicant photo and pass the face check.";showRejectPopup(msg.textContent);return}
