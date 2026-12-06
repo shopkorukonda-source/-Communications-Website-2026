@@ -244,17 +244,26 @@ function ageCandidates(text){
 }
 function editDistance(a,b){const row=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let prev=row[0];row[0]=i;for(let k=1;k<=b.length;k++){const tmp=row[k];row[k]=Math.min(row[k]+1,row[k-1]+1,prev+(a[i-1]===b[k-1]?0:1));prev=tmp;}}return row[b.length];}
 function dobNameSimilarity(a,b){
- const clean=value=>normalizePersonName(value).replace(/\s+/g,"");
- const compactA=clean(a),compactB=clean(b);
- if(!compactA||!compactB)return 0;
- // Also compare the complete names without spaces so a merged/split OCR word
- // such as "VEERABHANU" vs "VEERA BHANU" is treated as the same spelling.
- const compactScore=1-editDistance(compactA,compactB)/Math.max(compactA.length,compactB.length);
  const x=normalizePersonName(a).split(" ").filter(Boolean),y=normalizePersonName(b).split(" ").filter(Boolean);
- const used=new Set();let matched=0;
- for(const t of x){let best=-1,bestScore=0;for(let i=0;i<y.length;i++){if(used.has(i))continue;const v=y[i],score=1-editDistance(t,v)/Math.max(t.length,v.length);if(score>bestScore){bestScore=score;best=i;}}if(best>=0&&bestScore>=0.75){used.add(best);matched++;}}
- const tokenScore=matched/Math.max(x.length,y.length);
- return Math.max(tokenScore,compactScore>=0.88?compactScore:0);
+ if(!x.length||!y.length)return 0;
+ const similarity=(p,q)=>1-editDistance(p,q)/Math.max(p.length,q.length);
+ function coverage(source,target){
+  const used=new Set();let matchedSource=0,matchedTarget=0;
+  const ordered=[...source].sort((p,q)=>q.length-p.length);
+  for(const token of ordered){
+   let best=null,bestScore=0;
+   const available=target.map((v,i)=>({v,i})).filter(v=>!used.has(v.i));
+   const candidates=[];
+   for(const v of available)candidates.push({ids:[v.i],value:v.v});
+   for(let i=0;i<available.length;i++)for(let j=i+1;j<available.length;j++)candidates.push({ids:[available[i].i,available[j].i],value:available[i].v+available[j].v});
+   for(let i=0;i<available.length;i++)for(let j=i+1;j<available.length;j++)for(let k=j+1;k<available.length;k++)candidates.push({ids:[available[i].i,available[j].i,available[k].i],value:available[i].v+available[j].v+available[k].v});
+   for(const candidate of candidates){const score=similarity(token,candidate.value);if(score>bestScore){bestScore=score;best=candidate;}}
+   if(best&&bestScore>=0.78){best.ids.forEach(id=>used.add(id));matchedSource+=token.length;matchedTarget+=best.value.length;}
+  }
+  const sourceTotal=source.join("").length,targetTotal=target.join("").length;
+  return (matchedSource/Math.max(1,sourceTotal)+matchedTarget/Math.max(1,targetTotal))/2;
+ }
+ return Math.max(coverage(x,y),coverage(y,x));
 }
 async function verifyDobProof(file){
  const state=documentChecks.dob_proof,status=$("dob_proof_state"),expected=$("pan-dob").value,expectedName=buildAadhaarName(),docType=$("dob-proof-type").value;state.valid=false;state.checking=true;
