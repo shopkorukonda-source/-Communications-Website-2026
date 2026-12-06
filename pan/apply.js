@@ -100,7 +100,13 @@ function buildAadhaarName(){
  $("applicant_name").value=full;
  return full;
 }
-function hasValidNameWords(value){const words=String(value||"").trim().split(/\s+/u).filter(Boolean);return words.length>0&&words.every(word=>(word.match(/\p{L}/gu)||[]).length>=3);}
+function hasValidNameWords(value){
+ const words=String(value||"").trim().split(/\\s+/u).filter(Boolean);
+ return words.length>0&&words.every(word=>{
+  const letters=(word.match(/\\p{L}/gu)||[]).length;
+  return letters>=3&&/^[\\p{L}'’\\-]+$/u.test(word);
+ });
+}
 function resetAadhaarNameCheck(){
  const input=$("aadhaar_front");
  if(input?.files?.length){
