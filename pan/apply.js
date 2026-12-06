@@ -391,7 +391,8 @@ async function verifyDobProof(file){
   }else{
    throw new Error("Applicant-entered DOB was not found. The proof must show the matching full DOB, birth year, or age.");
   }
-  setProcessing(true,"DOB proof verified","Applicant name and date of birth matched successfully.",100);\n  state.valid=true;status.textContent=expectedDateFound?"✓ Applicant name and full DOB matched in the document.":labelledDates.length?"✓ Applicant name and full DOB matched.":years.length?"✓ Applicant name and DOB year matched.":"✓ Applicant name matched; document shows age only.";
+  setProcessing(true,"DOB proof verified","Applicant name and date of birth matched successfully.",100);
+  state.valid=true;status.textContent=expectedDateFound?"✓ Applicant name and full DOB matched in the document.":labelledDates.length?"✓ Applicant name and full DOB matched.":years.length?"✓ Applicant name and DOB year matched.":"✓ Applicant name matched; document shows age only.";
  }catch(e){status.textContent="✕ "+e.message;showRejectPopup(e.message);const input=$("dob_proof");input.value="";selected.dob_proof=null;state.valid=false;}
  finally{state.checking=false;setProcessing(false);}
 }
