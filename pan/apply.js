@@ -280,10 +280,25 @@ function nameCandidates(rawText){
  const bad=/\b(aadhaar|government|india|unique|identification|authority|date|birth|dob|year|male|female|address|father|mother|husband|wife|son|daughter|care|uidai|enrolment|enrollment|number|mobile|phone|email|signature|income|tax|department|permanent|account|proof|certificate|issued|board|school|university|marks|memo|serial|no)\b/i;
  return lines.map(x=>normalizePersonName(x)).filter(x=>x.length>=5&&x.split(" ").length>=2&&!bad.test(x));
 }
+function nameTokenNear(a,b){
+ if(a===b)return true;
+ if(Math.min(a.length,b.length)<5||Math.abs(a.length-b.length)>1)return false;
+ let i=0,j=0,edits=0;
+ while(i<a.length&&j<b.length){
+  if(a[i]===b[j]){i++;j++;continue;}
+  if(++edits>1)return false;
+  if(a.length===b.length){i++;j++;}
+  else if(a.length>b.length)i++;
+  else j++;
+ }
+ if(i<a.length||j<b.length)edits++;
+ return edits<=1;
+}
 function nameSimilarity(a,b){
  const x=normalizePersonName(a).split(" ").filter(Boolean),y=normalizePersonName(b).split(" ").filter(Boolean);
  if(!x.length||!y.length)return 0;
- return x.filter(t=>y.some(v=>v===t||(Math.min(t.length,v.length)>=5&&(t.startsWith(v)||v.startsWith(t))))).length/Math.max(x.length,y.length);
+ const matched=x.filter(t=>y.some(v=>nameTokenNear(t,v))).length;
+ return matched/Math.max(x.length,y.length);
 }
 function bestNameMatch(rawText,expected){
  return nameCandidates(rawText).map(name=>({name,score:nameSimilarity(name,expected)})).sort((a,b)=>b.score-a.score)[0]||{name:"",score:0};
@@ -473,7 +488,7 @@ async function verifyAadhaarClarity(file,slot){
     if(!hasValidNameWords(first)||!hasValidNameWords(last))throw new Error("Every word in First Name and Last Name must contain at least 3 letters.");
     if(!expectedName)throw new Error("Enter First Name and Last Name. Every word must contain at least 3 letters.");
     const aadhaarName=bestNameMatch(text,expectedName);
-    if(!aadhaarName.name||normalizePersonName(aadhaarName.name)!==normalizePersonName($("applicant_name").value))throw new Error("NAME MISMATCH — The name read from your uploaded Aadhaar does not match the “Name as per Aadhaar” field. Please correct the name fields or upload a clearer Aadhaar image.");
+    if(!aadhaarName.name||aadhaarName.score<0.9)throw new Error("NAME MISMATCH — The name read from your uploaded Aadhaar does not sufficiently match the “Name as per Aadhaar” field. Small OCR spelling errors and letter confusion are allowed; please check the entered name and upload a clear Aadhaar image.");
    }
   const detectedAddress=detectAadhaarAddress(text);
   if(detectedAddress){
