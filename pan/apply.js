@@ -509,23 +509,30 @@ async function verifyDobProof(file){
  }
 }
 function extractAadhaarNumber(text){
- // OCR engines sometimes split the printed 12 digits across adjacent lines.
- // Accept only an exact 12-digit line/window; never take a 12-digit substring
- // from a longer number such as the 16-digit VID.
- const found=new Set(),lines=String(text||"").split(/\r?\n/);
- const add=digits=>{
-  if(digits.length===12&&!/^([0-9])\1{11}$/.test(digits))found.add(digits);
- };
- for(let i=0;i<lines.length;i++){
-  const current=lines[i].replace(/\D/g,"");
-  add(current);
-  for(let span=2;span<=3&&i+span<=lines.length;span++){
-   const window=lines.slice(i,i+span).map(line=>line.replace(/\D/g,"")).join("");
-   if(window.length===12)add(window);
-   if(window.length>12)break;
-  }
+ // Prefer digits printed next to the Aadhaar-number label. Ignore VID labels.
+ const raw=String(text||"").replace(/[|]/g," ");
+ const candidates=new Set();
+ const valid=d=>d.length===12&&!/^([0-9])\\1{11}$/.test(d);
+ const add=d=>{const digits=String(d||"").replace(/\\D/g,"");if(valid(digits))candidates.add(digits);};
+ const cue=/(?:your\\s*)?aadhaar\\s*(?:no\\.?|number|num(?:ber)?\\.?)?/ig;
+ for(const m of raw.matchAll(cue)){
+  const after=raw.slice(m.index+m[0].length,m.index+m[0].length+140);
+  if(/^\\s*(?:vid|virtual\\s+id)\\b/i.test(after))continue;
+  const groups=[...after.matchAll(/\\b(\\d{4})\\s*[- ]?\\s*(\\d{4})\\s*[- ]?\\s*(\\d{4})\\b/g)];
+  for(const g of groups)add(g[1]+g[2]+g[3]);
  }
- return found.size===1?[...found][0]:null;
+ // Also handle OCR that breaks the three four-digit groups over line boundaries.
+ const lines=raw.split(/\\r?\\n/);
+ for(let i=0;i<lines.length;i++){
+  const segment=lines.slice(i,i+4).join(" ");
+  const groups=[...segment.matchAll(/(?:^|\\D)(\\d{4})\\s+(\\d{4})\\s+(\\d{4})(?=\\D|$)/g)];
+  for(const g of groups)add(g[1]+g[2]+g[3]);
+  const compact=lines.slice(i,i+3).map(line=>line.replace(/\\D/g,"")).join("");
+  if(compact.length===12)add(compact);
+ }
+ // If OCR returns more than one distinct candidate (e.g. Aadhaar and VID fragments),
+ // do not guess; fail closed and ask for a clearer document.
+ return candidates.size===1?[...candidates][0]:null;
 }
 function prepareAadhaarOcrCanvas(source){
  // Upscale small mobile scans and improve contrast before OCR. Keep dimensions
