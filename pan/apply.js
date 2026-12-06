@@ -97,8 +97,8 @@ function formatDobDisplay(raw){
 function syncDobDisplay(){
  const raw=String(dobDisplay.value||"");
  const caret=dobDisplay.selectionStart??raw.length;
- const digitsBeforeCaret=raw.slice(0,caret).replace(/\\D/g,"").length;
- const digits=raw.replace(/\\D/g,"").slice(0,8);
+ const digitsBeforeCaret=raw.slice(0,caret).replace(/\D/g,"").length;
+ const digits=raw.replace(/\D/g,"").slice(0,8);
  const formatted=formatDobDisplay(digits);
  if(dobDisplay.value!==formatted){
   dobDisplay.value=formatted;
