@@ -80,19 +80,7 @@ document.addEventListener("change",async event=>{
   showRejectPopup(error?.message||"Could not process the selected file. Please try again.");
  }
 },true);
-function moveTrailingInitialToMiddle(){
- const firstField=$("pan_first_name"),middleField=$("pan_middle_name");
- const words=firstField.value.trim().split(/\s+/u).filter(Boolean);
- const nameWords=[],initials=[];
- for(const word of words){
-  if(/^[\p{L}]$/u.test(word))initials.push(word);
-  else nameWords.push(word);
- }
- if(initials.length){
-  firstField.value=nameWords.join(" ");
-  middleField.value=[middleField.value.trim(),...initials].filter(Boolean).join(" ");
- }
-}
+function moveTrailingInitialToMiddle(){}
 function buildAadhaarName(){
  moveTrailingInitialToMiddle();
  const first=$("pan_first_name").value.trim(),middle=$("pan_middle_name").value.trim(),last=$("pan_last_name").value.trim();
@@ -126,28 +114,7 @@ firstNameInput.addEventListener("keydown",event=>{
  middleNameInput.focus();
  middleNameInput.setSelectionRange(middleNameInput.value.length,middleNameInput.value.length);
 });
-function hasMiddleInitial(){
- const tokens=middleNameInput.value.trim().split(/\\s+/u).filter(Boolean);
- return tokens.some(token=>/^[\\p{L}]$/u.test(token));
-}
-function requireMiddleInitialBeforeDob(){
- if(hasMiddleInitial())return true;
- const message="Enter at least one middle-name initial (single letter) before entering Date of Birth. Full middle name is optional.";
- showRejectPopup(message);
- middleNameInput.focus();
- return false;
-}
-dobDisplay.addEventListener("focus",event=>{
- if(!requireMiddleInitialBeforeDob()){
-  event.preventDefault();
- }
-});
-dobDisplay.addEventListener("blur",()=>{
- if(!hasMiddleInitial()){
-  showRejectPopup("Middle-name initial is required. Full middle name is optional; enter at least one single-letter initial.");
-  middleNameInput.focus();
- }
-});
+
 for(const id of ["pan_first_name","pan_middle_name","pan_last_name"]){
  const field=$(id);
  field.addEventListener("input",()=>{
@@ -174,14 +141,14 @@ for(const id of ["pan_first_name","pan_middle_name","pan_last_name"]){
   if(previous!==next)resetAadhaarNameCheck();
   let error="";
   if(!hasOnlyLettersAndSpaces(field.value))error="Only letters and spaces are allowed.";
-  else if(id!=="pan_middle_name"&&field.value.trim()&&!hasValidNameWords(field.value))error="Every word in "+(id==="pan_first_name"?"First Name":"Last Name")+" must contain at least 3 letters.";
+  else if(id!=="pan_middle_name"&&(!field.value.trim()||!hasValidNameWords(field.value)))error=(id==="pan_first_name"?"First Name":"Last Name")+" is required; every word must contain at least 3 letters.";
   field.setCustomValidity(error);
   if(error)field.reportValidity();
  });
  field.addEventListener("blur",()=>{
   let error="";
   if(!hasOnlyLettersAndSpaces(field.value))error="Only letters and spaces are allowed.";
-  else if(id!=="pan_middle_name"&&field.value.trim()&&!hasValidNameWords(field.value))error="Every word in "+(id==="pan_first_name"?"First Name":"Last Name")+" must contain at least 3 letters.";
+  else if(id!=="pan_middle_name"&&(!field.value.trim()||!hasValidNameWords(field.value)))error=(id==="pan_first_name"?"First Name":"Last Name")+" is required; every word must contain at least 3 letters.";
   field.setCustomValidity(error);
   if(error)field.reportValidity();
  });
@@ -874,7 +841,7 @@ form.addEventListener("submit",async e=>{
  const first=$("pan_first_name").value.trim(),last=$("pan_last_name").value.trim();
  moveTrailingInitialToMiddle();
  const normalizedFirst=$("pan_first_name").value.trim(),normalizedLast=$("pan_last_name").value.trim();
- if(!hasValidNameWords(normalizedFirst)||!hasValidNameWords(normalizedLast)){msg.textContent="Every word in First Name and Last Name must contain at least 3 letters. Single-letter initials are moved to Middle Name.";showRejectPopup(msg.textContent);return;}
+ if(!hasValidNameWords(normalizedFirst)||!hasValidNameWords(normalizedLast)||!hasOnlyLettersAndSpaces($("pan_middle_name").value)){msg.textContent="First Name and Last Name are required; every word must contain at least 3 letters. Middle Name is optional and may contain single-letter initials. Use English letters and spaces only.";showRejectPopup(msg.textContent);return;}
  const generatedName=buildAadhaarName();
  if(!generatedName){msg.textContent="Enter First Name and Last Name.";showRejectPopup(msg.textContent);return;}
  if(faceState.checking||!faceState.valid){msg.textContent="Please upload a straight, front-facing applicant photo and pass the face check.";showRejectPopup(msg.textContent);return}
