@@ -181,7 +181,7 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
  },true);
 })();
 </script>
-<script type="module" src="../apply.js?v=99"></script>
+<script type="module" src="../apply.js?v=100"></script>
 <script>
 (function(){
  const byId=id=>document.getElementById(id);
@@ -267,8 +267,11 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
    if(field!==middle)removeShortWords(field,true);
   });
   field.addEventListener("blur",function(){
-   if(field!==middle)removeShortWords(field,false);
+   const removed=field!==middle?removeShortWords(field,false):false;
    syncFullName();
+   if(removed)return;
+   /* Empty required fields are reported on Submit, not repeatedly on blur. */
+   if(field!==middle&&!String(field.value||"").trim())return;
    const error=fieldError(field);
    if(error)window.alert(error);
   });
