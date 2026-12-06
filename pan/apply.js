@@ -592,7 +592,7 @@ function normalizeAddressPart(value){
 }
 function matchAadhaarAddress(detected){
  const cityField=form.elements.namedItem("city"),pinField=form.elements.namedItem("pincode");
- const city=String(cityField?.value||"").trim(),pin=String(pinField?.value||"").replace(/\\D/g,"");
+ const city=String(cityField?.value||"").trim(),pin=String(pinField?.value||"").split("").filter(ch=>ch>="0"&&ch<="9").join("");
  if(!detected?.pincode)throw new Error("Aadhaar address PIN code could not be read. Upload a clearer Aadhaar image.");
  if(!city||!pin)throw new Error("Enter Village / City and PIN code before uploading Aadhaar.");
  if(pin!==detected.pincode)throw new Error("PIN CODE MISMATCH — the PIN code entered in the form does not match the Aadhaar address.");
