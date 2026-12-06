@@ -174,10 +174,10 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
  const first=byId("pan_first_name"),middle=byId("pan_middle_name"),last=byId("pan_last_name"),full=byId("applicant_name");
  function syncName(){
   if(!first||!middle||!full)return;
-  const words=first.value.trim().split(/\\s+/u).filter(Boolean),keep=[],initials=[];
-  for(const word of words){if(/^[\\p{L}]$/u.test(word))initials.push(word);else keep.push(word);}
+  const words=first.value.trim().split(/\s+/u).filter(Boolean),keep=[],initials=[];
+  for(const word of words){if(/^[\p{L}]$/u.test(word))initials.push(word);else keep.push(word);}
   if(initials.length){first.value=keep.join(" ");middle.value=[middle.value.trim(),...initials].filter(Boolean).join(" ");}
-  full.value=[last?.value.trim(),middle.value.trim(),first.value.trim()].filter(Boolean).join(" ").replace(/\\s+/g," ");
+  full.value=[last?.value.trim(),middle.value.trim(),first.value.trim()].filter(Boolean).join(" ").replace(/\s+/g," ");
  }
  first?.addEventListener("blur",syncName);
  first?.addEventListener("change",syncName);
@@ -186,8 +186,8 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
  const dob=byId("pan-dob-display"),hidden=byId("pan-dob");
  function syncDob(){
   if(!dob||!hidden)return;
-  const raw=dob.value,caret=dob.selectionStart??raw.length,digits=raw.replace(/\\D/g,"").slice(0,8);
-  const before=raw.slice(0,caret).replace(/\\D/g,"").length;
+  const raw=dob.value,caret=dob.selectionStart??raw.length,digits=raw.replace(/\D/g,"").slice(0,8);
+  const before=raw.slice(0,caret).replace(/\D/g,"").length;
   const formatted=digits.length<=2?digits:digits.length<=4?digits.slice(0,2)+"/"+digits.slice(2):digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4);
   if(dob.value!==formatted){dob.value=formatted;const p=Math.min(formatted.length,before+(before>=2?1:0)+(before>=4?1:0));try{dob.setSelectionRange(p,p)}catch{}}
   hidden.value="";
