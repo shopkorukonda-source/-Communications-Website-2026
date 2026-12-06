@@ -643,28 +643,43 @@ function detectAadhaarAddress(rawText){
 }
 async function verifyAadhaarClarity(file,slot){
  const state=documentChecks[slot],status=$(slot+"_state");state.valid=false;state.checking=true;
- setProcessing(true,"Verifying Aadhaar", "Checking image clarity, Aadhaar number and name. Please wait.");
+ dobOcrProgressHandler=null;
+ setProcessing(true,"Verifying Aadhaar","Preparing the Aadhaar image…",5);
+ status.textContent="Aadhaar verification starting… 5%";
  try{
-  const pages=await filePagesForCheck(file,1),quality=assessDocumentCanvas(pages[0]);
+  const pages=await filePagesForCheck(file,1);
+  if(!pages.length)throw new Error("No readable Aadhaar image found. Upload the document again.");
+  const quality=assessDocumentCanvas(pages[0]);
   if(!quality.ok)throw new Error(quality.reason);
+  setProcessing(true,"Verifying Aadhaar","Loading English and Telugu document reader…",18);
+  status.textContent="Loading Aadhaar reader… 18%";
+  dobOcrProgressHandler=message=>{
+   const p=typeof message.progress==="number"?Math.max(0,Math.min(1,message.progress)):0;
+   const percent=18+Math.round(p*12);
+   status.textContent="Loading Aadhaar reader… "+Math.round(p*100)+"%";
+   setProcessing(true,"Verifying Aadhaar",(message.status||"Loading OCR engine")+" · "+Math.round(p*100)+"%",percent);
+  };
   const worker=await getOcrWorker();
   setProcessing(true,"Verifying Aadhaar","Reading the original image…",35);
+  status.textContent="Reading Aadhaar text… 35%";
   const originalOcr=await worker.recognize(pages[0]);
+  setProcessing(true,"Verifying Aadhaar","Enhancing image and checking Aadhaar details…",60);
+  status.textContent="Checking Aadhaar number and name… 60%";
   const enhancedCanvas=prepareAadhaarOcrCanvas(pages[0]);
-  setProcessing(true,"Verifying Aadhaar","Improving image readability and checking digits…",65);
   const enhancedOcr=await worker.recognize(enhancedCanvas);
   const text=[String(originalOcr.data.text||""),String(enhancedOcr.data.text||"")].join("\n");
+  dobOcrProgressHandler=null;
+  setProcessing(true,"Verifying Aadhaar","Matching applicant name and address…",78);
+  status.textContent="Matching name, Aadhaar number, Village and PIN… 78%";
   const number=extractAadhaarNumber(text);
-  // Do not reject only because OCR failed to recognize the printed Aadhaar heading.
-  // The front side is validated using the entered 12-digit number and applicant-name match below.
-   if(slot==="aadhaar_front"){
-    buildAadhaarName();const expectedName=$("applicant_name").value.trim();
-    const first=$("pan_first_name").value.trim(),last=$("pan_last_name").value.trim();
-    if(!hasValidNameWords(first)||!hasValidNameWords(last))throw new Error("Every word in First Name and Last Name must contain at least 3 letters.");
-    if(!expectedName)throw new Error("Enter First Name and Last Name. Every word must contain at least 3 letters.");
-    const aadhaarName=bestNameMatch(text,expectedName);
-    if(!aadhaarName.name||normalizePersonName(aadhaarName.name)!==normalizePersonName(expectedName))throw new Error("AADHAAR NAME NOT CLEAR / NOT MATCHED — The name printed on Aadhaar must match the “Name as per Aadhaar” field. Please check the entered name. If it is already correct, upload a clearer, straight and well-lit Aadhaar image so the printed name can be read accurately.");
-   }
+  if(slot==="aadhaar_front"){
+   buildAadhaarName();const expectedName=$("applicant_name").value.trim();
+   const first=$("pan_first_name").value.trim(),last=$("pan_last_name").value.trim();
+   if(!hasValidNameWords(first)||!hasValidNameWords(last))throw new Error("Every word in First Name and Last Name must contain at least 3 letters.");
+   if(!expectedName)throw new Error("Enter First Name and Last Name. Every word must contain at least 3 letters.");
+   const aadhaarName=bestNameMatch(text,expectedName);
+   if(!aadhaarName.name||aadhaarName.score<0.70)throw new Error("AADHAAR NAME NOT CLEAR / NOT MATCHED — The name printed on Aadhaar must match the “Name as per Aadhaar” field. Minor spelling differences are allowed. Please upload a clearer, straight and well-lit Aadhaar image if the name cannot be read.");
+  }
   const detectedAddress=detectAadhaarAddress(text);
   if(slot==="aadhaar_front"){
    matchAadhaarAddress(detectedAddress);
@@ -688,23 +703,25 @@ async function verifyAadhaarClarity(file,slot){
    aadhaarNeedsBack=!hasAddressCue;
    $("aadhaar_back_card").hidden=!aadhaarNeedsBack;
    $("aadhaar_back").required=aadhaarNeedsBack;
+   setProcessing(true,"AADHAAR VERIFIED","Name, number, Village and PIN code matched.",100,"success");
+   await new Promise(resolve=>setTimeout(resolve,900));
    state.valid=true;
-   status.textContent=aadhaarNeedsBack?"✓ Aadhaar number, name, Village / City and PIN code matched. Please upload the back side too.":"✓ Aadhaar number, name, Village / City and PIN code matched. Back side is not required.";
-   if($("aadhaar_address_status"))$("aadhaar_address_status").textContent="✓ Aadhaar Village / City and PIN code matched.";
+   status.textContent=aadhaarNeedsBack?"✓ Aadhaar name, number, Village and PIN matched. Please upload the back side too.":"✓ Aadhaar name, number, Village and PIN matched. Back side is not required.";
   }else{
    if(!aadhaarFrontNumber)throw new Error("Upload and verify the Aadhaar front side first.");
    if(number!==aadhaarFrontNumber)throw new Error("Aadhaar number mismatch. Front and back sides must show the same Aadhaar number.");
+   setProcessing(true,"AADHAAR VERIFIED","Aadhaar number matches the front side.",100,"success");
+   await new Promise(resolve=>setTimeout(resolve,900));
    state.valid=true;status.textContent="✓ Aadhaar number matches the front side · clarity OK";
   }
- }
- catch(e){
-  status.textContent="Rejected — "+e.message;
-  if(slot==="aadhaar_front"&&$("aadhaar_address_status"))$("aadhaar_address_status").textContent="✕ "+e.message;
+ }catch(e){
+  dobOcrProgressHandler=null;
+  status.textContent="✕ Aadhaar verification failed — "+e.message;
+  setProcessing(true,"AADHAAR NOT VERIFIED",e.message,100,"mismatch");
+  await new Promise(resolve=>setTimeout(resolve,900));
   showRejectPopup(e.message);$(slot).value="";selected[slot]=null;state.valid=false;
- }
- finally{state.checking=false;setProcessing(false);}
+ }finally{dobOcrProgressHandler=null;state.checking=false;setProcessing(false);}
 }
-
 async function checkPhoto(file){
  const status=$("pan-face-status"),preview=$("applicant_photo_preview"),input=$("applicant_photo");
  faceState.valid=false;
