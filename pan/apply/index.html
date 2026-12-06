@@ -159,7 +159,7 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
  const full=document.getElementById("applicant_name");
  if(!first||!middle||!last||!full)return;
  function letters(v){return (String(v||"").match(/\p{L}/gu)||[]).length;}
- function updateName(){full.value=[last.value,middle.value,first.value].filter(Boolean).join(" ").replace(/\s+/g," ").trim();}
+ function updateName(){full.value=[last.value,first.value,middle.value].filter(Boolean).join(" ").replace(/\s+/g," ").trim();}
  function check(field,label,showPopup){
   const hasSpace=/\s/u.test(field.value);
   const count=letters(field.value);
@@ -187,4 +187,4 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
  middle.addEventListener("input",updateName);
  updateName();
 })();
-</script><script type="module" src="../apply.js?v=33"></script></body></html>
+</script><script type="module" src="../apply.js?v=34"></script></body></html>
