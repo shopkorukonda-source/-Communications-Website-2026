@@ -106,16 +106,7 @@ function resetAadhaarNameCheck(){
 for(const id of ["pan_first_name","pan_middle_name","pan_last_name"]){
  const field=$(id);
  field.addEventListener("input",()=>{
-  // If the operator types a one-letter initial after a completed first-name word,
-  // move that initial into the optional Middle Name field automatically.
-  if(id==="pan_first_name"){
-   const initialMatch=field.value.match(/^(.+?)\s+(\p{L})$/u);
-   if(initialMatch&&initialMatch[1].trim().length){
-    const middleField=$("pan_middle_name");
-    const initial=initialMatch[2];
-    middleField.value=[middleField.value.trim(),initial].filter(Boolean).join(" ");
-    field.value=initialMatch[1].trim();
-    const previous=$("applicant_name").value;
+  const previous=$("applicant_name").value;
     const next=buildAadhaarName();
     if(previous!==next)resetAadhaarNameCheck();
     middleField.focus();
