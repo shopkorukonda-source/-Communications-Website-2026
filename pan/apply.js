@@ -12,10 +12,14 @@ function setProcessing(show,title="Please wait",detail="Your request is being pr
  const pct=$("slv-process-percent"),bar=$("slv-process-progress"),mark=$("slv-process-result");
  if(pct)pct.textContent=value===null?"In progress":Math.round(value)+"%";
  if(bar)bar.style.width=value===null?"38%":value+"%";
+ const ring=$("slv-process-ring"),ringPct=$("slv-process-ring-percent");
+ if(ring){ring.style.setProperty("--slv-progress",(value===null?8:value)+"%");}
+ if(ringPct)ringPct.textContent=value===null?"…":Math.round(value)+"%";
  overlay.classList.toggle("result-success",result==="success");
  overlay.classList.toggle("result-mismatch",result==="mismatch");
  if(mark){mark.textContent=result==="success"?"✓":result==="mismatch"?"×":"";mark.setAttribute("aria-hidden",result==="processing"?"true":"false");}
  overlay.classList.toggle("active",!!show);
+ overlay.style.display=show?"flex":"none";
  overlay.setAttribute("aria-hidden",show?"false":"true");
 }
 const selected={},faceState={valid:false,checking:false};let detector=null,poseDetector=null,finalizedRequestId="",finalizedServiceCode="",photoCropper=null,cropSourceUrl="",activeCropSlot="applicant_photo";
