@@ -119,7 +119,7 @@ for(const id of ["pan_first_name","pan_middle_name","pan_last_name"]){
   if(previous!==next)resetAadhaarNameCheck();
   validateNameField(false);
  });
- field.addEventListener("blur",()=>{if(!validateNameField(false))showRejectPopup(field.validationMessage||"Please check the name field.");});
+ field.addEventListener("blur",()=>{validateNameField(false);});
 }
 
 function ageIsMinor(dob){if(!dob)return false;const d=new Date(dob+"T00:00:00"),now=new Date();const cut=new Date(now.getFullYear()-18,now.getMonth(),now.getDate());return d>cut;}
