@@ -100,12 +100,10 @@ function buildAadhaarName(){
  $("applicant_name").value=full;
  return full;
 }
+function hasOnlyLettersAndSpaces(value){return /^[\\p{L}\\s]*$/u.test(String(value||""));}
 function hasValidNameWords(value){
  const words=String(value||"").trim().split(/\\s+/u).filter(Boolean);
- return words.length>0&&words.every(word=>{
-  const letters=(word.match(/\\p{L}/gu)||[]).length;
-  return letters>=3&&/^[\\p{L}'’\\-]+$/u.test(word);
- });
+ return hasOnlyLettersAndSpaces(value)&&words.length>0&&words.every(word=>(word.match(/\\p{L}/gu)||[]).length>=3);
 }
 function resetAadhaarNameCheck(){
  const input=$("aadhaar_front");
@@ -174,22 +172,18 @@ for(const id of ["pan_first_name","pan_middle_name","pan_last_name"]){
   const previous=$("applicant_name").value;
   const next=buildAadhaarName();
   if(previous!==next)resetAadhaarNameCheck();
-  if(id==="pan_first_name"||id==="pan_last_name"){
-   if(field.value.trim()&&!hasValidNameWords(field.value)){
-    field.setCustomValidity("Each word in "+(id==="pan_first_name"?"First Name":"Last Name")+" must contain at least 3 letters. Add spaces between words.");
-    field.reportValidity();
-   }else{
-    field.setCustomValidity("");
-   }
-  }
+  let error="";
+  if(!hasOnlyLettersAndSpaces(field.value))error="Only letters and spaces are allowed.";
+  else if(id!=="pan_middle_name"&&field.value.trim()&&!hasValidNameWords(field.value))error="Every word in "+(id==="pan_first_name"?"First Name":"Last Name")+" must contain at least 3 letters.";
+  field.setCustomValidity(error);
+  if(error)field.reportValidity();
  });
  field.addEventListener("blur",()=>{
-  if(id==="pan_first_name"||id==="pan_last_name"){
-   if(field.value.trim()&&!hasValidNameWords(field.value)){
-    field.setCustomValidity("Each word in "+(id==="pan_first_name"?"First Name":"Last Name")+" must contain at least 3 letters. Add spaces between words.");
-    field.reportValidity();
-   }else field.setCustomValidity("");
-  }
+  let error="";
+  if(!hasOnlyLettersAndSpaces(field.value))error="Only letters and spaces are allowed.";
+  else if(id!=="pan_middle_name"&&field.value.trim()&&!hasValidNameWords(field.value))error="Every word in "+(id==="pan_first_name"?"First Name":"Last Name")+" must contain at least 3 letters.";
+  field.setCustomValidity(error);
+  if(error)field.reportValidity();
  });
 }
 
