@@ -103,18 +103,6 @@ function resetAadhaarNameCheck(){
   aadhaarNeedsBack=true;$("aadhaar_back_card").hidden=true;$("aadhaar_back").required=false;
  }
 }
-// Move focus to Middle Name immediately when the operator presses space after a completed first-name word.
-const firstNameInput=$("pan_first_name"),middleNameInput=$("pan_middle_name");
-firstNameInput.addEventListener("keydown",event=>{
- if(event.key!==" "||event.isComposing)return;
- const value=firstNameInput.value.trim();
- if(!value)return;
- event.preventDefault();
- buildAadhaarName();
- middleNameInput.focus();
- middleNameInput.setSelectionRange(middleNameInput.value.length,middleNameInput.value.length);
-});
-
 for(const id of ["pan_first_name","pan_middle_name","pan_last_name"]){
  const field=$(id);
  field.addEventListener("input",()=>{
