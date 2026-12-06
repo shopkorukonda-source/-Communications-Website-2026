@@ -219,10 +219,19 @@ function bestNameMatch(rawText,expected){
  return nameCandidates(rawText).map(name=>({name,score:nameSimilarity(name,expected)})).sort((a,b)=>b.score-a.score)[0]||{name:"",score:0};
 }
 function dateCandidates(text){
- const lines=String(text||"").replace(/\\n/g,"\n").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),found=[];
+ const raw=String(text||"").replace(/\\\\n/g,"\n"),lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),found=[];
  const parse=m=>{let y,mo,d;if(/^\d{4}[.\/-]\d{1,2}[.\/-]\d{1,2}$/.test(m)){[y,mo,d]=m.split(/[.\/-]/).map(Number);}else{[d,mo,y]=m.split(/[.\/-]/).map(Number);if(y<100)y+=y>=50?1900:2000;}if(y<1900||y>new Date().getFullYear()||mo<1||mo>12||d<1||d>31)return null;const dt=new Date(Date.UTC(y,mo-1,d));if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return null;return `${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;};
- const rx=/\b(?:\d{1,2}[.\/-]\d{1,2}[.\/-]\d{2,4}|\d{4}[.\/-]\d{1,2}[.\/-]\d{1,2})\b/g,label=/\b(?:d\s*\.?\s*o\s*\.?\s*b\s*\.?|date\s+of\s+birth|birth\s+date|date\s+born|born\s+on|birth)\b/i;
- for(let i=0;i<lines.length;i++)for(const m of lines[i].matchAll(rx)){const iso=parse(m[0]);if(iso&&(label.test(lines[i])||label.test(lines[i-1]||"")||label.test(lines[i+1]||"")))found.push(iso);}
+ const rx=/\b(?:\d{1,2}[.\/-]\d{1,2}[.\/-]\d{2,4}|\d{4}[.\/-]\d{1,2}[.\/-]\d{1,2})\b/g;
+ const label=/\b(?:d\s*\.?\s*o\s*\.?\s*b\s*\.?|date\s+of\s+birth|birth\s+date|date\s+born|born\s+on|birth)\b/i;
+ // OCR often places the DATE OF BIRTH label and its value in separate table columns/lines.
+ // Check a generous local window around the label as well as the same/adjacent OCR lines.
+ const labelIndexes=[...raw.matchAll(/date\s+of\s+birth|birth\s+date|d\s*\.?\s*o\s*\.?\s*b\s*\.?/gi)].map(m=>m.index);
+ for(const m of raw.matchAll(rx)){
+  const iso=parse(m[0]);if(!iso)continue;
+  const nearLabel=labelIndexes.some(index=>Math.abs(index-m.index)<180);
+  const lineIndex=lines.findIndex(line=>line.includes(m[0]));
+  if(nearLabel||(lineIndex>=0&&(label.test(lines[lineIndex])||label.test(lines[lineIndex-1]||"")||label.test(lines[lineIndex+1]||""))))found.push(iso);
+ }
  return [...new Set(found)];
 }
 function dobYearCandidates(text){
