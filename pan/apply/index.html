@@ -114,8 +114,8 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
 <div class="pan-form-heading"><span>02 · APPLICANT DETAILS</span><h2>Personal information</h2></div>
 <div class="pan-form-grid">
 <label>First Name * <input id="pan_first_name" name="pan_first_name" maxlength="180" required autocomplete="given-name" title="Each word must contain at least 3 letters." placeholder="Enter first name"><small>Each word must contain at least 3 letters. Any number of words is allowed.</small></label>
-<label>Middle Name (optional) <input id="pan_middle_name" name="pan_middle_name" maxlength="60" autocomplete="additional-name" title="Enter a valid middle name." placeholder="Enter middle name"><small>Optional. A single letter is allowed.</small></label>
-<label>Last Name / Surname / Initial * <input id="pan_last_name" name="pan_last_name" maxlength="180" required autocomplete="family-name" title="Each word must contain at least 3 letters." placeholder="Enter surname / last name"><small>Each word must contain at least 3 letters. Any number of words is allowed; single-letter initials are not accepted.</small></label>
+<label>Middle Name (optional) <input id="pan_middle_name" name="pan_middle_name" maxlength="60" autocomplete="additional-name" title="Enter a valid middle name." placeholder="Enter middle name"><small>Optional. Single-letter initials or a full middle name are allowed.</small></label>
+<label>Last Name / Surname * <input id="pan_last_name" name="pan_last_name" maxlength="180" required autocomplete="family-name" title="Each word must contain at least 3 letters." placeholder="Enter surname / last name"><small>Each word must contain at least 3 letters. Every word must contain at least 3 letters.</small></label>
 <label class="pan-span-2">Name as per Aadhaar <input id="applicant_name" name="applicant_name" maxlength="180" readonly required aria-describedby="pan-aadhaar-name-help"><small id="pan-aadhaar-name-help">Automatically arranged as Last Name → Middle Name → First Name. Aadhaar upload will be accepted only when its readable name matches this order.</small></label>
 <label>Date of birth (DD/MM/YYYY) <input type="text" id="pan-dob-display" inputmode="numeric" autocomplete="bday" maxlength="10" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" placeholder="DD/MM/YYYY" aria-describedby="pan-dob-help" required><small id="pan-dob-help">Enter date as DD/MM/YYYY (example: 29/01/1993).</small><input type="date" name="date_of_birth" id="pan-dob" required hidden></label>
 <label>Gender <select name="gender"><option value="not_specified">Prefer not to specify</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select></label>
@@ -167,16 +167,13 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
  </div>
 </div>
 <script>const p=new URLSearchParams(location.search).get("type");if(p&&["new_pan","correction","reprint"].includes(p)){const s=document.getElementById("request_type");if(s)s.value=p;}</script>
-<script type="module" src="../apply.js?v=93"></script>
+<script type="module" src="../apply.js?v=94"></script>
 <script>
 (function(){
  const byId=id=>document.getElementById(id);
  const first=byId("pan_first_name"),middle=byId("pan_middle_name"),last=byId("pan_last_name"),full=byId("applicant_name");
  function syncName(){
   if(!first||!middle||!full)return;
-  const words=first.value.trim().split(/\s+/u).filter(Boolean),keep=[],initials=[];
-  for(const word of words){if(/^[\p{L}]$/u.test(word))initials.push(word);else keep.push(word);}
-  if(initials.length){first.value=keep.join(" ");middle.value=[middle.value.trim(),...initials].filter(Boolean).join(" ");}
   full.value=[last?.value.trim(),middle.value.trim(),first.value.trim()].filter(Boolean).join(" ").replace(/\s+/g," ");
  }
  first?.addEventListener("blur",syncName);
