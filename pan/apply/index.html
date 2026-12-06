@@ -166,7 +166,7 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
   if(hasSpace){
    field.value="";
    field.setCustomValidity(label+" must not contain spaces. Enter at least 3 letters continuously.");
-   if(showPopup)window.alert(label+" must not contain spaces. Please enter at least 3 letters continuously.");
+   window.alert(label+" must not contain spaces. Please enter at least 3 letters continuously.");
   }else if(field.value&&count<3){
    field.setCustomValidity(label+" must contain at least 3 letters continuously.");
    if(showPopup)window.alert(label+" must contain at least 3 letters continuously.");
@@ -186,5 +186,5 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
  });
  middle.addEventListener("input",updateName);
  updateName();
-})();;
-</script><script type="module" src="../apply.js?v=32"></script></body></html>
+})();
+</script><script type="module" src="../apply.js?v=33"></script></body></html>
