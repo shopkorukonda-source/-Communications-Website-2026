@@ -1,7 +1,25 @@
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2.57.0";
 import {FaceLandmarker,PoseLandmarker,FilesetResolver} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 const db=createClient("https://fvjtbefsuzhrjimpmdop.supabase.co","sb_publishable_ntLQ0BhfjcRnkxjt6xmRAQ_tBl5LtGD");
-function showRejectPopup(message){window.alert(String(message||"Document rejected. Please check and try again."));}
+let slvRejectDialog=null;
+function showRejectPopup(message){
+ const text=String(message||"Document rejected. Please check and try again.");
+ if(!slvRejectDialog){
+  const overlay=document.createElement("div");
+  overlay.id="slv-reject-dialog";
+  overlay.style.cssText="position:fixed;inset:0;z-index:2147483001;background:rgba(15,23,42,.58);display:none;align-items:center;justify-content:center;padding:20px;";
+  const card=document.createElement("div");
+  card.style.cssText="width:min(100%,520px);background:#fff;border-radius:20px;padding:24px;box-shadow:0 18px 60px rgba(0,0,0,.28);font:16px Arial,sans-serif;color:#24364b;";
+  const heading=document.createElement("div");heading.textContent="Please check";heading.style.cssText="font-size:20px;font-weight:700;margin-bottom:14px;";
+  const body=document.createElement("p");body.id="slv-reject-dialog-message";body.style.cssText="font-size:16px;line-height:1.5;margin:0 0 22px;white-space:pre-line;";
+  const ok=document.createElement("button");ok.type="button";ok.textContent="OK";ok.style.cssText="display:block;margin-left:auto;min-width:88px;padding:12px 20px;border:0;border-radius:10px;background:#0758b8;color:#fff;font-size:16px;font-weight:700;";
+  ok.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();overlay.style.display="none";});
+  overlay.addEventListener("click",event=>{if(event.target===overlay)overlay.style.display="none";});
+  card.append(heading,body,ok);overlay.append(card);document.body.append(overlay);slvRejectDialog=overlay;
+ }
+ slvRejectDialog.querySelector("#slv-reject-dialog-message").textContent=text;
+ slvRejectDialog.style.display="flex";
+}
 let dobProcessingActive=false,dobOcrProgressHandler=null;
 const $=id=>document.getElementById(id),form=$("pan-customer-form"),msg=$("pan-form-message"),btn=$("pan-submit-btn");
 function setProcessing(show,title="Please wait",detail="Your request is being processed securely.",percent=null,result="processing"){
