@@ -82,8 +82,16 @@ document.addEventListener("change",async event=>{
 },true);
 function moveTrailingInitialToMiddle(){
  const firstField=$("pan_first_name"),middleField=$("pan_middle_name");
- const match=firstField.value.trim().match(/^(.+?)\s+([\p{L}])$/u);
- if(match){firstField.value=match[1].trim();middleField.value=[middleField.value.trim(),match[2]].filter(Boolean).join(" ");}
+ const words=firstField.value.trim().split(/\s+/u).filter(Boolean);
+ const nameWords=[],initials=[];
+ for(const word of words){
+  if(/^[\p{L}]$/u.test(word))initials.push(word);
+  else nameWords.push(word);
+ }
+ if(initials.length){
+  firstField.value=nameWords.join(" ");
+  middleField.value=[middleField.value.trim(),...initials].filter(Boolean).join(" ");
+ }
 }
 function buildAadhaarName(){
  moveTrailingInitialToMiddle();
@@ -185,6 +193,21 @@ dobDisplay.addEventListener("change",syncDobDisplay);
 dobDisplay.addEventListener("blur",syncDobDisplay);
 dobDisplay.addEventListener("paste",()=>requestAnimationFrame(syncDobDisplay));
 dobDisplay.addEventListener("beforeinput",event=>{if(event.inputType==="insertText"&&event.data&&!/^[0-9]+$/.test(event.data))event.preventDefault();});
+// Capture input at document level as a fallback for mobile keyboards and pasted values.
+document.addEventListener("input",event=>{
+ if(event.target!==dobDisplay)return;
+ const raw=dobDisplay.value,caret=dobDisplay.selectionStart??raw.length;
+ const count=raw.slice(0,caret).replace(/\D/g,"").length;
+ const digits=raw.replace(/\D/g,"").slice(0,8);
+ const formatted=formatDobDisplay(digits);
+ if(dobDisplay.value!==formatted){
+  dobDisplay.value=formatted;
+  const slashCount=(count>=2?1:0)+(count>=4?1:0);
+  try{dobDisplay.setSelectionRange(Math.min(formatted.length,count+slashCount),Math.min(formatted.length,count+slashCount));}catch{}
+ }
+ syncDobDisplay();
+},true);
+dobDisplay.addEventListener("blur",()=>{syncDobDisplay();moveTrailingInitialToMiddle();buildAadhaarName();});
 $("pan-dob").addEventListener("change",()=>{updateMinor();if(selected.dob_proof)verifyDobProof(selected.dob_proof);});
 updateMinor();
 async function getDetector(){if(detector)return detector;const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");detector=await FaceLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",delegate:"CPU"},runningMode:"IMAGE",numFaces:2,outputFaceBlendshapes:false,outputFacialTransformationMatrixes:true});return detector;}
