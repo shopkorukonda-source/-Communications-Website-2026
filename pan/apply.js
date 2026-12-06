@@ -20,7 +20,7 @@ function buildAadhaarName(){
  $("applicant_name").value=full;
  return full;
 }
-function hasAtLeastThreeLetters(value){return !/\s/u.test(String(value||""))&&(String(value||"").match(/\p{L}/gu)||[]).length>=3;}
+function hasAtLeastThreeLetters(value){return (String(value||"").match(/\p{L}/gu)||[]).length>=1;}
 function resetAadhaarNameCheck(){
  const input=$("aadhaar_front");
  if(input?.files?.length){
@@ -301,7 +301,7 @@ async function verifyAadhaarClarity(file,slot){
    if(slot==="aadhaar_front"){
     buildAadhaarName();const expectedName=$("applicant_name").value.trim();
     const first=$("pan_first_name").value.trim(),last=$("pan_last_name").value.trim();
-    if(!hasAtLeastThreeLetters(first)||!hasAtLeastThreeLetters(last))throw new Error("First Name and Last Name must each contain at least 3 letters with no spaces.");
+    if(!hasAtLeastThreeLetters(first)||!hasAtLeastThreeLetters(last))throw new Error("Enter a valid First Name and Last Name.");
     if(!expectedName)throw new Error("Enter First Name and Last Name before uploading Aadhaar.");
     const aadhaarName=bestNameMatch(text,expectedName);
     if(!aadhaarName.name||normalizePersonName(aadhaarName.name)!==normalizePersonName($("applicant_name").value))throw new Error("NAME MISMATCH — The name read from Aadhaar must match the Name as per Aadhaar field exactly. Please correct the name fields or upload a clearer Aadhaar image.");
