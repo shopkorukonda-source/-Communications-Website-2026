@@ -3,6 +3,14 @@ import {FaceLandmarker,PoseLandmarker,FilesetResolver} from "https://cdn.jsdeliv
 const db=createClient("https://fvjtbefsuzhrjimpmdop.supabase.co","sb_publishable_ntLQ0BhfjcRnkxjt6xmRAQ_tBl5LtGD");
 function showRejectPopup(message){window.alert(String(message||"Document rejected. Please check and try again."));}
 const $=id=>document.getElementById(id),form=$("pan-customer-form"),msg=$("pan-form-message"),btn=$("pan-submit-btn");
+function setProcessing(show,title="Please wait",detail="Your request is being processed securely."){
+ const overlay=$("slv-process-overlay");
+ if(!overlay)return;
+ $("slv-process-title").textContent=title;
+ $("slv-process-detail").textContent=detail;
+ overlay.classList.toggle("active",!!show);
+ overlay.setAttribute("aria-hidden",show?"false":"true");
+}
 const selected={},faceState={valid:false,checking:false};let detector=null,poseDetector=null,finalizedRequestId="",finalizedServiceCode="",photoCropper=null,cropSourceUrl="",activeCropSlot="applicant_photo";
 const slots=["applicant_photo","applicant_signature","dob_proof","aadhaar_front","aadhaar_back","guardian_signature","supporting_doc_1","supporting_doc_2","supporting_doc_3"];
 const maxBytes=8*1024*1024;
@@ -427,8 +435,9 @@ $("photo-crop-confirm").addEventListener("click",()=>{
  const confirmButton=$("photo-crop-confirm");
  confirmButton.disabled=true;confirmButton.textContent="Preparing…";
  msg.textContent=isSignature?"Preparing cropped signature…":"Preparing cropped photo…";
+ setProcessing(true,"Preparing cropped "+(isSignature?"signature":"photo"),"Please wait while we create and attach your cropped image.");
  const canvas=photoCropper.getCroppedCanvas(isSignature?{maxWidth:1600,maxHeight:1000,imageSmoothingEnabled:true,imageSmoothingQuality:"high",fillColor:"#ffffff"}:{width:700,height:900,imageSmoothingEnabled:true,imageSmoothingQuality:"high",fillColor:"#ffffff"});
- if(!canvas){confirmButton.disabled=false;confirmButton.textContent="Use cropped photo";msg.textContent="Could not crop this image. Please adjust the frame and try again.";return;}
+ if(!canvas){setProcessing(false);confirmButton.disabled=false;confirmButton.textContent="Use cropped photo";msg.textContent="Could not crop this image. Please adjust the frame and try again.";return;}
  canvas.toBlob(blob=>{
   try{
    if(!blob)throw new Error("Could not prepare the cropped image. Please try again.");
@@ -446,7 +455,7 @@ $("photo-crop-confirm").addEventListener("click",()=>{
    if(slot==="applicant_photo")checkPhoto(cropped);
    else msg.textContent="✓ Signature cropped and attached. It will upload when you submit the application.";
   }catch(error){console.error("Crop confirmation failed:",error);msg.textContent=error.message||"Could not prepare the cropped file. Please try again.";showRejectPopup(msg.textContent);}
-  finally{confirmButton.disabled=false;confirmButton.textContent="Use cropped photo";}
+  finally{setProcessing(false);confirmButton.disabled=false;confirmButton.textContent="Use cropped photo";}
  }, "image/jpeg",.92);
 });
 for(const slot of slots){const input=$(slot);if(!input)continue;input.addEventListener("change",async()=>{const file=input.files?.[0];selected[slot]=file||null;$(slot+"_state").textContent=file?file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB":"Not selected";if(file&&file.size>maxBytes){msg.textContent="Each file must be 8 MB or smaller.";input.value="";selected[slot]=null;$(slot+"_state").textContent="File too large";return}if(file&&(slot==="applicant_photo"||slot==="applicant_signature"||slot==="guardian_signature")){if(slot==="applicant_photo")faceState.valid=false;openPhotoCropper(file,slot);return}if(file&&slot==="dob_proof")await verifyDobProof(file);if(file&&(slot==="aadhaar_front"||slot==="aadhaar_back"))await verifyAadhaarClarity(file,slot);});}
@@ -477,12 +486,21 @@ form.addEventListener("submit",async e=>{
  payload.mobile=String(payload.mobile).replace(/\D/g,"");payload.applicant_name=generatedName;
  if(minor)payload.guardian_mobile=String(payload.guardian_mobile).replace(/\D/g,"");
  const meta=uploadMetadata();let applicationFinalized=false,applicationReference="";btn.disabled=true;btn.textContent="PREPARING SECURE UPLOAD…";
+ setProcessing(true,"Preparing secure upload","Connecting securely and preparing your documents. Please do not close this page.");
  try{
   const {data:prep,error:prepError}=await db.functions.invoke("pan-intake",{body:{action:"prepare",payload,files:meta}});
   if(prepError||!prep?.uploads)throw new Error(prep?.error||prepError?.message||"Could not start secure upload.");
   const uploaded=[];
-  for(const info of meta){const target=prep.uploads.find(x=>x.slot===info.slot);if(!target)throw new Error("Secure upload token missing for "+info.slot);btn.textContent="UPLOADING "+(uploaded.length+1)+"/"+meta.length+"…";uploaded.push(await uploadOne(info,target));}
+  for(const info of meta){
+   const target=prep.uploads.find(x=>x.slot===info.slot);
+   if(!target)throw new Error("Secure upload token missing for "+info.slot);
+   const label=info.slot.replaceAll("_"," ");
+   btn.textContent="UPLOADING "+(uploaded.length+1)+"/"+meta.length+"…";
+   setProcessing(true,"Uploading documents", "Uploading "+label+" ("+(uploaded.length+1)+" of "+meta.length+"). Please wait.");
+   uploaded.push(await uploadOne(info,target));
+  }
   btn.textContent="FINALISING APPLICATION…";
+  setProcessing(true,"Finalising application","All documents uploaded. Confirming your application securely.");
   const {data:done,error:finishError}=await db.functions.invoke("pan-intake",{body:{action:"finalize",id:prep.id,files:uploaded}});
   if(finishError||!done?.success)throw new Error(done?.error||finishError?.message||"Could not confirm document uploads.");
   applicationFinalized=true;applicationReference=done.reference_no||prep.reference_no||prep.id;
@@ -492,14 +510,17 @@ form.addEventListener("submit",async e=>{
   finalizedRequestId=prep.id;finalizedServiceCode=serviceCode;
   if(!serviceCode)throw new Error("Selected PAN service is not supported for online payment.");
   btn.textContent="CREATING SECURE PAYMENT…";
+  setProcessing(true,"Preparing payment","Creating your secure Cashfree payment session.");
   const {data:payment,error:paymentError}=await db.functions.invoke("cashfree-payments",{
    body:{action:"create_order",reference_id:prep.id,service_code:serviceCode}
   });
   if(paymentError||!payment?.payment_session_id)throw new Error(payment?.error||paymentError?.message||"Application saved, but payment could not be started. Please contact SLV Communications with reference "+(done.reference_no||prep.reference_no||prep.id)+".");
   const cashfree=await window.Cashfree({mode:payment.environment==="production"?"production":"sandbox"});
   btn.textContent="OPENING CASHFREE CHECKOUT…";
+  setProcessing(true,"Opening secure payment","Please complete the payment in the secure checkout.");
   await cashfree.checkout({paymentSessionId:payment.payment_session_id,redirectTarget:"_self"});
  }catch(err){
+  setProcessing(false);
   console.error(err);
   if(applicationFinalized){
    form.hidden=true;$("pan-success").hidden=false;$("pan-reference").textContent=applicationReference;
@@ -519,6 +540,7 @@ form.addEventListener("submit",async e=>{
    const another=$("pan-success").querySelector("button");$("pan-success").insertBefore(retry,another);$("pan-success").insertBefore(retryStatus,another);
    return;
   }
+  setProcessing(false);
   msg.textContent=err.message||"Submission failed. Please retry or contact SLV.";
   btn.disabled=false;btn.innerHTML='SUBMIT PAN REQUEST <span>→</span>';
  }
