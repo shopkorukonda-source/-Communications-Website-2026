@@ -337,7 +337,10 @@ function createDobOcrVariants(source){
  let sumBackground=0,weightBackground=0,bestVariance=-1,cutoff=128;
  for(let i=0;i<256;i++){weightBackground+=histogram[i];if(!weightBackground)continue;const weightForeground=total-weightBackground;if(!weightForeground)break;sumBackground+=i*histogram[i];const meanBackground=sumBackground/weightBackground,meanForeground=(sum-sumBackground)/weightForeground,variance=weightBackground*weightForeground*(meanBackground-meanForeground)**2;if(variance>bestVariance){bestVariance=variance;cutoff=i;}}
  for(let i=0;i<data.length;i+=4){const value=data[i]>=cutoff?255:0;data[i]=data[i+1]=data[i+2]=value;}
- ctx.putImageData(image,0,0);return [original,enhanced,threshold];
+ ctx.putImageData(image,0,0);
+ const rotated=document.createElement("canvas");rotated.width=original.height;rotated.height=original.width;
+ const rotatedCtx=rotated.getContext("2d");rotatedCtx.translate(rotated.width/2,rotated.height/2);rotatedCtx.rotate(Math.PI/2);rotatedCtx.drawImage(original,-original.width/2,-original.height/2);
+ return [original,enhanced,threshold,rotated];
 }
 function assessDocumentCanvas(canvas){
  const w=canvas.width,h=canvas.height;
