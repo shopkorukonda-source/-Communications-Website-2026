@@ -151,4 +151,34 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
   <div class="photo-crop-actions"><button type="button" class="photo-crop-cancel" id="photo-crop-cancel">Cancel</button><button type="button" class="photo-crop-confirm" id="photo-crop-confirm">Use cropped photo</button></div>
  </div>
 </div>
-<script>const p=new URLSearchParams(location.search).get("type");if(p&&["new_pan","correction","reprint"].includes(p)){const s=document.getElementById("request_type");if(s)s.value=p;}</script><script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script><script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script><script type="module" src="../apply.js?v=31"></script></body></html>
+<script>const p=new URLSearchParams(location.search).get("type");if(p&&["new_pan","correction","reprint"].includes(p)){const s=document.getElementById("request_type");if(s)s.value=p;}</script><script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script><script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script><script>
+(function(){
+ const first=document.getElementById("pan_first_name");
+ const middle=document.getElementById("pan_middle_name");
+ const last=document.getElementById("pan_last_name");
+ const full=document.getElementById("applicant_name");
+ if(!first||!middle||!last||!full)return;
+ function letters(v){return (String(v||"").match(/\\p{L}/gu)||[]).length;}
+ function updateName(){full.value=[last.value.trim(),middle.value.trim(),first.value.trim()].filter(Boolean).join(" ").replace(/\\s+/g," ").trim();}
+ function validate(field,label,showPopup){
+  const n=letters(field.value);
+  if(field.value.trim()&&n<3){
+   field.setCustomValidity("Minimum 3 letters required for "+label+".");
+   if(showPopup&&!field.dataset.shortNameWarned){
+    field.dataset.shortNameWarned="1";
+    window.alert(label+" must contain at least 3 letters. Single-letter names are not accepted.");
+   }
+  }else{
+   field.setCustomValidity("");
+   delete field.dataset.shortNameWarned;
+  }
+ }
+ [first,middle,last].forEach(function(field){field.addEventListener("input",updateName);});
+ [[first,"First Name"],[last,"Last Name"]].forEach(function(pair){
+  const field=pair[0],label=pair[1];
+  field.addEventListener("input",function(){validate(field,label,false);updateName();});
+  field.addEventListener("blur",function(){validate(field,label,true);});
+ });
+ updateName();
+})();
+</script><script type="module" src="../apply.js?v=32"></script></body></html>
