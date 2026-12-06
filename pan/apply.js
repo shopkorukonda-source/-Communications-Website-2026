@@ -20,7 +20,7 @@ const slots=["applicant_photo","applicant_signature","dob_proof","aadhaar_front"
 const maxBytes=8*1024*1024;
 function moveTrailingInitialToMiddle(){
  const firstField=$("pan_first_name"),middleField=$("pan_middle_name");
- const match=firstField.value.trim().match(/^(.+?)\s+([\\p{L}])$/u);
+ const match=firstField.value.trim().match(/^(.+?)\s+([\p{L}])$/u);
  if(match){firstField.value=match[1].trim();middleField.value=[middleField.value.trim(),match[2]].filter(Boolean).join(" ");}
 }
 function buildAadhaarName(){
