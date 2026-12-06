@@ -105,32 +105,21 @@ function resetAadhaarNameCheck(){
 }
 for(const id of ["pan_first_name","pan_middle_name","pan_last_name"]){
  const field=$(id);
+ function validateNameField(showMessage){
+  let error="";
+  if(!hasOnlyLettersAndSpaces(field.value))error="Only English letters and spaces are allowed.";
+  else if(id!=="pan_middle_name"&&(!field.value.trim()||!hasValidNameWords(field.value)))error=(id==="pan_first_name"?"First Name":"Last Name")+" is required; every word must contain at least 3 letters.";
+  field.setCustomValidity(error);
+  if(error&&showMessage)field.reportValidity();
+  return !error;
+ }
  field.addEventListener("input",()=>{
-  const previous=$("applicant_name").value;
-    const next=buildAadhaarName();
-    if(previous!==next)resetAadhaarNameCheck();
-    middleField.focus();
-    middleField.setSelectionRange(middleField.value.length,middleField.value.length);
-    field.setCustomValidity("");
-    return;
-   }
-  }
   const previous=$("applicant_name").value;
   const next=buildAadhaarName();
   if(previous!==next)resetAadhaarNameCheck();
-  let error="";
-  if(!hasOnlyLettersAndSpaces(field.value))error="Only letters and spaces are allowed.";
-  else if(id!=="pan_middle_name"&&(!field.value.trim()||!hasValidNameWords(field.value)))error=(id==="pan_first_name"?"First Name":"Last Name")+" is required; every word must contain at least 3 letters.";
-  field.setCustomValidity(error);
-  if(error)field.reportValidity();
+  validateNameField(false);
  });
- field.addEventListener("blur",()=>{
-  let error="";
-  if(!hasOnlyLettersAndSpaces(field.value))error="Only letters and spaces are allowed.";
-  else if(id!=="pan_middle_name"&&(!field.value.trim()||!hasValidNameWords(field.value)))error=(id==="pan_first_name"?"First Name":"Last Name")+" is required; every word must contain at least 3 letters.";
-  field.setCustomValidity(error);
-  if(error)field.reportValidity();
- });
+ field.addEventListener("blur",()=>validateNameField(true));
 }
 
 function ageIsMinor(dob){if(!dob)return false;const d=new Date(dob+"T00:00:00"),now=new Date();const cut=new Date(now.getFullYear()-18,now.getMonth(),now.getDate());return d>cut;}
