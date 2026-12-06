@@ -1,0 +1,44 @@
+name: Staging website load test
+
+on:
+  workflow_dispatch:
+    inputs:
+      staging_url:
+        description: 'Staging URL only (must not be onlineslv.com)'
+        required: true
+        type: string
+      max_users:
+        description: 'Maximum concurrent virtual users'
+        required: true
+        type: choice
+        options:
+          - '25'
+          - '50'
+          - '100'
+
+permissions:
+  contents: read
+
+jobs:
+  k6-load-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Validate staging target
+        env:
+          TARGET_URL: ${{ inputs.staging_url }}
+        run: |
+          if [[ ! "$TARGET_URL" =~ ^https:// ]]; then
+            echo "Target must use HTTPS"; exit 1
+          fi
+          HOST="$(echo "$TARGET_URL" | sed -E 's#^https://([^/]+).*#\1#' | tr '[:upper:]' '[:lower:]')"
+          if [[ "$HOST" == "onlineslv.com" || "$HOST" == *.onlineslv.com ]]; then
+            echo "Refusing to load-test production domain"; exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: grafana/setup-k6-action@v1
+      - name: Run read-only page load test
+        env:
+          BASE_URL: ${{ inputs.staging_url }}
+          MAX_VUS: ${{ inputs.max_users }}
+        run: k6 run tests/load/website.js
