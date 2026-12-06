@@ -29,7 +29,7 @@ for(const id of ["pan_first_name","pan_middle_name","pan_last_name"]){
   const next=buildAadhaarName();
   if(previous!==next)resetAadhaarNameCheck();
   if(id==="pan_first_name"||id==="pan_last_name"){
-   const letters=(field.value.match(/\\p{L}/gu)||[]).length;
+   const letters=(field.value.match(/\p{L}/gu)||[]).length;
    if(field.value.trim()&&letters>0&&letters<3){
     field.setCustomValidity("Minimum 3 letters required for "+(id==="pan_first_name"?"First Name":"Last Name")+".");
     field.reportValidity();
@@ -40,7 +40,7 @@ for(const id of ["pan_first_name","pan_middle_name","pan_last_name"]){
  });
  field.addEventListener("blur",()=>{
   if(id==="pan_first_name"||id==="pan_last_name"){
-   const letters=(field.value.match(/\\p{L}/gu)||[]).length;
+   const letters=(field.value.match(/\p{L}/gu)||[]).length;
    if(field.value.trim()&&letters<3){
     field.setCustomValidity("Minimum 3 letters required for "+(id==="pan_first_name"?"First Name":"Last Name")+".");
     field.reportValidity();
