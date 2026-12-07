@@ -1796,12 +1796,14 @@ async function renderPersonalProfit(){
     return;
   }
   let settings=settingsResult.data||{starting_capital:0,starting_date:new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"})};
+  let hasStartingCapital=!!settingsResult.data;
   let entries=entriesResult.data||[];
   const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
   const fmt=v=>money(Number(v||0));
   const totalExpenses=row=>(Array.isArray(row.expenses)?row.expenses:[]).reduce((s,x)=>s+Number(x.amount||0),0);
   const isPoint=row=>row.evening_cash!==null&&row.evening_cash!==undefined&&row.next_morning_wallet!==null&&row.next_morning_wallet!==undefined;
   function calculate(){
+    if(!hasStartingCapital)return {};
     let previousTotal=Number(settings.starting_capital||0),previousDate=settings.starting_date||"1900-01-01",hasPoint=false,cumulativeAside=0;
     const output={};
     const sorted=[...entries].sort((a,b)=>a.business_date.localeCompare(b.business_date));
@@ -1856,7 +1858,7 @@ async function renderPersonalProfit(){
     }else{
       $("pp-kpi-profit").textContent="—";$("pp-kpi-profit").className="";
       $("pp-kpi-expenses").textContent="—";$("pp-kpi-setaside").textContent="—";
-      $("pp-kpi-caption").textContent="Enter both Cash and Wallet totals for a balance point to calculate profit.";
+      $("pp-kpi-caption").textContent="Save Starting Capital first, then enter both Cash and Wallet totals to calculate profit.";
     }
   }
   host.innerHTML=`
@@ -1900,7 +1902,7 @@ async function renderPersonalProfit(){
     if(capital===""||Number(capital)<0||!date){msg.textContent="Enter a valid starting capital and date.";return;}
     const {error}=await supabase.from("personal_profit_settings").upsert({owner_id:user.id,starting_capital:Number(capital),starting_date:date,updated_at:new Date().toISOString()},{onConflict:"owner_id"});
     if(error){msg.textContent="Save failed: "+error.message;return;}
-    settings={starting_capital:Number(capital),starting_date:date};msg.textContent="Starting capital saved.";renderHistory();
+    settings={starting_capital:Number(capital),starting_date:date};hasStartingCapital=true;msg.textContent="Starting capital saved.";renderHistory();
   };
   $("pp-save-entry").onclick=async()=>{
     const date=$("pp-date").value,msg=$("pp-entry-message");
