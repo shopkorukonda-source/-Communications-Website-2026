@@ -1779,28 +1779,27 @@ document.addEventListener("keydown",e=>{
 /* Personal Profit Manager — each signed-in admin owns a private record set. */
 async function renderPersonalProfit(){
   const host=$("other-view");
-  if(currentProfile?.role!=="admin"){
-    host.innerHTML='<div class="empty-panel"><h2>My Profit</h2><p>This personal finance module is available only in the Admin workspace.</p></div>';
-    return;
-  }
+  if(currentProfile?.role!=="admin"){host.innerHTML='<div class="empty-panel"><h2>My Profit</h2><p>Admin workspace only.</p></div>';return;}
   const {data:userData,error:userError}=await supabase.auth.getUser();
   const user=userData?.user;
-  if(userError||!user){host.innerHTML='<div class="empty-panel"><h2>My Profit</h2><p>Please sign in again to access your personal records.</p></div>';return;}
-  host.innerHTML='<div class="admin-module-head"><div><div class="eyebrow">PRIVATE · YOUR LOGIN ONLY</div><h2>Personal Profit Manager</h2><p>Record expenses every day. Enter evening cash and next-morning wallet total whenever convenient, including for earlier dates.</p></div></div><div class="personal-profit-loading">Loading your private records…</div>';
+  if(userError||!user){host.innerHTML='<div class="empty-panel"><h2>My Profit</h2><p>Please sign in again.</p></div>';return;}
+  host.innerHTML='<div class="admin-module-head"><div><div class="eyebrow">PRIVATE · YOUR LOGIN ONLY</div><h2>Personal Profit Manager</h2><p>Daily expenses, cash denomination count and separate wallet balances.</p></div></div><div class="personal-profit-loading">Loading…</div>';
   const [settingsResult,entriesResult]=await Promise.all([
     supabase.from("personal_profit_settings").select("starting_capital,starting_date").eq("owner_id",user.id).maybeSingle(),
-    supabase.from("personal_profit_entries").select("id,business_date,evening_cash,next_morning_wallet,profit_set_aside,expenses,notes").eq("owner_id",user.id).order("business_date",{ascending:true})
+    supabase.from("personal_profit_entries").select("id,business_date,evening_cash,next_morning_wallet,cash_denominations,wallet_balances,profit_set_aside,expenses,notes").eq("owner_id",user.id).order("business_date",{ascending:true})
   ]);
-  if(settingsResult.error||entriesResult.error){
-    host.querySelector(".personal-profit-loading").textContent="Unable to load your records: "+(settingsResult.error||entriesResult.error).message;
-    return;
-  }
+  if(settingsResult.error||entriesResult.error){host.querySelector(".personal-profit-loading").textContent="Unable to load: "+(settingsResult.error||entriesResult.error).message;return;}
   let settings=settingsResult.data||{starting_capital:0,starting_date:new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"})};
   let hasStartingCapital=!!settingsResult.data;
   let entries=entriesResult.data||[];
   const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
+  const denominations=[500,200,100,50,20,10,5,2,1];
   const fmt=v=>money(Number(v||0));
   const totalExpenses=row=>(Array.isArray(row.expenses)?row.expenses:[]).reduce((s,x)=>s+Number(x.amount||0),0);
+  const cashTotal=counts=>denominations.reduce((sum,d)=>sum+d*Math.max(0,Number(counts?.[String(d)]||0)),0);
+  const walletTotal=wallets=>(Array.isArray(wallets)?wallets:[]).reduce((sum,w)=>sum+Math.max(0,Number(w.amount||0)),0);
+  const rowWallets=row=>Array.isArray(row.wallet_balances)&&row.wallet_balances.length?row.wallet_balances:(row.next_morning_wallet!=null?[{name:"Existing Wallet Total",amount:row.next_morning_wallet}]:[]);
+  const rowCash=row=>row.cash_denominations?cashTotal(row.cash_denominations):Number(row.evening_cash||0);
   const isPoint=row=>row.evening_cash!==null&&row.evening_cash!==undefined&&row.next_morning_wallet!==null&&row.next_morning_wallet!==undefined;
   function calculate(){
     if(!hasStartingCapital)return {};
@@ -1812,7 +1811,7 @@ async function renderPersonalProfit(){
       const expenses=period.reduce((s,row)=>s+totalExpenses(row),0);
       const alreadyAside=period.reduce((s,row)=>s+Number(row.profit_set_aside||0),0);
       cumulativeAside+=alreadyAside;
-      const currentTotal=Number(point.evening_cash)+Number(point.next_morning_wallet)+cumulativeAside;
+      const currentTotal=rowCash(point)+walletTotal(rowWallets(point))+cumulativeAside;
       const profit=currentTotal-previousTotal+expenses;
       output[point.business_date]={profit,expenses,alreadyAside,remaining:Math.max(0,profit-alreadyAside),total:currentTotal};
       previousTotal=currentTotal;previousDate=point.business_date;hasPoint=true;
@@ -1821,81 +1820,71 @@ async function renderPersonalProfit(){
   }
   function expenseRow(name="",amount=""){
     const row=document.createElement("div");row.className="personal-profit-expense-row";
-    row.innerHTML='<input class="pp-exp-name" maxlength="100" placeholder="ఖర్చు పేరు" value="'+escapeHtml(name)+'"><input class="pp-exp-amount" type="number" min="0" step="0.01" placeholder="₹ మొత్తం" value="'+(amount===""?"":Number(amount))+'"><button type="button" class="pp-remove" aria-label="Remove expense">×</button>';
-    row.querySelector(".pp-remove").onclick=()=>row.remove();
-    $("pp-expenses").appendChild(row);
+    row.innerHTML='<input class="pp-exp-name" maxlength="100" placeholder="ఖర్చు పేరు" value="'+escapeHtml(name)+'"><input class="pp-exp-amount" type="number" min="0" step="0.01" placeholder="₹ మొత్తం" value="'+(amount===""?"":Number(amount))+'"><button type="button" class="pp-remove">×</button>';
+    row.querySelector(".pp-remove").onclick=()=>row.remove();$("pp-expenses").appendChild(row);
+  }
+  function denominationRow(d,count=0){
+    const row=document.createElement("label");row.className="pp-denom-row";
+    row.innerHTML='<span>₹'+d+'</span><input class="pp-denom-count" data-denom="'+d+'" type="number" min="0" step="1" inputmode="numeric" value="'+Math.max(0,Number(count)||0)+'"><b class="pp-denom-subtotal">'+fmt(d*Math.max(0,Number(count)||0))+'</b>';
+    row.querySelector("input").addEventListener("input",updateCashTotal);$("pp-denominations").appendChild(row);
+  }
+  function updateCashTotal(){
+    const counts={};
+    $("pp-denominations").querySelectorAll("[data-denom]").forEach(input=>{
+      const n=Math.max(0,Math.floor(Number(input.value)||0));counts[input.dataset.denom]=n;
+      input.closest(".pp-denom-row").querySelector(".pp-denom-subtotal").textContent=fmt(Number(input.dataset.denom)*n);
+    });
+    $("pp-cash-total").textContent=fmt(cashTotal(counts));
+  }
+  function walletRow(name="",amount=""){
+    const row=document.createElement("div");row.className="personal-profit-wallet-row";
+    row.innerHTML='<input class="pp-wallet-name" maxlength="80" placeholder="Wallet name (SBI, Axis, PayNearby…)" value="'+escapeHtml(name)+'"><input class="pp-wallet-amount" type="number" min="0" step="0.01" placeholder="₹ Balance" value="'+(amount===""?"":Number(amount))+'"><button type="button" class="pp-remove-wallet">×</button>';
+    row.querySelector(".pp-wallet-amount").addEventListener("input",updateWalletTotal);
+    row.querySelector(".pp-remove-wallet").onclick=()=>{row.remove();updateWalletTotal();};
+    $("pp-wallet-rows").appendChild(row);
+  }
+  function updateWalletTotal(){
+    const total=[...$("pp-wallet-rows").querySelectorAll(".pp-wallet-amount")].reduce((sum,input)=>sum+Math.max(0,Number(input.value)||0),0);
+    $("pp-wallet-total").textContent=fmt(total);
   }
   function showDate(date){
     const row=entries.find(x=>x.business_date===date);
-    $("pp-expenses").innerHTML="";
+    $("pp-expenses").innerHTML="";$("pp-denominations").innerHTML="";$("pp-wallet-rows").innerHTML="";
     if(row){
       (Array.isArray(row.expenses)?row.expenses:[]).forEach(x=>expenseRow(x.name||"",x.amount??""));
-      $("pp-cash").value=row.evening_cash??"";
-      $("pp-wallet").value=row.next_morning_wallet??"";
-      $("pp-aside").value=Number(row.profit_set_aside||0)||"";
-      $("pp-notes").value=row.notes||"";
+      const counts=row.cash_denominations||{};denominations.forEach(d=>denominationRow(d,counts[String(d)]||0));
+      const wallets=Array.isArray(row.wallet_balances)&&row.wallet_balances.length?row.wallet_balances:(row.next_morning_wallet!=null?[{name:"Existing Wallet Total",amount:row.next_morning_wallet}]:[]);
+      wallets.forEach(w=>walletRow(w.name||"",w.amount??""));
+      $("pp-legacy-cash-note").textContent=!row.cash_denominations&&Number(row.evening_cash||0)>0?"Previously saved cash total: "+fmt(row.evening_cash)+". Enter denomination counts to replace it.":"";
+      $("pp-aside").value=Number(row.profit_set_aside||0)||"";$("pp-notes").value=row.notes||"";
     }else{
-      $("pp-cash").value="";$("pp-wallet").value="";$("pp-aside").value="";$("pp-notes").value="";
-      expenseRow();
+      denominations.forEach(d=>denominationRow(d,0));walletRow();
+      $("pp-legacy-cash-note").textContent="";$("pp-aside").value="";$("pp-notes").value="";
     }
+    updateCashTotal();updateWalletTotal();
   }
   function renderHistory(){
-    const results=calculate();
-    const rows=[...entries].sort((a,b)=>b.business_date.localeCompare(a.business_date));
+    const results=calculate(),rows=[...entries].sort((a,b)=>b.business_date.localeCompare(a.business_date));
     $("pp-history").innerHTML=rows.length?rows.map(row=>{
-      const r=results[row.business_date];
-      return '<tr><td>'+row.business_date+'</td><td>'+fmt(totalExpenses(row))+'</td><td>'+(row.evening_cash==null?"—":fmt(row.evening_cash))+'</td><td>'+(row.next_morning_wallet==null?"—":fmt(row.next_morning_wallet))+'</td><td>'+(r?'<b class="'+(r.profit<0?"negative":"green")+'">'+fmt(r.profit)+'</b>':'Pending')+'</td><td><button type="button" class="secondary-btn pp-edit" data-date="'+row.business_date+'">Edit</button></td></tr>';
+      const r=results[row.business_date],wallets=Array.isArray(row.wallet_balances)&&row.wallet_balances.length?row.wallet_balances:(row.next_morning_wallet!=null?[{amount:row.next_morning_wallet}]:[]);
+      return '<tr><td>'+row.business_date+'</td><td>'+fmt(totalExpenses(row))+'</td><td>'+fmt(rowCash(row))+'</td><td>'+fmt(walletTotal(wallets))+'</td><td>'+(r?'<b class="'+(r.profit<0?"negative":"green")+'">'+fmt(r.profit)+'</b>':'Pending')+'</td><td><button type="button" class="secondary-btn pp-edit" data-date="'+row.business_date+'">Edit</button></td></tr>';
     }).join(""):'<tr><td colspan="6" class="pp-empty">No personal entries yet.</td></tr>';
-    $("pp-history").querySelectorAll(".pp-edit").forEach(button=>button.onclick=()=>{ $("pp-date").value=button.dataset.date;showDate(button.dataset.date);$("pp-entry-card").scrollIntoView({behavior:"smooth",block:"start"});});
+    $("pp-history").querySelectorAll(".pp-edit").forEach(button=>button.onclick=()=>{$("pp-date").value=button.dataset.date;showDate(button.dataset.date);$("pp-entry-card").scrollIntoView({behavior:"smooth",block:"start"});});
     const vals=Object.entries(results).sort((a,b)=>b[0].localeCompare(a[0]));
-    if(vals.length){
-      const [date,r]=vals[0];
-      $("pp-kpi-profit").textContent=fmt(r.profit);
-      $("pp-kpi-profit").className=r.profit<0?"negative":"green";
-      $("pp-kpi-expenses").textContent=fmt(r.expenses);
-      $("pp-kpi-setaside").textContent=fmt(r.remaining);
-      $("pp-kpi-caption").textContent="Latest completed balance point: "+date;
-    }else{
-      $("pp-kpi-profit").textContent="—";$("pp-kpi-profit").className="";
-      $("pp-kpi-expenses").textContent="—";$("pp-kpi-setaside").textContent="—";
-      $("pp-kpi-caption").textContent="Save Starting Capital first, then enter both Cash and Wallet totals to calculate profit.";
-    }
+    if(vals.length){const [date,r]=vals[0];$("pp-kpi-profit").textContent=fmt(r.profit);$("pp-kpi-profit").className=r.profit<0?"negative":"green";$("pp-kpi-expenses").textContent=fmt(r.expenses);$("pp-kpi-setaside").textContent=fmt(r.remaining);$("pp-kpi-caption").textContent="Latest completed balance point: "+date;}
+    else{$("pp-kpi-profit").textContent="—";$("pp-kpi-profit").className="";$("pp-kpi-expenses").textContent="—";$("pp-kpi-setaside").textContent="—";$("pp-kpi-caption").textContent="Save Starting Capital first, then enter cash counts and wallet balances.";}
   }
-  host.innerHTML=`
-    <div class="admin-module-head"><div><div class="eyebrow">PRIVATE · YOUR LOGIN ONLY</div><h2>Personal Profit Manager</h2><p>Record expenses daily. Add evening cash and next-morning wallet totals whenever you can; you can edit any old date.</p></div></div>
-    <div class="personal-profit-kpis">
-      <article><small>Latest period profit / loss</small><strong id="pp-kpi-profit">—</strong><span id="pp-kpi-caption">Awaiting balance point</span></article>
-      <article><small>Expenses in latest period</small><strong id="pp-kpi-expenses">—</strong><span>Combined expenses across entered dates</span></article>
-      <article><small>Still to set aside</small><strong id="pp-kpi-setaside">—</strong><span>After amounts already set aside</span></article>
-    </div>
-    <section class="admin-editor personal-profit-card">
-      <div class="personal-profit-section-title"><div><h3>Starting Capital</h3><p>Your initial business capital for this tracker</p></div></div>
-      <div class="personal-profit-fields">
-        <label>Starting Capital (₹)<input id="pp-capital" type="number" min="0" step="0.01" value="${Number(settings.starting_capital||0)}"></label>
-        <label>Starting Date<input id="pp-start-date" type="date" value="${escapeHtml(settings.starting_date||today)}"></label>
-      </div>
-      <button type="button" class="primary-btn pp-save-capital" id="pp-save-capital">Save Starting Capital</button><div class="pp-message" id="pp-capital-message" role="status"></div>
-    </section>
-    <section class="admin-editor personal-profit-card" id="pp-entry-card">
-      <div class="personal-profit-section-title"><div><h3>Daily Entry</h3><p>Choose an old or current business date. Expenses can be entered without a balance update.</p></div></div>
-      <label class="pp-date-label">Business Date<input id="pp-date" type="date" value="${today}"></label>
-      <div class="pp-expense-heading"><b>Expenses for this date</b><button type="button" class="secondary-btn" id="pp-add-expense">+ Add expense</button></div>
-      <div id="pp-expenses"></div>
-      <div class="personal-profit-fields">
-        <label>Evening Cash (₹)<input id="pp-cash" type="number" min="0" step="0.01" placeholder="Enter when available"></label>
-        <label>Next Morning Wallet Total (₹)<input id="pp-wallet" type="number" min="0" step="0.01" placeholder="Enter when available"></label>
-        <label>Profit already kept aside (₹)<input id="pp-aside" type="number" min="0" step="0.01" placeholder="Optional"></label>
-        <label>Notes (optional)<input id="pp-notes" maxlength="500" placeholder="Short note"></label>
-      </div>
-      <p class="personal-profit-hint">Wallet total అంటే Cash Wallet మినహా మిగిలిన wallets మొత్తం. Cash + Wallet రెండూ నమోదు చేసినప్పుడు మాత్రమే ఆ తేదీ Balance Point అవుతుంది. Profit ఇప్పటికే బయట పెట్టి ఉంటే దాన్ని “already kept aside” లో నమోదు చేయండి.</p>
-      <div class="actions"><button type="button" class="primary-btn" id="pp-save-entry">Save this date</button><button type="button" class="secondary-btn" id="pp-clear-entry">Clear form</button></div>
-      <div class="pp-message" id="pp-entry-message" role="status"></div>
-    </section>
-    <section class="admin-table-wrap personal-profit-card">
-      <div class="admin-table-head"><div><h3>My Date-wise History</h3><p>Old entries can be edited; calculations refresh automatically.</p></div></div>
-      <div class="table-scroll"><table><thead><tr><th>Date</th><th>Expenses</th><th>Evening Cash</th><th>Next Morning Wallets</th><th>Period Profit / Loss</th><th>Action</th></tr></thead><tbody id="pp-history"></tbody></table></div>
-    </section>`;
-  $("pp-add-expense").onclick=()=>expenseRow();
+  host.innerHTML='<div class="admin-module-head"><div><div class="eyebrow">PRIVATE · YOUR LOGIN ONLY</div><h2>Personal Profit Manager</h2><p>Daily expenses, cash denomination count and separate wallet balances.</p></div></div>'+
+    '<div class="personal-profit-kpis"><article><small>Latest period profit / loss</small><strong id="pp-kpi-profit">—</strong><span id="pp-kpi-caption">Awaiting balance point</span></article><article><small>Expenses in latest period</small><strong id="pp-kpi-expenses">—</strong><span>Combined expenses</span></article><article><small>Still to set aside</small><strong id="pp-kpi-setaside">—</strong><span>After amounts already set aside</span></article></div>'+
+    '<section class="admin-editor personal-profit-card"><div class="personal-profit-section-title"><div><h3>Starting Capital</h3><p>Your initial business capital</p></div></div><div class="personal-profit-fields"><label>Starting Capital (₹)<input id="pp-capital" type="number" min="0" step="0.01" value="'+Number(settings.starting_capital||0)+'"></label><label>Starting Date<input id="pp-start-date" type="date" value="'+escapeHtml(settings.starting_date||today)+'"></label></div><button type="button" class="primary-btn pp-save-capital" id="pp-save-capital">Save Starting Capital</button><div class="pp-message" id="pp-capital-message" role="status"></div></section>'+
+    '<section class="admin-editor personal-profit-card" id="pp-entry-card"><div class="personal-profit-section-title"><div><h3>Daily Entry</h3><p>Choose any date. Old entries can be edited.</p></div></div><label class="pp-date-label">Business Date<input id="pp-date" type="date" value="'+today+'"></label>'+
+    '<div class="pp-expense-heading"><b>Cash Denomination Count</b><span class="pp-total-chip">Cash Total: <strong id="pp-cash-total">₹0.00</strong></span></div><div class="pp-denom-grid" id="pp-denominations"></div><p class="personal-profit-hint" id="pp-legacy-cash-note"></p>'+
+    '<div class="pp-expense-heading"><b>Daily Wallet Balances</b><button type="button" class="secondary-btn" id="pp-add-wallet">+ Add Wallet</button></div><div id="pp-wallet-rows"></div><div class="pp-wallet-total-line">All Wallets Total: <strong id="pp-wallet-total">₹0.00</strong></div>'+
+    '<div class="pp-expense-heading"><b>Expenses for this date</b><button type="button" class="secondary-btn" id="pp-add-expense">+ Add expense</button></div><div id="pp-expenses"></div>'+
+    '<div class="personal-profit-fields"><label>Profit already kept aside (₹)<input id="pp-aside" type="number" min="0" step="0.01" placeholder="Optional"></label><label>Notes (optional)<input id="pp-notes" maxlength="500" placeholder="Short note"></label></div>'+
+    '<p class="personal-profit-hint">Cash total is calculated from denomination counts. Wallet total is the sum of all wallet rows. Both totals are saved for the selected date.</p><div class="actions"><button type="button" class="primary-btn" id="pp-save-entry">Save this date</button><button type="button" class="secondary-btn" id="pp-clear-entry">Clear form</button></div><div class="pp-message" id="pp-entry-message" role="status"></div></section>'+
+    '<section class="admin-table-wrap personal-profit-card"><div class="admin-table-head"><div><h3>My Date-wise History</h3><p>Old entries can be edited.</p></div></div><div class="table-scroll"><table><thead><tr><th>Date</th><th>Expenses</th><th>Cash Count</th><th>Wallet Total</th><th>Period Profit / Loss</th><th>Action</th></tr></thead><tbody id="pp-history"></tbody></table></div></section>';
+  $("pp-add-expense").onclick=()=>expenseRow();$("pp-add-wallet").onclick=()=>walletRow();
   $("pp-date").onchange=()=>showDate($("pp-date").value);
   $("pp-save-capital").onclick=async()=>{
     const capital=$("pp-capital").value,date=$("pp-start-date").value,msg=$("pp-capital-message");
@@ -1905,18 +1894,21 @@ async function renderPersonalProfit(){
     settings={starting_capital:Number(capital),starting_date:date};hasStartingCapital=true;msg.textContent="Starting capital saved.";renderHistory();
   };
   $("pp-save-entry").onclick=async()=>{
-    const date=$("pp-date").value,msg=$("pp-entry-message");
-    if(!date){msg.textContent="Choose a business date.";return;}
+    const date=$("pp-date").value,msg=$("pp-entry-message");if(!date){msg.textContent="Choose a business date.";return;}
     const expenses=[...$("pp-expenses").querySelectorAll(".personal-profit-expense-row")].map(row=>({name:row.querySelector(".pp-exp-name").value.trim()||"Expense",amount:Number(row.querySelector(".pp-exp-amount").value||0)}));
-    if(expenses.some(x=>!Number.isFinite(x.amount)||x.amount<0)){msg.textContent="Check expense amounts; negative values are not allowed.";return;}
-    const cash=$("pp-cash").value,wallet=$("pp-wallet").value,aside=$("pp-aside").value;
-    if((cash!==""&&Number(cash)<0)||(wallet!==""&&Number(wallet)<0)||(aside!==""&&Number(aside)<0)){msg.textContent="Amounts cannot be negative.";return;}
-    const payload={owner_id:user.id,business_date:date,evening_cash:cash===""?null:Number(cash),next_morning_wallet:wallet===""?null:Number(wallet),profit_set_aside:aside===""?0:Number(aside),expenses:expenses.filter(x=>x.amount>0||x.name!=="Expense"),notes:$("pp-notes").value.trim()||null,updated_at:new Date().toISOString()};
+    if(expenses.some(x=>!Number.isFinite(x.amount)||x.amount<0)){msg.textContent="Check expense amounts.";return;}
+    const cashDenominations={};
+    for(const input of $("pp-denominations").querySelectorAll("[data-denom]")){const value=Number(input.value||0);if(!Number.isInteger(value)||value<0){msg.textContent="Denomination counts must be whole numbers, zero or more.";return;}cashDenominations[input.dataset.denom]=value;}
+    const wallets=[...$("pp-wallet-rows").querySelectorAll(".personal-profit-wallet-row")].map(row=>({name:row.querySelector(".pp-wallet-name").value.trim(),amount:row.querySelector(".pp-wallet-amount").value===""?0:Number(row.querySelector(".pp-wallet-amount").value)})).filter(w=>w.name||w.amount>0);
+    if(wallets.some(w=>!w.name||!Number.isFinite(w.amount)||w.amount<0)){msg.textContent="Enter a wallet name and a valid non-negative balance.";return;}
+    const aside=$("pp-aside").value;if(aside!==""&&Number(aside)<0){msg.textContent="Profit kept aside cannot be negative.";return;}
+    const totalCash=cashTotal(cashDenominations),totalWallets=walletTotal(wallets);
+    const payload={owner_id:user.id,business_date:date,evening_cash:totalCash,next_morning_wallet:totalWallets,cash_denominations:cashDenominations,wallet_balances:wallets,profit_set_aside:aside===""?0:Number(aside),expenses:expenses.filter(x=>x.amount>0||x.name!=="Expense"),notes:$("pp-notes").value.trim()||null,updated_at:new Date().toISOString()};
     const {error}=await supabase.from("personal_profit_entries").upsert(payload,{onConflict:"owner_id,business_date"});
     if(error){msg.textContent="Save failed: "+error.message;return;}
-    const {data:updated,error:reloadError}=await supabase.from("personal_profit_entries").select("id,business_date,evening_cash,next_morning_wallet,profit_set_aside,expenses,notes").eq("owner_id",user.id).order("business_date",{ascending:true});
+    const {data:updated,error:reloadError}=await supabase.from("personal_profit_entries").select("id,business_date,evening_cash,next_morning_wallet,cash_denominations,wallet_balances,profit_set_aside,expenses,notes").eq("owner_id",user.id).order("business_date",{ascending:true});
     if(reloadError){msg.textContent="Saved, but refresh failed: "+reloadError.message;return;}
-    entries=updated||[];msg.textContent="Saved. Profit calculations updated.";renderHistory();
+    entries=updated||[];msg.textContent="Saved. Cash and wallet totals recalculated.";renderHistory();
   };
   $("pp-clear-entry").onclick=()=>{showDate($("pp-date").value);$("pp-entry-message").textContent="";};
   showDate(today);renderHistory();
