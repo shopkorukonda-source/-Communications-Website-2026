@@ -662,3 +662,24 @@ body{background:radial-gradient(ellipse at 8% 0%,#fbf8f0 0,transparent 36%),var(
  font-size:12px!important;line-height:1.25!important;border-radius:7px!important;
 }
 #employee-shift-controls .shift-control-message{font-size:10px!important;min-height:0!important;width:100%!important}
+
+
+/* Compact personal profit tracker module */
+.personal-profit-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.personal-profit-kpis article{display:flex;flex-direction:column;gap:7px;padding:16px;background:#fff;border:1px solid #e3ebf1;border-radius:12px;min-width:0}
+.personal-profit-kpis small{font-size:11px;color:#66798a}.personal-profit-kpis strong{font-size:22px;color:#172b3d}.personal-profit-kpis span{font-size:10px;color:#718496}
+.personal-profit-card{margin:14px 0;padding:18px}
+.personal-profit-section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.personal-profit-section-title h3{margin:0 0 5px;font-size:16px}.personal-profit-section-title p,.admin-table-head p{margin:0;color:#718496;font-size:11px}
+.personal-profit-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.personal-profit-fields label,.pp-date-label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#29465d}
+.personal-profit-fields input,.pp-date-label input,.personal-profit-expense-row input{width:100%;min-width:0;border:1px solid #d6e1e9;border-radius:8px;padding:11px;background:#fff;color:#172b3d}
+.pp-save-capital{max-width:230px!important;margin-top:12px!important}
+.pp-expense-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 10px;font-size:12px}
+.personal-profit-expense-row{display:grid;grid-template-columns:minmax(0,1fr) 150px 36px;gap:8px;margin:8px 0}
+.personal-profit-expense-row button{border:1px solid #f1c7c2;background:#fff0f0;color:#b42318;border-radius:8px}
+.personal-profit-hint{font-size:11px;line-height:1.55;color:#66798a;background:#f3f8fb;border-radius:8px;padding:10px;margin:12px 0}
+.pp-message{min-height:18px;font-size:11px;color:#18794e;margin-top:8px}
+.pp-empty{text-align:center;color:#718496;padding:18px}
+.personal-profit-card .table-scroll{overflow:auto}
+@media(max-width:700px){.personal-profit-kpis{grid-template-columns:1fr 1fr}.personal-profit-fields{grid-template-columns:1fr}.personal-profit-expense-row{grid-template-columns:minmax(0,1fr) 105px 34px}.personal-profit-card{padding:13px}.personal-profit-kpis strong{font-size:18px}}
