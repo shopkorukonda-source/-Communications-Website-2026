@@ -1852,14 +1852,14 @@ async function renderPersonalProfit(){
     $("pp-expenses").innerHTML="";$("pp-denominations").innerHTML="";$("pp-wallet-rows").innerHTML="";
     if(row){
       (Array.isArray(row.expenses)?row.expenses:[]).forEach(x=>expenseRow(x.name||"",x.amount??""));
-      const counts=row.cash_denominations||{};denominations.forEach(d=>denominationRow(d,counts[String(d)]||0));
+      const counts=row.cash_denominations||{};denominations.forEach(d=>denominationRow(d,counts[String(d)]||0));$("pp-cash-counted").checked=row.evening_cash!==null&&row.evening_cash!==undefined;
       const wallets=Array.isArray(row.wallet_balances)&&row.wallet_balances.length?row.wallet_balances:(row.next_morning_wallet!=null?[{name:"Existing Wallet Total",amount:row.next_morning_wallet}]:[]);
       wallets.forEach(w=>walletRow(w.name||"",w.amount??""));
       $("pp-legacy-cash-note").textContent=!row.cash_denominations&&Number(row.evening_cash||0)>0?"Previously saved cash total: "+fmt(row.evening_cash)+". Enter denomination counts to replace it.":"";
       $("pp-aside").value=Number(row.profit_set_aside||0)||"";$("pp-notes").value=row.notes||"";
     }else{
       denominations.forEach(d=>denominationRow(d,0));walletRow();
-      $("pp-legacy-cash-note").textContent="";$("pp-aside").value="";$("pp-notes").value="";
+      $("pp-legacy-cash-note").textContent="";$("pp-cash-counted").checked=false;$("pp-aside").value="";$("pp-notes").value="";
     }
     updateCashTotal();updateWalletTotal();
   }
@@ -1878,7 +1878,7 @@ async function renderPersonalProfit(){
     '<div class="personal-profit-kpis"><article><small>Latest period profit / loss</small><strong id="pp-kpi-profit">—</strong><span id="pp-kpi-caption">Awaiting balance point</span></article><article><small>Expenses in latest period</small><strong id="pp-kpi-expenses">—</strong><span>Combined expenses</span></article><article><small>Still to set aside</small><strong id="pp-kpi-setaside">—</strong><span>After amounts already set aside</span></article></div>'+
     '<section class="admin-editor personal-profit-card"><div class="personal-profit-section-title"><div><h3>Starting Capital</h3><p>Your initial business capital</p></div></div><div class="personal-profit-fields"><label>Starting Capital (₹)<input id="pp-capital" type="number" min="0" step="0.01" value="'+Number(settings.starting_capital||0)+'"></label><label>Starting Date<input id="pp-start-date" type="date" value="'+escapeHtml(settings.starting_date||today)+'"></label></div><button type="button" class="primary-btn pp-save-capital" id="pp-save-capital">Save Starting Capital</button><div class="pp-message" id="pp-capital-message" role="status"></div></section>'+
     '<section class="admin-editor personal-profit-card" id="pp-entry-card"><div class="personal-profit-section-title"><div><h3>Daily Entry</h3><p>Choose any date. Old entries can be edited.</p></div></div><label class="pp-date-label">Business Date<input id="pp-date" type="date" value="'+today+'"></label>'+
-    '<div class="pp-expense-heading"><b>Cash Denomination Count</b><span class="pp-total-chip">Cash Total: <strong id="pp-cash-total">₹0.00</strong></span></div><div class="pp-denom-grid" id="pp-denominations"></div><p class="personal-profit-hint" id="pp-legacy-cash-note"></p>'+
+    '<div class="pp-expense-heading"><b>Cash Denomination Count</b><span class="pp-total-chip">Cash Total: <strong id="pp-cash-total">₹0.00</strong></span></div><div class="pp-denom-grid" id="pp-denominations"></div><label class="pp-cash-confirm"><input id="pp-cash-counted" type="checkbox"> Cash count completed (tick even if cash is ₹0)</label><p class="personal-profit-hint" id="pp-legacy-cash-note"></p>'+
     '<div class="pp-expense-heading"><b>Daily Wallet Balances</b><button type="button" class="secondary-btn" id="pp-add-wallet">+ Add Wallet</button></div><div id="pp-wallet-rows"></div><div class="pp-wallet-total-line">All Wallets Total: <strong id="pp-wallet-total">₹0.00</strong></div>'+
     '<div class="pp-expense-heading"><b>Expenses for this date</b><button type="button" class="secondary-btn" id="pp-add-expense">+ Add expense</button></div><div id="pp-expenses"></div>'+
     '<div class="personal-profit-fields"><label>Profit already kept aside (₹)<input id="pp-aside" type="number" min="0" step="0.01" placeholder="Optional"></label><label>Notes (optional)<input id="pp-notes" maxlength="500" placeholder="Short note"></label></div>'+
@@ -1902,8 +1902,8 @@ async function renderPersonalProfit(){
     const wallets=[...$("pp-wallet-rows").querySelectorAll(".personal-profit-wallet-row")].map(row=>({name:row.querySelector(".pp-wallet-name").value.trim(),amount:row.querySelector(".pp-wallet-amount").value===""?0:Number(row.querySelector(".pp-wallet-amount").value)})).filter(w=>w.name||w.amount>0);
     if(wallets.some(w=>!w.name||!Number.isFinite(w.amount)||w.amount<0)){msg.textContent="Enter a wallet name and a valid non-negative balance.";return;}
     const aside=$("pp-aside").value;if(aside!==""&&Number(aside)<0){msg.textContent="Profit kept aside cannot be negative.";return;}
-    const totalCash=cashTotal(cashDenominations),totalWallets=walletTotal(wallets);
-    const payload={owner_id:user.id,business_date:date,evening_cash:totalCash,next_morning_wallet:totalWallets,cash_denominations:cashDenominations,wallet_balances:wallets,profit_set_aside:aside===""?0:Number(aside),expenses:expenses.filter(x=>x.amount>0||x.name!=="Expense"),notes:$("pp-notes").value.trim()||null,updated_at:new Date().toISOString()};
+    const totalCash=cashTotal(cashDenominations),totalWallets=walletTotal(wallets),cashCounted=$("pp-cash-counted").checked;
+    const payload={owner_id:user.id,business_date:date,evening_cash:cashCounted?totalCash:null,next_morning_wallet:wallets.length?totalWallets:null,cash_denominations:cashCounted?cashDenominations:null,wallet_balances:wallets,profit_set_aside:aside===""?0:Number(aside),expenses:expenses.filter(x=>x.amount>0||x.name!=="Expense"),notes:$("pp-notes").value.trim()||null,updated_at:new Date().toISOString()};
     const {error}=await supabase.from("personal_profit_entries").upsert(payload,{onConflict:"owner_id,business_date"});
     if(error){msg.textContent="Save failed: "+error.message;return;}
     const {data:updated,error:reloadError}=await supabase.from("personal_profit_entries").select("id,business_date,evening_cash,next_morning_wallet,cash_denominations,wallet_balances,profit_set_aside,expenses,notes").eq("owner_id",user.id).order("business_date",{ascending:true});
