@@ -683,3 +683,16 @@ body{background:radial-gradient(ellipse at 8% 0%,#fbf8f0 0,transparent 36%),var(
 .pp-empty{text-align:center;color:#718496;padding:18px}
 .personal-profit-card .table-scroll{overflow:auto}
 @media(max-width:700px){.personal-profit-kpis{grid-template-columns:1fr 1fr}.personal-profit-fields{grid-template-columns:1fr}.personal-profit-expense-row{grid-template-columns:minmax(0,1fr) 105px 34px}.personal-profit-card{padding:13px}.personal-profit-kpis strong{font-size:18px}}
+
+
+/* Cash denomination and multiple wallet balance controls */
+.pp-denom-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+.pp-denom-row{display:grid;grid-template-columns:48px minmax(55px,1fr) minmax(62px,auto);align-items:center;gap:7px;padding:8px;border:1px solid #e1e8ed;border-radius:8px;background:#fff;font-size:12px}
+.pp-denom-row span{font-weight:800;color:#29465d}.pp-denom-row input,.personal-profit-wallet-row input{min-width:0;width:100%;border:1px solid #d6e1e9;border-radius:7px;padding:8px;background:#fff;color:#172b3d}
+.pp-denom-row b{text-align:right;font-size:11px;color:#526b7e}
+.pp-total-chip{font-size:11px;background:#edf7f1;color:#246b48;padding:7px 10px;border-radius:20px}
+.pp-total-chip strong,.pp-wallet-total-line strong{font-size:13px}
+.personal-profit-wallet-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,160px) 34px;gap:8px;margin:8px 0}
+.pp-remove-wallet{border:1px solid #f1c7c2;background:#fff0f0;color:#b42318;border-radius:8px}
+.pp-wallet-total-line{display:flex;justify-content:flex-end;gap:8px;align-items:center;padding:9px 4px 14px;font-size:12px;color:#29465d}
+@media(max-width:700px){.pp-denom-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.personal-profit-wallet-row{grid-template-columns:minmax(0,1fr) 105px 34px}.pp-denom-row{grid-template-columns:40px minmax(42px,1fr) minmax(50px,auto);gap:5px;padding:6px}.pp-denom-row b{font-size:10px}}
