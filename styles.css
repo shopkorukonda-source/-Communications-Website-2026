@@ -705,3 +705,17 @@ body{background:radial-gradient(ellipse at 8% 0%,#fbf8f0 0,transparent 36%),var(
 .pp-save-check,.op-save-check{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;background:#dcfce7;color:#15803d;font-size:17px;font-weight:800;animation:slv-check-pop .42s cubic-bezier(.2,.9,.3,1.4)}
 @keyframes slv-check-pop{0%{transform:scale(.25) rotate(-35deg);opacity:0}75%{transform:scale(1.18);opacity:1}100%{transform:scale(1);opacity:1}}
 @keyframes slv-save-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+
+/* Live Personal Profit Manager balance preview */
+.pp-live-preview{margin:16px 0;padding:16px;border:1px solid #dce8e2;border-radius:12px;background:#f7fbf8}
+.pp-live-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.pp-live-head h3{margin:0 0 5px;font-size:15px;color:#183b2c}
+.pp-live-head p{margin:0;font-size:11px;color:#66798a}
+#pp-live-status{font-size:10px;color:#587565;text-align:right;max-width:260px}
+.pp-live-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.pp-live-grid>div{display:flex;flex-direction:column;gap:5px;padding:11px;background:#fff;border:1px solid #e3ece6;border-radius:9px;min-width:0}
+.pp-live-grid small{font-size:10px;color:#66798a}
+.pp-live-grid strong{font-size:16px;color:#193b2d;overflow-wrap:anywhere}
+.pp-live-grid strong.negative{color:#b42318}.pp-live-grid strong.green{color:#16834b}
+@media(max-width:700px){.pp-live-head{flex-direction:column}.pp-live-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#pp-live-status{text-align:left}}
