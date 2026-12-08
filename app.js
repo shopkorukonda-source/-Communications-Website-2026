@@ -1795,6 +1795,9 @@ async function renderPersonalProfit(){
   let entries=entriesResult.data||[];
   let savedWallets=walletMasterResult.data||[];
   const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
+  const currentMonth=today.slice(0,7);
+  const isMonthClosed=date=>!!date&&date.slice(0,7)<currentMonth;
+  const monthLabel=month=>new Date(month+"-01T00:00:00").toLocaleDateString("en-IN",{month:"long",year:"numeric",timeZone:"Asia/Kolkata"});
   const denominations=[500,200,100,50,20,10,5,2,1];
   const fmt=v=>money(Number(v||0));
   const totalExpenses=row=>(Array.isArray(row.expenses)?row.expenses:[]).reduce((s,x)=>s+Number(x.amount||0),0);
@@ -1914,12 +1917,31 @@ async function renderPersonalProfit(){
       $("pp-legacy-cash-note").textContent="";$("pp-cash-counted").checked=false;$("pp-aside").value="";$("pp-notes").value="";
     }
     updateCashTotal();updateWalletTotal();
+    const locked=isMonthClosed(date),entryCard=$("pp-entry-card"),dateField=$("pp-date"),notice=$("pp-month-lock-notice");
+    if(notice){notice.textContent=locked?monthLabel(date.slice(0,7))+" is closed. This month's entries are permanently locked and cannot be edited.":"Current month is open. Entries will lock automatically after month-end.";notice.classList.toggle("is-locked",locked);}
+    entryCard.querySelectorAll("input,select,button,textarea").forEach(control=>{if(control!==dateField)control.disabled=locked;});
+    dateField.disabled=false;
+    updateLivePreview();
   }
   function renderHistory(){
     const results=calculate(),rows=[...entries].sort((a,b)=>b.business_date.localeCompare(a.business_date));
+    const monthGroups={};
+    rows.forEach(row=>{const month=row.business_date.slice(0,7);(monthGroups[month]??=[]).push(row);});
+    const monthKeys=Object.keys(monthGroups).sort((a,b)=>b.localeCompare(a));
+    $("pp-month-summaries").innerHTML=monthKeys.length?monthKeys.map(month=>{
+      const monthRows=monthGroups[month],completed=monthRows.filter(row=>results[row.business_date]?.complete);
+      const monthProfit=completed.reduce((sum,row)=>sum+Number(results[row.business_date].profit||0),0);
+      const monthExpenses=monthRows.reduce((sum,row)=>sum+totalExpenses(row),0);
+      const last=completed.sort((a,b)=>a.business_date.localeCompare(b.business_date)).at(-1);
+      const [yy,mm]=month.split("-").map(Number),previousMonth=new Date(Date.UTC(yy,mm-2,1)).toISOString().slice(0,7);
+      const previousProfit=entries.filter(row=>row.business_date.slice(0,7)===previousMonth).reduce((sum,row)=>sum+(results[row.business_date]?.profit||0),0);
+      const availableProfit=Math.max(0,previousProfit-monthExpenses),mainDebit=Math.max(0,monthExpenses-previousProfit);
+      const locked=isMonthClosed(month+"-01");
+      return '<article class="pp-month-card '+(locked?"is-locked":"is-open")+'"><div class="pp-month-card-head"><h3>'+monthLabel(month)+'</h3><span>'+(locked?"🔒 Closed · Fixed":"● Open month")+'</span></div><div class="pp-month-metrics"><div><small>Monthly Profit</small><strong>'+fmt(monthProfit)+'</strong></div><div><small>Month-end Main Balance</small><strong>'+(last?fmt(results[last.business_date].closing):"Pending")+'</strong></div><div><small>Available Profit Balance</small><strong>'+fmt(availableProfit)+'</strong></div><div><small>Expenses</small><strong>'+fmt(monthExpenses)+'</strong></div><div><small>Debit from Main Balance</small><strong>'+fmt(mainDebit)+'</strong></div></div></article>';
+    }).join(""):'<div class="pp-empty">Monthly summaries will appear after your first entry.</div>';
     $("pp-history").innerHTML=rows.length?rows.map(row=>{
-      const r=results[row.business_date],wallets=Array.isArray(row.wallet_balances)&&row.wallet_balances.length?row.wallet_balances:(row.next_morning_wallet!=null?[{amount:row.next_morning_wallet}]:[]);
-      return '<tr><td>'+row.business_date+'</td><td>'+(r?fmt(r.opening):"—")+'</td><td>'+(r&&r.complete?fmt(r.closing):"Pending")+'</td><td>'+fmt(totalExpenses(row))+'</td><td>'+(r&&r.complete?'<b class="'+(r.profit<0?"negative":"green")+'">'+fmt(r.profit)+'</b>':"Pending")+'</td><td>'+(r?'<b class="green">'+fmt(r.closingProfitBalance)+'</b>':"—")+'</td><td>'+(r&&r.complete?fmt(r.mainBalanceDebit):"Pending")+'</td><td><button type="button" class="secondary-btn pp-edit" data-date="'+row.business_date+'">Edit</button></td></tr>';
+      const r=results[row.business_date],locked=isMonthClosed(row.business_date);
+      return '<tr><td>'+row.business_date+(locked?' <span class="pp-lock-tag">🔒</span>':'')+'</td><td>'+(r?fmt(r.opening):"—")+'</td><td>'+(r&&r.complete?fmt(r.closing):"Pending")+'</td><td>'+fmt(totalExpenses(row))+'</td><td>'+(r&&r.complete?'<b class="'+(r.profit<0?"negative":"green")+'">'+fmt(r.profit)+'</b>':"Pending")+'</td><td>'+(r?'<b class="green">'+fmt(r.closingProfitBalance)+'</b>':"—")+'</td><td>'+(r&&r.complete?fmt(r.mainBalanceDebit):"Pending")+'</td><td>'+(locked?'<span class="pp-locked-label">Locked</span>':'<button type="button" class="secondary-btn pp-edit" data-date="'+row.business_date+'">Edit</button>')+'</td></tr>';
     }).join(""):'<tr><td colspan="8" class="pp-empty">No personal entries yet.</td></tr>';
     $("pp-history").querySelectorAll(".pp-edit").forEach(button=>button.onclick=()=>{$("pp-date").value=button.dataset.date;showDate(button.dataset.date);$("pp-entry-card").scrollIntoView({behavior:"smooth",block:"start"});});
     const vals=Object.entries(results).filter(([,r])=>r.complete).sort((a,b)=>b[0].localeCompare(a[0]));
@@ -1929,14 +1951,15 @@ async function renderPersonalProfit(){
   host.innerHTML='<div class="admin-module-head"><div><div class="eyebrow">PRIVATE · YOUR LOGIN ONLY</div><h2>Personal Profit Manager</h2><p>Daily expenses, cash denomination count and separate wallet balances.</p></div></div>'+
     '<div class="personal-profit-kpis"><article><small>Latest Day Profit / Loss</small><strong id="pp-kpi-profit">—</strong><span id="pp-kpi-caption">Awaiting balance point</span></article><article><small>Latest Day Expenses</small><strong id="pp-kpi-expenses">—</strong><span>Daily expenses</span></article><article><small>Available Profit Balance</small><strong id="pp-kpi-setaside">—</strong><span>Previous month profit − this month expenses</span></article></div>'+
     '<section class="admin-editor personal-profit-card"><div class="personal-profit-section-title"><div><h3>Starting Capital</h3><p>Your initial business capital</p></div></div><div class="personal-profit-fields"><label>Starting Capital (₹)<input id="pp-capital" type="number" min="0" step="0.01" value="'+Number(settings.starting_capital||0)+'"></label><label>Starting Date<input id="pp-start-date" type="date" value="'+escapeHtml(settings.starting_date||today)+'"></label></div><button type="button" class="primary-btn pp-save-capital" id="pp-save-capital">Save Starting Capital</button><div class="pp-message" id="pp-capital-message" role="status"></div></section>'+
-    '<section class="admin-editor personal-profit-card" id="pp-entry-card"><div class="personal-profit-section-title"><div><h3>Daily Entry</h3><p>Choose any date. Old entries can be edited.</p></div></div><label class="pp-date-label">Business Date<input id="pp-date" type="date" value="'+today+'"></label>'+
+    '<section class="admin-editor personal-profit-card" id="pp-entry-card"><div class="personal-profit-section-title"><div><h3>Daily Entry</h3><p>Choose a date. The month locks automatically after month-end.</p></div></div><label class="pp-date-label">Business Date<input id="pp-date" type="date" value="'+today+'"></label><div id="pp-month-lock-notice" class="pp-month-lock-notice"></div>'+
     '<div class="pp-expense-heading"><b>Cash Denomination Count</b><span class="pp-total-chip">Cash Total: <strong id="pp-cash-total">₹0.00</strong></span></div><div class="pp-denom-grid" id="pp-denominations"></div><label class="pp-cash-confirm"><input id="pp-cash-counted" type="checkbox"> Cash count completed (tick even if cash is ₹0)</label><p class="personal-profit-hint" id="pp-legacy-cash-note"></p>'+
     '<div class="pp-expense-heading"><b>Daily Wallet Balances</b><button type="button" class="secondary-btn" id="pp-add-wallet">+ Add Wallet</button></div><p class="personal-profit-hint">Wallet names are saved once. Next day, select the same wallet from the list; no need to type it again.</p><div id="pp-wallet-rows"></div><div class="pp-wallet-total-line">All Wallets Total: <strong id="pp-wallet-total">₹0.00</strong></div><div class="pp-wallet-total-line pp-combined-line">Cash + Wallets Total: <strong id="pp-combined-total">₹0.00</strong></div>'+
     '<section class="pp-live-preview"><div class="pp-live-head"><div><h3>Live Daily Balance Preview</h3><p>Values adjust automatically while entering expenses, cash and wallets</p></div><span id="pp-live-status">Enter today’s values</span></div><div class="pp-live-grid"><div><small>Opening Balance</small><strong id="pp-live-opening">—</strong></div><div><small>Cash Available</small><strong id="pp-live-cash">₹0.00</strong></div><div><small>Total Wallets</small><strong id="pp-live-wallets">₹0.00</strong></div><div><small>Daily Expenses</small><strong id="pp-live-expenses">₹0.00</strong></div><div><small>Expected Closing Balance</small><strong id="pp-live-closing">Pending</strong></div><div><small>Day Profit / Loss</small><strong id="pp-live-profit">Pending</strong></div><div><small>Available Profit Balance</small><strong id="pp-live-profit-balance">Pending</strong></div><div><small>Debit from Main Balance</small><strong id="pp-live-main-debit">₹0.00</strong></div></div></section>'+
     '<div class="pp-expense-heading"><b>Expenses for this date</b><button type="button" class="secondary-btn" id="pp-add-expense">+ Add expense</button></div><div id="pp-expenses"></div>'+
     '<div class="personal-profit-fields"><label>Profit already kept aside (₹)<input id="pp-aside" type="number" min="0" step="0.01" placeholder="Optional"></label><label>Notes (optional)<input id="pp-notes" maxlength="500" placeholder="Short note"></label></div>'+
     '<p class="personal-profit-hint">Cash + Wallets Total = denomination cash + all selected wallet balances. This is the day’s closing balance; the next completed day uses it as opening balance.</p><div class="actions"><button type="button" class="primary-btn" id="pp-save-entry">Save this date</button><button type="button" class="secondary-btn" id="pp-clear-entry">Clear form</button></div><div class="pp-message" id="pp-entry-message" role="status"></div></section>'+
-    '<section class="admin-table-wrap personal-profit-card"><div class="admin-table-head"><div><h3>My Date-wise History</h3><p>Old entries can be edited.</p></div></div><div class="table-scroll"><table><thead><tr><th>Date</th><th>Opening Balance</th><th>Closing Balance</th><th>Expenses</th><th>Day Profit / Loss</th><th>Profit Balance</th><th>Main Balance Debit</th><th>Action</th></tr></thead><tbody id="pp-history"></tbody></table></div></section>';
+    '<section class="personal-profit-months"><div class="personal-profit-section-title"><div><h3>Month-wise Profit & Balance</h3><p>Each month is shown separately. Closed months stay fixed.</p></div></div><div id="pp-month-summaries" class="pp-month-grid"></div></section>'+
+    '<section class="admin-table-wrap personal-profit-card"><div class="admin-table-head"><div><h3>My Date-wise History</h3><p>Past months are locked after month-end.</p></div></div><div class="table-scroll"><table><thead><tr><th>Date</th><th>Opening Balance</th><th>Closing Balance</th><th>Expenses</th><th>Day Profit / Loss</th><th>Profit Balance</th><th>Main Balance Debit</th><th>Action</th></tr></thead><tbody id="pp-history"></tbody></table></div></section>';
   $("pp-add-expense").onclick=()=>expenseRow();$("pp-add-wallet").onclick=()=>walletRow();
   $("pp-date").onchange=()=>showDate($("pp-date").value);
   $("pp-cash-counted").addEventListener("change",updateLivePreview);
