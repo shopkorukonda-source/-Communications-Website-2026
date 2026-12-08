@@ -320,7 +320,28 @@ export async function renderOperations(view, ctx) {
       '<div class="admin-table-wrap"><h3>'+(admin?"Pending employee requests":"My expense requests")+'</h3>'+requestMarkup+'</div>'+
       '<div class="admin-table-wrap"><h3>Recorded expense history</h3>'+(list.length?list.map(x=>'<div class="admin-service-row"><div class="admin-service-main"><strong>'+esc(x.category)+'</strong><small>'+x.expense_date+' · '+esc(x.description||"")+(x.reference_number?' · Ref '+esc(x.reference_number):'')+(x.receipt_path?' · <button class="secondary-btn" data-exp-receipt="'+esc(x.receipt_path)+'">View receipt</button>':'')+'</small></div><div class="admin-service-meta"><strong>'+money(x.amount)+'</strong><span>'+esc(x.payment_mode)+'</span></div></div>').join(""):'<div class="empty-state">No expenses recorded.</div>')+'</div>';
     async function uploadReceipt(file,folder){if(!file)return null;const allowed=["application/pdf","image/jpeg","image/png","image/webp"];if(!allowed.includes(file.type))throw new Error("Receipt must be PDF, JPG, PNG or WEBP.");if(file.size>10*1024*1024)throw new Error("Receipt file must be 10 MB or smaller.");const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=uid+"/"+folder+"/"+Date.now()+"-"+safe;const up=await supabase.storage.from("shop-documents").upload(path,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;return path;}
-    $("op-expense").addEventListener("submit",async e=>{e.preventDefault();const msg=$("op-exp-msg");msg.textContent="Saving…";try{const receipt=await uploadReceipt($("op-exp-file").files[0],admin?"expenses":"expense-requests");const category=categoryList.find(x=>x.id===$("op-exp-cat").value);const payload={expense_date:$("op-exp-date").value,category_id:category.id,description:$("op-exp-desc").value||null,amount:Number($("op-exp-amount").value),payment_mode:$("op-exp-mode").value,reference_number:$("op-exp-ref").value.trim()||null,receipt_path:receipt};let r;if(admin){r=await supabase.from("expenses").insert({...payload,category:category.name,drawer_id:$("op-exp-drawer").value||null,created_by:uid,approved_by:uid});}else{r=await supabase.from("expense_requests").insert({...payload,requested_by:uid,status:"pending"});}if(r.error)throw r.error;msg.textContent=admin?"Expense recorded.":"Expense request sent to Admin.";await renderOperations(view,ctx);}catch(error){msg.textContent=error.message||String(error);}});
+    $("op-expense").addEventListener("submit",async e=>{
+      e.preventDefault();const form=e.currentTarget,msg=$("op-exp-msg"),btn=form.querySelector('button[type="submit"],button:not([type])');
+      if(btn){btn.disabled=true;btn.textContent="Saving Transaction…";}
+      msg.className="message";msg.textContent="Saving transaction…";
+      try{
+        const receipt=await uploadReceipt($("op-exp-file").files[0],admin?"expenses":"expense-requests");
+        const category=categoryList.find(x=>x.id===$("op-exp-cat").value);
+        const payload={expense_date:$("op-exp-date").value,category_id:category.id,description:$("op-exp-desc").value||null,amount:Number($("op-exp-amount").value),payment_mode:$("op-exp-mode").value,reference_number:$("op-exp-ref").value.trim()||null,receipt_path:receipt};
+        let r;if(admin){r=await supabase.from("expenses").insert({...payload,category:category.name,drawer_id:$("op-exp-drawer").value||null,created_by:uid,approved_by:uid});}
+        else{r=await supabase.from("expense_requests").insert({...payload,requested_by:uid,status:"pending"});}
+        if(r.error)throw r.error;
+        form.reset();
+        const dateInput=$("op-exp-date");if(dateInput)dateInput.value=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
+        msg.className="message op-save-success";
+        msg.innerHTML='<span class="op-save-check" aria-hidden="true">✓</span> '+(admin?"Expense transaction saved successfully!":"Expense request sent successfully!")+' All fields cleared.';
+        if(btn)btn.textContent="✓ Saved";
+        setTimeout(()=>renderOperations(view,ctx),1100);
+      }catch(error){
+        msg.className="message op-save-error";msg.textContent=error.message||String(error);
+        if(btn){btn.disabled=false;btn.textContent=admin?"Save expense":"Send for Admin approval";}
+      }
+    });
 
     if(admin){
       $("op-exp-category").addEventListener("submit",async e=>{e.preventDefault();const r=await supabase.from("expense_categories").insert({name:$("op-exp-new-category").value.trim(),sort_order:1000});$("op-exp-category-msg").textContent=r.error?r.error.message:"Category added.";if(!r.error)await renderOperations(view,ctx);});
