@@ -2,30 +2,53 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f7f8f5"><title>Payment Status | SLV Communications</title>
+<meta name="theme-color" content="#f7f8f5"><title>PAN Payment Receipt | SLV Communications</title>
 <link rel="stylesheet" href="../../../portal.css">
 <style>
-.pay-shell{max-width:620px;margin:54px auto;padding:30px 22px;background:#fff;border:1px solid #e7e3da;border-radius:18px;text-align:center}
+.pay-shell{max-width:700px;margin:38px auto;padding:28px 22px;background:#fff;border:1px solid #e7e3da;border-radius:18px;text-align:center}
 .pay-mark{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;margin:0 auto 18px;background:#edf5ef;color:#267b47;font-size:28px;font-weight:800}
-.pay-shell h1{font-size:26px;margin:8px 0}.pay-shell p{color:#657168;line-height:1.65}
+.pay-shell h1{font-size:25px;margin:8px 0}.pay-shell p{color:#657168;line-height:1.65}
 .pay-ref{padding:12px;background:#f5f7f4;border-radius:10px;font-weight:700;overflow-wrap:anywhere;margin:18px 0}
-.pay-action{display:inline-block;padding:12px 18px;border-radius:9px;background:#126c68;color:white;text-decoration:none;font-weight:700;border:0;cursor:pointer}
+.pay-action{display:inline-block;padding:12px 18px;border-radius:9px;background:#126c68;color:white;text-decoration:none;font-weight:700;border:0;cursor:pointer;margin:8px}
 .pay-small{font-size:12px}
+.receipt{margin:24px auto 12px;padding:22px;border:1px solid #d9e3dc;border-radius:12px;text-align:left;background:#fff}
+.receipt-head{text-align:center;border-bottom:1px dashed #b8c5bc;padding-bottom:15px;margin-bottom:12px}
+.receipt-head h2{margin:0;color:#126c68;font-size:22px}.receipt-head p{margin:5px 0 0;font-size:12px}
+.receipt-status{text-align:center;color:#187545;font-weight:800;letter-spacing:.08em;margin:12px 0}
+.receipt-row{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid #edf0ed;font-size:13px}
+.receipt-row span:first-child{color:#68756d}.receipt-row strong{text-align:right;overflow-wrap:anywhere}
+.receipt-total{font-size:17px;font-weight:900;color:#102b5c}
+.receipt-foot{font-size:11px;color:#68756d;text-align:center;margin:16px 0 0}
+@media print{body{background:#fff!important}.top,.pay-mark,#heading,#message,#order-ref,#retry,#print-receipt,.pay-small,.back,.footer{display:none!important}.pay-shell{max-width:none;margin:0;padding:0;border:0}.receipt{display:block!important;border:1px solid #888;box-shadow:none;margin:0 auto;padding:20px}.receipt-row{border-color:#ddd}.receipt-foot{color:#333}}
 </style>
 </head>
 <body><main class="wrap">
-<header class="top"><a class="brand" href="../../../"><img src="../../../assets/slv-communications-logo.svg?v=20261204?v=20261204?v=20261204" alt="SLV Communications" style="max-width:210px;max-height:60px;object-fit:contain"></a><div class="pill portal-box">PAYMENT STATUS</div></header>
+<header class="top"><a class="brand" href="../../../"><img src="../../../assets/slv-communications-logo.svg?v=20261204" alt="SLV Communications" style="max-width:210px;max-height:60px;object-fit:contain"></a><div class="pill portal-box">PAYMENT RECEIPT</div></header>
 <section class="pay-shell">
 <div class="pay-mark" id="mark">…</div>
 <div class="pan-kicker">SLV COMMUNICATIONS</div>
 <h1 id="heading">Checking payment status</h1>
 <p id="message">Please wait while we securely verify your Cashfree payment.</p>
 <div class="pay-ref" id="order-ref"></div>
-<button class="pay-action" id="retry" hidden>CHECK AGAIN</button>
-<p class="pay-small">Do not close this page until the payment status is displayed. A successful payment is confirmed only after server-side verification.</p>
+<section class="receipt" id="receipt" hidden>
+ <div class="receipt-head"><h2>SLV COMMUNICATIONS</h2><p>PAN Service Payment Receipt</p></div>
+ <div class="receipt-status">✓ PAYMENT SUCCESSFUL</div>
+ <div class="receipt-row"><span>Temporary Reference No.</span><strong id="r-reference"></strong></div>
+ <div class="receipt-row"><span>Customer Name</span><strong id="r-name"></strong></div>
+ <div class="receipt-row"><span>Service</span><strong id="r-service"></strong></div>
+ <div class="receipt-row"><span>Payment Date</span><strong id="r-date"></strong></div>
+ <div class="receipt-row"><span>Payment Order ID</span><strong id="r-order"></strong></div>
+ <div class="receipt-row"><span>Payment ID</span><strong id="r-payment"></strong></div>
+ <div class="receipt-row"><span>Payment Method</span><strong id="r-method"></strong></div>
+ <div class="receipt-row receipt-total"><span>Amount Paid</span><strong id="r-amount"></strong></div>
+ <p class="receipt-foot">This receipt confirms payment to SLV Communications for the service request only. This is not an official PAN allotment letter, PAN card, or Income Tax Department acknowledgement.</p>
+</section>
+<button class="pay-action" id="print-receipt" hidden>PRINT / SAVE RECEIPT</button>
+<button class="pay-action" id="retry" hidden>CHECK PAYMENT AGAIN</button>
+<p class="pay-small">A receipt is generated only after Cashfree confirms the payment with SLV's server.</p>
 <a class="back" href="../../../">← Back to SLV home</a>
 </section>
-<footer class="footer">SLV Communications · Secure payment status</footer>
+<footer class="footer">SLV Communications · Secure payment verification</footer>
 </main>
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2.57.0";
@@ -33,16 +56,29 @@ const db=createClient("https://fvjtbefsuzhrjimpmdop.supabase.co","sb_publishable
 const params=new URLSearchParams(location.search),orderId=params.get("order_id");
 const $=id=>document.getElementById(id);
 $("order-ref").textContent=orderId||"No order reference found";
+function showReceipt(r){
+ $("r-reference").textContent=r.reference_no||"—";
+ $("r-name").textContent=r.customer_name||"—";
+ $("r-service").textContent=r.service_name||"PAN Service";
+ $("r-date").textContent=r.paid_at?new Date(r.paid_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"}):"—";
+ $("r-order").textContent=r.order_id||orderId||"—";
+ $("r-payment").textContent=r.payment_id||"Not supplied by gateway";
+ $("r-method").textContent=r.payment_method||"Not supplied by gateway";
+ $("r-amount").textContent=new Intl.NumberFormat("en-IN",{style:"currency",currency:r.currency||"INR"}).format(Number(r.amount||0));
+ $("receipt").hidden=false;$("print-receipt").hidden=false;
+}
 async function check(){
  if(!orderId){$("heading").textContent="Payment reference missing";$("message").textContent="Please contact SLV Communications with your PAN application reference.";return;}
  $("retry").hidden=true;$("heading").textContent="Checking payment status";$("message").textContent="Verifying directly with Cashfree. Please wait.";
  try{
   const {data,error}=await db.functions.invoke("cashfree-payments",{body:{action:"verify_payment",order_id:orderId}});
   if(error||!data)throw new Error(data?.error||error?.message||"Verification could not be completed.");
-  if(data.status==="success"){
-   $("mark").textContent="✓";$("heading").textContent="Payment successful";
-   $("message").textContent="Your payment has been verified by Cashfree. Your PAN service request is registered with SLV Communications. Keep the payment order reference for support.";
+  if(data.status==="success"&&data.receipt){
+   $("mark").textContent="✓";$("heading").textContent="Payment successful — receipt generated";
+   $("message").textContent="Your payment has been verified by Cashfree. Your SLV temporary reference number and receipt are below.";
    $("mark").style.background="#edf5ef";$("mark").style.color="#267b47";
+   $("order-ref").textContent=data.receipt.reference_no||orderId;
+   showReceipt(data.receipt);
   }else{
    $("mark").textContent="…";$("heading").textContent=data.status==="failed"?"Payment not completed":"Payment is still pending";
    $("message").textContent=data.status==="failed"?"Cashfree has not confirmed a successful payment. If money was debited, please contact SLV before retrying.":"Cashfree has not yet confirmed the payment. Wait a moment and check again; do not pay twice.";
@@ -54,6 +90,8 @@ async function check(){
   $("retry").hidden=false;
  }
 }
-$("retry").addEventListener("click",check);check();
+$("retry").addEventListener("click",check);
+$("print-receipt").addEventListener("click",()=>window.print());
+check();
 </script>
 </body></html>
