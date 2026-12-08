@@ -913,7 +913,7 @@ form.addEventListener("submit",async e=>{
  const val=id=>String($(id)?.value||"").trim();
  $("father_name").value=[val("father_first_name"),val("father_middle_name"),val("father_last_name")].filter(Boolean).join(" ");
  $("mother_name").value=[val("mother_first_name"),val("mother_middle_name"),val("mother_last_name")].filter(Boolean).join(" ");
- $("city").value=val("village");
+ $("village_db").value=val("village");
  $("address_line").value=[val("house_number"),val("street"),val("village"),val("mandal"),val("district"),val("state"),val("country")].filter(Boolean).join(", ");
 }
 ["house_number","street","village","mandal","district","state","country","father_first_name","father_middle_name","father_last_name","mother_first_name","mother_middle_name","mother_last_name"].forEach(id=>$(id)?.addEventListener("input",syncStructuredFields));
