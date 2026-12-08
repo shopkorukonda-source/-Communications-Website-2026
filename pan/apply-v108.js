@@ -909,7 +909,7 @@ function uploadMetadata(){return slots.filter(s=>selected[s]).map(s=>({slot:s,ty
 async function uploadOne(info,upload){const file=selected[info.slot];const {data,error}=await db.storage.from("pan-private-documents").uploadToSignedUrl(upload.path,upload.token,file,{contentType:file.type,upsert:false});if(error)throw new Error("Upload failed for "+info.slot+": "+error.message);return {slot:info.slot,path:upload.path};}
 async function openPanCashfreeCheckout(action,context){
  const body=action==="resume_payment"
-  ?{action,reference_no:context.referenceNo}
+  ?{action,reference_id:context.requestId}
   :{action,reference_id:context.requestId,service_code:context.serviceCode};
  const {data:payment,error}=await db.functions.invoke("cashfree-payments",{body});
  if(error||!payment?.success||!payment.payment_session_id)throw new Error(payment?.error||error?.message||"Cashfree payment session could not be created.");
@@ -986,7 +986,7 @@ form.addEventListener("submit",async e=>{
   const serviceCode=payload.request_type==="correction"?"pan_correction":payload.request_type==="reprint"?"pan_reprint":"pan_new";
   pendingPanPayment={referenceNo:applicationReference,requestId:prep.id,serviceCode};
   const reference=$("pan-reference"),success=$("pan-success");
-  if(reference)reference.textContent=applicationReference;
+  if(reference)reference.textContent=applicationReference||"Temporary reference number will be assigned after successful payment.";
   if(success){success.hidden=false;form.hidden=true;}
   $("pan-payment-heading").textContent="Documents uploaded — complete payment";
   $("pan-payment-message").textContent="Your application is saved. We are opening the secure Cashfree payment page. Your receipt will be generated after payment verification.";
@@ -1015,7 +1015,7 @@ form.addEventListener("submit",async e=>{
 });
 $("pan-pay-retry")?.addEventListener("click",async()=>{
  const retry=$("pan-pay-retry");
- if(!pendingPanPayment?.referenceNo){showRejectPopup("Payment reference is missing. Please contact SLV Communications.");return;}
+ if(!pendingPanPayment?.requestId){showRejectPopup("Payment reference is missing. Please contact SLV Communications.");return;}
  retry.disabled=true;retry.textContent="OPENING PAYMENT…";
  try{
   setProcessing(true,"Resuming secure payment","Checking the existing payment order before retrying.",50);
