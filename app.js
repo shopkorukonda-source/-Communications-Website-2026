@@ -1875,17 +1875,18 @@ async function renderPersonalProfit(){
     for(const row of earlier){const r=results[row.business_date];if(!r)continue;if(r.complete)opening=r.closing;openingProfit=r.closingProfitBalance;}
     const cashCounted=$("pp-cash-counted")?.checked||false;
     const counts=Object.fromEntries([...$("pp-denominations").querySelectorAll("[data-denom]")].map(input=>[input.dataset.denom,Math.max(0,Math.floor(Number(input.value)||0))]));
-    const cash=cashTotal(counts),walletInputs=[...$("pp-wallet-rows").querySelectorAll(".pp-wallet-amount")];
+    const cash=cashTotal(counts),walletRows=[...$("pp-wallet-rows").querySelectorAll(".personal-profit-wallet-row")],walletInputs=walletRows.map(row=>row.querySelector(".pp-wallet-amount"));
     const wallets=walletInputs.reduce((sum,input)=>sum+Math.max(0,Number(input.value)||0),0);
+    const walletReady=walletRows.some(row=>row.querySelector(".pp-wallet-name")?.value&&row.querySelector(".pp-wallet-amount")?.value!=="");
     const expense=[...$("pp-expenses").querySelectorAll(".pp-exp-amount")].reduce((sum,input)=>sum+Math.max(0,Number(input.value)||0),0);
     const aside=Math.max(0,Number($("pp-aside")?.value||0));
     $("pp-live-cash").textContent=fmt(cash);$("pp-live-wallets").textContent=fmt(wallets);$("pp-live-expenses").textContent=fmt(expense);
     $("pp-live-opening").textContent=fmt(opening);
-    const complete=hasStartingCapital&&cashCounted&&walletInputs.length>0;
+    const complete=hasStartingCapital&&cashCounted&&walletReady;
     if(complete){const closing=cash+wallets,profit=closing-opening+expense+aside,profitBalance=openingProfit+profit-expense;
       $("pp-live-closing").textContent=fmt(closing);$("pp-live-profit").textContent=fmt(profit);$("pp-live-profit-balance").textContent=fmt(profitBalance);
       $("pp-live-status").textContent="Live estimate · updates as you enter values";$("pp-live-profit").className=profit<0?"negative":"green";$("pp-live-profit-balance").className=profitBalance<0?"negative":"green";
-    }else{$("pp-live-closing").textContent="Pending";$("pp-live-profit").textContent="Pending";$("pp-live-profit-balance").textContent="Pending";$("pp-live-status").textContent=!hasStartingCapital?"Save Starting Capital first.":"Tick Cash Count Completed and enter at least one wallet (₹0 is allowed) to calculate closing balance and profit.";$("pp-live-profit").className="";$("pp-live-profit-balance").className="";}
+    }else{$("pp-live-closing").textContent="Pending";$("pp-live-profit").textContent="Pending";$("pp-live-profit-balance").textContent="Pending";$("pp-live-status").textContent=!hasStartingCapital?"Save Starting Capital first.":!cashCounted?"Tick Cash Count Completed (even when cash is ₹0).":"Select a wallet and enter its balance (₹0 is allowed) to calculate closing balance and profit.";$("pp-live-profit").className="";$("pp-live-profit-balance").className="";}
   }
   function showDate(date){
     const row=entries.find(x=>x.business_date===date);
