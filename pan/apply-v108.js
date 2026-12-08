@@ -909,6 +909,15 @@ function uploadMetadata(){return slots.filter(s=>selected[s]).map(s=>({slot:s,ty
 async function uploadOne(info,upload){const file=selected[info.slot];const {data,error}=await db.storage.from("pan-private-documents").uploadToSignedUrl(upload.path,upload.token,file,{contentType:file.type,upsert:false});if(error)throw new Error("Upload failed for "+info.slot+": "+error.message);return {slot:info.slot,path:upload.path};}
 form.addEventListener("submit",async e=>{
  e.preventDefault();msg.textContent="";
+ function syncStructuredFields(){
+ const val=id=>String($(id)?.value||"").trim();
+ $("father_name").value=[val("father_first_name"),val("father_middle_name"),val("father_last_name")].filter(Boolean).join(" ");
+ $("mother_name").value=[val("mother_first_name"),val("mother_middle_name"),val("mother_last_name")].filter(Boolean).join(" ");
+ $("city").value=val("village");
+ $("address_line").value=[val("house_number"),val("street"),val("village"),val("mandal"),val("district"),val("state"),val("country")].filter(Boolean).join(", ");
+}
+["house_number","street","village","mandal","district","state","country","father_first_name","father_middle_name","father_last_name","mother_first_name","mother_middle_name","mother_last_name"].forEach(id=>$(id)?.addEventListener("input",syncStructuredFields));
+
  const firstNameField=$("pan_first_name"),lastNameField=$("pan_last_name"),middleNameField=$("pan_middle_name");
  const firstNameError=!hasOnlyLettersAndSpaces(firstNameField.value)?"First Name: only English letters and spaces are allowed.":!hasValidNameWords(firstNameField.value)?"First Name is required; every word must contain at least 3 letters.":"";
  const lastNameError=!hasOnlyLettersAndSpaces(lastNameField.value)?"Last Name: only English letters and spaces are allowed.":!hasValidNameWords(lastNameField.value)?"Last Name is required; every word must contain at least 3 letters.":"";
@@ -933,7 +942,12 @@ form.addEventListener("submit",async e=>{
  if(documentChecks.aadhaar_front.checking||!documentChecks.aadhaar_front.valid){msg.textContent="Please upload a clear Aadhaar document and complete verification.";showRejectPopup(msg.textContent);return}
  if(aadhaarNeedsBack&&(!selected.aadhaar_back||documentChecks.aadhaar_back.checking||!documentChecks.aadhaar_back.valid)){msg.textContent="This looks like a pocket-size Aadhaar card. Please upload the back side and ensure both Aadhaar numbers match.";showRejectPopup(msg.textContent);return}
  if(!minor&&(documentChecks.dob_proof.checking||!documentChecks.dob_proof.valid)){msg.textContent="Upload a DOB proof with a clearly readable full date of birth matching the application DOB.";showRejectPopup(msg.textContent);return}
+ syncStructuredFields();
  const formData=new FormData(form),payload=Object.fromEntries(formData.entries());
+ payload.first_name=String(payload.pan_first_name||"").trim();payload.middle_name=String(payload.pan_middle_name||"").trim();payload.last_name=String(payload.pan_last_name||"").trim();
+ payload.correction_fields=formData.getAll("correction_fields");
+ if(payload.request_type==="correction"&&(!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(String(payload.pan_number||"").toUpperCase())||payload.correction_fields.length===0)){msg.textContent="Enter a valid PAN number and select at least one field to correct.";showRejectPopup(msg.textContent);return;}
+ if(payload.pan_number)payload.pan_number=String(payload.pan_number).toUpperCase();
  delete payload.entered_aadhaar_number; // Keep Aadhaar number only in memory for matching; do not submit or store it.
  delete payload.pan_first_name;delete payload.pan_middle_name;delete payload.pan_last_name;
  if(!payload.consent){msg.textContent="Please confirm the declaration.";showRejectPopup(msg.textContent);return}
@@ -955,3 +969,22 @@ form.addEventListener("submit",async e=>{
    setProcessing(true,"Uploading documents","Step 2 of 4 · "+label+" · File "+(uploaded.length+1)+" of "+meta.length,10+Math.round(((uploaded.length+1)/Math.max(1,meta.length))*65));
    uploaded.push(await uploadOne(info,target));
   }
+
+  const {data:done,error:finalizeError}=await db.functions.invoke("pan-intake",{body:{action:"finalize",id:prep.id,files:uploaded}});
+  if(finalizeError||!done?.success)throw new Error(done?.error||finalizeError?.message||"Documents uploaded but final confirmation failed. Please contact SLV with your request details.");
+  applicationFinalized=true;applicationReference=done.reference_no||prep.reference_no||"";
+  const reference=$("pan-reference"),success=$("pan-success");
+  if(reference)reference.textContent=applicationReference;
+  if(success){success.hidden=false;form.hidden=true;}
+  msg.textContent="Your request has been registered successfully.";
+  setProcessing(true,"Request submitted successfully","Step 4 of 4 · Your documents are securely stored.",100,"success");
+  btn.disabled=false;btn.textContent="SUBMITTED";
+  setTimeout(()=>setProcessing(false),2200);
+ }catch(error){
+  console.error("PAN request submission failed:",error);
+  msg.textContent=error?.message||"Unable to submit your request. Please try again.";
+  showRejectPopup(msg.textContent);
+  setProcessing(false);
+  btn.disabled=false;btn.textContent="SUBMIT PAN REQUEST →";
+ }
+});
