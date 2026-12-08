@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f8f5"><title>PAN Correction Application | SLV Communications</title><meta name="description" content="Register a PAN service request with SLV Communications."><link rel="stylesheet" href="../../portal.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+<style>
+.photo-crop-modal{position:fixed;inset:0;z-index:9999;background:rgba(12,24,29,.78);display:none;align-items:center;justify-content:center;padding:16px}.photo-crop-modal.open{display:flex}.photo-crop-panel{width:min(560px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:18px;padding:18px;box-shadow:0 20px 70px rgba(0,0,0,.3)}.photo-crop-panel h2{margin:0 0 6px;font-size:20px}.photo-crop-panel p{font-size:12px;color:#66736d;margin:0 0 14px}.photo-crop-stage{width:100%;max-height:62vh;background:#f0f2ef;overflow:hidden;border-radius:12px}.photo-crop-stage img{display:block;max-width:100%;max-height:62vh}.photo-crop-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}.photo-crop-actions button{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}.photo-crop-cancel{background:#eef1ed;color:#27352e}.photo-crop-confirm{background:#176f69;color:white}.cropper-view-box,.cropper-face{border-radius:2px}@media(max-width:480px){.photo-crop-panel{padding:12px}.photo-crop-actions button{flex:1}}.pan-upload-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0}.pan-upload-card{border:1px solid #e6e0d5;border-radius:13px;padding:14px;background:#fff}.pan-upload-card strong{display:block;font-size:13px;margin-bottom:5px}.pan-upload-card small{display:block;color:#707a72;font-size:11px;line-height:1.5;margin-bottom:10px}.pan-upload-card input{font-size:12px!important;padding:9px!important}.pan-file-state{font-size:11px;color:#8a641f;margin-top:7px;min-height:16px}.pan-signature-preview{display:none;max-width:220px;max-height:90px;object-fit:contain;border:1px solid #eee;border-radius:8px;margin-top:8px;background:#fff}.pan-preview{display:none;max-width:140px;max-height:160px;object-fit:contain;border:1px solid #eee;border-radius:8px;margin-top:8px}.pan-face-status{font-size:12px;font-weight:700;margin:10px 0;color:#8a641f}.pan-face-status.ok{color:#21834b}.pan-face-status.bad{color:#b33b34}.pan-face-status{transition:color .22s ease,opacity .22s ease,transform .22s ease}.pan-face-status.checking{color:#176f69;animation:photoPulse 1.15s ease-in-out infinite}.pan-face-status.checking:before{content:'';display:inline-block;width:11px;height:11px;margin-right:8px;border:2px solid #b7d8d2;border-top-color:#176f69;border-radius:50%;vertical-align:-2px;animation:photoSpin .7s linear infinite}@keyframes photoSpin{to{transform:rotate(360deg)}}@keyframes photoPulse{50%{opacity:.58}}.pan-guardian{padding:16px;border:1px solid #d9c9a8;border-radius:14px;background:#fcf8ef;margin-top:16px}.pan-guardian h3{margin:0 0 12px;font-size:16px}.pan-private-note{font-size:11px;line-height:1.6;color:#6b756d;background:#f3f6f2;padding:13px;border-radius:10px;margin:14px 0}.pan-guardian[hidden]{display:none!important}@media(max-width:640px){.pan-upload-grid{grid-template-columns:1fr}}
+.dob-proof-select-label{display:block;font-size:12px;font-weight:700;color:#243b53;margin:12px 0 10px}.dob-proof-select-label>span{color:#c13b36}.dob-proof-select-label select{display:block;width:100%;min-height:48px;margin-top:7px;padding:0 44px 0 14px!important;border:1px solid #cbd8e5!important;border-radius:11px!important;background-color:#f8fbff!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%233b5875' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;appearance:none;-webkit-appearance:none;color:#20364d!important;font-size:14px!important;font-weight:600;box-shadow:0 1px 2px rgba(24,54,82,.04);cursor:pointer}.dob-proof-select-label select:focus{outline:none;border-color:#1671c5!important;box-shadow:0 0 0 3px rgba(22,113,197,.13)}.dob-proof-select-label select:invalid{color:#7d8da0!important}.dob-proof-select-label select optgroup{font-weight:700;color:#294a68}.dob-proof-select-label select option{color:#20364d;background:#fff}.slv-process-progress-row{display:flex;justify-content:space-between;align-items:center;margin-top:18px;color:#60718a;font-size:11px;font-weight:700}.slv-process-progress-row strong{color:#0758c9;font-size:13px;font-variant-numeric:tabular-nums}.slv-process-track{height:7px;margin-top:7px;overflow:hidden;border-radius:99px;background:#eaf0f9}.slv-process-progress{width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#0758c9,#f28a08);transition:width .35s ease}</style><style>.slv-logo-link{display:inline-flex!important;align-items:center;justify-content:center;min-width:180px;height:64px;padding:4px 8px!important;background:transparent!important;border:0!important;box-shadow:none!important}.slv-page-logo{display:block;width:100%;height:100%;max-width:245px;object-fit:contain}@media(max-width:600px){.slv-logo-link{min-width:145px;height:52px}}</style>
+<style>
+/* PAN application form — modern SLV blue and orange visual system */
+:root{--form-blue:#0758c9;--form-deep:#092d68;--form-orange:#f28a08;--form-ink:#102b5c;--form-muted:#60718a;--form-line:#e1eaf7;--form-soft:#f2f6ff}
+body{background:#fff!important;color:var(--form-ink)!important;font-family:Inter,"Segoe UI",Arial,sans-serif!important}
+body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
+.top{height:82px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 0 12px!important;border-bottom:1px solid #edf1f7}
+.brand-box,.portal-box{background:transparent!important;border:0!important;box-shadow:none!important}
+.slv-logo-link{min-width:205px!important;height:62px!important;justify-content:flex-start!important;padding:0!important}
+.slv-page-logo{max-width:220px!important;object-position:left center}
+.portal-box{padding:11px 16px!important;border:1px solid #dce7f7!important;border-radius:999px!important;background:#edf4ff!important;color:var(--form-blue)!important;font-size:10px!important;letter-spacing:.12em!important}
+.pan-hero{position:relative;max-width:none!important;display:grid;grid-template-columns:1fr auto;align-items:center;gap:24px;margin:0 -6.2% 25px!important;padding:36px 6.2% 34px!important;text-align:left!important;background:linear-gradient(110deg,#f1f6ff 0%,#f8fbff 60%,#fff4e8 100%);border-radius:0 0 22px 22px}
+.pan-hero:after{content:"PAN";display:grid;place-items:center;width:110px;height:110px;border-radius:28px;background:#fff;color:var(--form-blue);font-size:27px;font-weight:950;box-shadow:0 12px 28px #173d761a;transform:rotate(5deg)}
+.pan-kicker{color:var(--form-blue)!important;font-size:10px!important;font-weight:900;letter-spacing:.14em}
+.pan-hero h1{margin:12px 0!important;color:var(--form-blue)!important;font-size:clamp(36px,5vw,55px)!important;letter-spacing:-.05em!important}
+.pan-hero h1 em{color:var(--form-orange)!important;text-decoration:none!important}
+.pan-hero p{max-width:650px!important;margin:0!important;color:var(--form-muted)!important;font-size:14px!important;line-height:1.7!important}
+.pan-form-shell{max-width:100%!important;margin:0 auto!important}
+.pan-customer-form,.pan-success{padding:clamp(18px,3vw,32px)!important;border:1px solid var(--form-line)!important;border-radius:20px!important;box-shadow:0 10px 30px #173d760d}
+.pan-form-heading{display:flex;align-items:center;gap:15px;margin:26px 0 15px!important;padding:0 0 12px!important;border-bottom:1px solid #e8eef8!important}
+.pan-form-heading:first-child{margin-top:0!important}
+.pan-form-heading span{flex:0 0 auto;padding:7px 10px;border-radius:8px;background:#edf4ff;color:var(--form-blue)!important;font-size:9px!important;letter-spacing:.12em;font-weight:950}
+.pan-form-heading h2{margin:0!important;color:var(--form-deep);font-size:18px!important;font-weight:900;letter-spacing:-.025em}
+.pan-form-grid{gap:15px!important}
+.pan-form-grid label{gap:8px!important;color:#344b6d!important;font-size:12px!important;font-weight:800!important}
+.pan-form-grid input,.pan-form-grid select,.pan-form-grid textarea{min-height:44px;border:1px solid #dce6f4!important;border-radius:10px!important;background:#fbfdff!important;padding:11px 12px!important;color:#1a345e!important;font:500 13px "Segoe UI",Arial,sans-serif!important;transition:border-color .18s,box-shadow .18s}
+.pan-form-grid textarea{min-height:80px;resize:vertical}
+.pan-form-grid input:focus,.pan-form-grid select:focus,.pan-form-grid textarea:focus{outline:0;border-color:var(--form-blue)!important;box-shadow:0 0 0 3px #0758c91a;background:#fff!important}
+.pan-form-grid input::placeholder,.pan-form-grid textarea::placeholder{color:#9aa9bd}
+.pan-form-grid small{color:#71829b;font-size:10px;line-height:1.5}
+.pan-private-note{border:1px solid #dce8fb!important;border-left:4px solid var(--form-blue)!important;border-radius:12px!important;background:#f5f8ff!important;color:#536985!important;padding:13px 15px!important;font-size:11px!important;line-height:1.65!important}
+.pan-upload-grid{gap:13px!important}
+.pan-upload-card{border:1px solid #e1eaf7!important;border-radius:14px!important;background:#fff!important;padding:15px!important;box-shadow:0 5px 15px #173d7608}
+.pan-upload-card strong{color:var(--form-deep);font-size:12px!important}
+.pan-upload-card small{color:#6a7c95!important;font-size:10px!important;line-height:1.55!important}
+.pan-upload-card input[type=file]{width:100%;max-width:100%;border:1px dashed #b9cbea!important;border-radius:9px;background:#f7faff;padding:9px!important;color:#456080;font-size:11px!important}
+.pan-file-state{color:var(--form-blue)!important;font-size:10px!important}
+.pan-guardian{border:1px solid #f4d8ad!important;background:#fff9f0!important;border-radius:14px!important}
+.pan-guardian h3{color:#9b5a05!important;font-size:14px!important}
+.pan-consent{border:1px solid #dce8fb;background:#f5f8ff!important;border-radius:12px!important;padding:15px!important}
+.pan-check{align-items:flex-start;color:#405777;font-size:11px!important;line-height:1.65!important}
+.pan-check input{accent-color:var(--form-blue);margin-top:2px}
+.pan-form-actions{text-align:left!important;margin-top:18px}
+.pan-submit,.pan-action{display:inline-flex!important;align-items:center;justify-content:center;gap:13px;min-height:48px;padding:0 23px!important;border:0!important;border-radius:11px!important;background:var(--form-blue)!important;color:#fff!important;font-size:12px!important;font-weight:900!important;letter-spacing:.04em;box-shadow:0 8px 18px #0758c928;cursor:pointer}
+.pan-submit:hover,.pan-action:hover{background:#0649a8!important}
+.pan-submit:disabled{opacity:.6;cursor:wait}
+.pan-submit span{font-size:19px}
+.pan-form-message{color:#b33b34!important;font-size:12px!important;font-weight:700}
+.pan-success{background:linear-gradient(145deg,#fff,#f4f8ff)!important;text-align:center}
+.pan-success-icon{color:#168653!important}
+.pan-reference{background:#edf4ff!important;border:1px dashed #7da8e8!important;color:var(--form-blue)!important}
+.pan-info{max-width:100%!important;margin:22px 0 0!important;padding:22px!important;border:1px solid var(--form-line)!important;border-radius:16px!important;background:#f8fbff!important}
+.pan-info h2{color:var(--form-deep);font-size:17px!important}
+.pan-info ul{color:#586d89!important;font-size:11px!important;line-height:1.8!important}
+.pan-disclaimer{border-left-color:var(--form-orange)!important;background:#fff6e9!important;color:#765d3b!important}
+.back{color:var(--form-blue)!important}
+.footer{margin-top:24px!important;border-color:#e7edf6!important;color:#8391a6!important}
+.photo-crop-panel{border:1px solid #dce7f7!important;border-radius:18px!important}
+.photo-crop-panel h2{color:var(--form-deep)}
+.photo-crop-confirm{background:var(--form-blue)!important}
+@media(max-width:700px){
+ body>.wrap,.wrap{padding:0 14px 28px}
+ .top{height:70px}
+ .slv-logo-link{min-width:145px!important;height:50px!important}
+ .portal-box{font-size:8px!important;padding:9px 10px!important}
+ .pan-hero{grid-template-columns:1fr!important;margin:0 -14px 18px!important;padding:27px 18px!important;gap:8px!important}
+ .pan-hero:after{width:64px;height:64px;border-radius:17px;font-size:17px;justify-self:end;grid-row:1;grid-column:1}
+ .pan-hero>div{grid-column:1;grid-row:1}
+ .pan-hero h1{font-size:clamp(34px,10vw,46px)!important}
+ .pan-hero p{font-size:12px!important}
+ .pan-customer-form{padding:17px 13px!important}
+ .pan-form-heading{gap:9px!important;margin-top:22px!important}
+ .pan-form-heading span{font-size:8px!important;padding:6px 7px}
+ .pan-form-heading h2{font-size:15px!important}
+ .pan-form-grid{grid-template-columns:1fr!important;gap:12px!important}
+ .pan-span-2{grid-column:auto!important}
+ .pan-upload-grid{grid-template-columns:1fr!important}
+ .pan-form-actions{text-align:center!important}
+ .pan-submit{width:100%;max-width:100%}
+ .pan-info{padding:18px 14px!important}
+}
+@media(prefers-reduced-motion:reduce){.pan-form-grid input,.pan-form-grid select,.pan-form-grid textarea{transition:none}}
+</style>
+<style>
+
+.slv-process-overlay{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(7,25,54,.58);backdrop-filter:blur(5px)}
+.slv-process-overlay.active{display:flex}
+.slv-process-card{width:min(340px,100%);padding:28px 24px 24px;border:1px solid #dce7f7;border-radius:20px;background:#fff;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.24)}
+.slv-process-result{display:none;width:58px;height:58px;margin:0 auto 16px;border-radius:50%;align-items:center;justify-content:center;font-size:34px;font-weight:900;animation:slvResultPop .35s cubic-bezier(.2,.8,.2,1) both}.slv-process-overlay.result-success .slv-process-result{display:flex;background:#e7f8ee;color:#168447;border:3px solid #25a45f}.slv-process-overlay.result-mismatch .slv-process-result{display:flex;background:#fff0f0;color:#c62828;border:3px solid #dc4545}.slv-process-overlay.result-success .slv-process-spinner,.slv-process-overlay.result-mismatch .slv-process-spinner{display:none}@keyframes slvResultPop{0%{transform:scale(.55);opacity:0}75%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}.slv-process-ring{--slv-progress:0%;width:76px;height:76px;margin:0 auto 17px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#0758c9 var(--slv-progress),#e7edf7 var(--slv-progress));position:relative;animation:slvRingPulse 1.5s ease-in-out infinite}.slv-process-ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff}.slv-process-ring span{position:relative;z-index:1;color:#092d68;font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}@keyframes slvRingPulse{50%{transform:scale(1.045)}}.slv-process-overlay.result-success .slv-process-ring,.slv-process-overlay.result-mismatch .slv-process-ring{display:none}.slv-process-spinner{width:52px;height:52px;margin:0 auto 17px;border:5px solid #e3edfb;border-top-color:#0758c9;border-right-color:#f28a08;border-radius:50%;animation:slvProcessSpin .8s linear infinite}
+@keyframes slvProcessSpin{to{transform:rotate(360deg)}}
+.slv-process-title{margin:0 0 7px;color:#092d68;font-size:16px;font-weight:900}
+.slv-process-detail{margin:0;color:#60718a;font-size:12px;line-height:1.6}
+.slv-process-track{height:5px;margin-top:18px;overflow:hidden;border-radius:99px;background:#eaf0f9}
+.slv-process-track:after{content:"";display:block;width:38%;height:100%;border-radius:99px;background:linear-gradient(90deg,#0758c9,#f28a08);animation:slvProcessBar 1.3s ease-in-out infinite}
+@keyframes slvProcessBar{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+@media(prefers-reduced-motion:reduce){.slv-process-spinner,.slv-process-track:after{animation-duration:2.5s}}
+
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><a class="brand brand-box slv-logo-link" href="../../"><img class="slv-page-logo" src="../../assets/slv-pc-logo.svg?v=20261205" alt="SLV Communications logo"></a><div class="pill portal-box">PAN CUSTOMER REQUEST</div></header>
+<section class="pan-hero"><div class="pan-kicker">SLV COMMUNICATIONS · CUSTOMER SERVICE DESK</div><h1>PAN <em>CORRECTION</em></h1><p>Enter your existing PAN number, select the details to correct, and provide updated information and supporting documents. This is an SLV customer intake form, not an official Protean form.</p></section>
+<section class="pan-form-shell">
+<form id="pan-customer-form" class="pan-customer-form">
+<div class="pan-form-heading"><span>01 · SERVICE DETAILS</span><h2>PAN correction application</h2></div>
+<div class="pan-form-grid">
+<label>Applicant type <select name="applicant_type" required><option value="individual">Individual</option><option value="entity">Company / Firm / Other Entity</option></select></label>
+<input type="hidden" name="request_type" id="request_type" value="new_pan">
+</div>
+<div class="pan-form-heading"><span>02 · CORRECTION DETAILS</span><h2>Existing PAN and fields to correct</h2></div>
+<div class="pan-form-grid">
+<label>PAN Number * <input name="pan_number" id="pan_number" maxlength="10" minlength="10" pattern="[A-Z]{5}[0-9]{4}[A-Z]" placeholder="ABCDE1234F" required></label>
+<div class="pan-span-2"><strong>Select the details you want to correct *</strong><div class="pan-form-grid">
+<label><input type="checkbox" name="correction_fields" value="name"> Name</label>
+<label><input type="checkbox" name="correction_fields" value="father_name"> Father’s Name</label>
+<label><input type="checkbox" name="correction_fields" value="mother_name"> Mother’s Name</label>
+<label><input type="checkbox" name="correction_fields" value="date_of_birth"> Date of Birth</label>
+<label><input type="checkbox" name="correction_fields" value="address"> Address</label>
+<label><input type="checkbox" name="correction_fields" value="mobile_email"> Mobile / Email</label>
+<label><input type="checkbox" name="correction_fields" value="photo"> Photo</label>
+<label><input type="checkbox" name="correction_fields" value="signature"> Signature</label>
+</div></div></div>
+<div class="pan-form-heading"><span>03 · APPLICANT DETAILS</span><h2>Personal information</h2></div>
+<div class="pan-form-grid">
+<label>First Name * <input id="pan_first_name" name="pan_first_name" maxlength="180" autocomplete="given-name" placeholder="Enter first name" required="required" aria-required="true" pattern="[A-Za-z]{3,}(?: +[A-Za-z]{3,})*" title="First Name is mandatory. Every word must contain at least 3 letters."><small>Each word must contain at least 3 letters. Any number of words is allowed.</small></label>
+<label>Middle Name (optional) <input id="pan_middle_name" name="pan_middle_name" maxlength="60" autocomplete="additional-name" title="Enter a valid middle name." placeholder="Enter middle name"><small>Optional. Single-letter initials or a full middle name are allowed.</small></label>
+<label>Last Name / Surname * <input id="pan_last_name" name="pan_last_name" maxlength="180" autocomplete="family-name" placeholder="Enter surname / last name" required="required" aria-required="true" pattern="[A-Za-z]{3,}(?: +[A-Za-z]{3,})*" title="Last Name / Surname is mandatory. Every word must contain at least 3 letters."><small>Each word must contain at least 3 letters. Every word must contain at least 3 letters.</small></label>
+<label class="pan-span-2">Name as per Aadhaar <input id="applicant_name" name="applicant_name" maxlength="180" readonly required aria-describedby="pan-aadhaar-name-help"><small id="pan-aadhaar-name-help">Automatically arranged as Last Name → Middle Name → First Name. Aadhaar upload will be accepted only when its readable name matches this order.</small></label>
+<label>Date of birth (DD/MM/YYYY) <input type="text" id="pan-dob-display" inputmode="numeric" autocomplete="bday" maxlength="10" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" placeholder="DD/MM/YYYY" aria-describedby="pan-dob-help" required><small id="pan-dob-help">Enter date as DD/MM/YYYY (example: 29/01/1993).</small><input type="date" name="date_of_birth" id="pan-dob" required hidden></label>
+<label>Gender <select name="gender"><option value="not_specified">Prefer not to specify</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select></label>
+<input type="hidden" name="father_name" id="father_name"><input type="hidden" name="mother_name" id="mother_name">
+<label>Father – First Name <input name="father_first_name" id="father_first_name" maxlength="60"></label><label>Father – Middle Name <input name="father_middle_name" id="father_middle_name" maxlength="60"></label><label>Father – Last Name <input name="father_last_name" id="father_last_name" maxlength="60"></label>
+<label>Mother – First Name <input name="mother_first_name" id="mother_first_name" maxlength="60"></label><label>Mother – Middle Name <input name="mother_middle_name" id="mother_middle_name" maxlength="60"></label><label>Mother – Last Name <input name="mother_last_name" id="mother_last_name" maxlength="60"></label>
+</div>
+<section id="pan-guardian-section" class="pan-guardian" hidden><h3>Parent / Guardian details — Minor applicant</h3><div class="pan-form-grid">
+<label>Parent / Guardian full name <input name="guardian_name" maxlength="120"></label>
+<label>Relationship <select name="guardian_relationship"><option value="">Select relationship</option><option value="father">Father</option><option value="mother">Mother</option><option value="legal_guardian">Legal Guardian</option></select></label>
+<label>Guardian mobile number <input name="guardian_mobile" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}"></label>
+<label>Guardian email ID <input name="guardian_email" type="email" maxlength="160"></label>
+<label class="pan-span-2">Guardian address (if different) <textarea name="guardian_address" rows="2" maxlength="500"></textarea></label>
+</div><p class="pan-private-note">For a minor, the parent / legal guardian's signature is required in the signature upload section below.</p></section>
+<div class="pan-form-heading"><span>03 · CONTACT DETAILS</span><h2>Mobile, email and address</h2></div>
+<div class="pan-form-grid">
+<label>Applicant mobile number <input name="mobile" inputmode="numeric" autocomplete="tel" maxlength="10" pattern="[6-9][0-9]{9}" required placeholder="10-digit mobile"></label>
+<label>Email ID <input name="email" type="email" maxlength="160" autocomplete="email" required placeholder="name@example.com"></label>
+<label class="pan-span-2">Aadhaar number (4-4-4 format) * <input id="entered_aadhaar_number" name="entered_aadhaar_number" type="text" inputmode="numeric" autocomplete="off" maxlength="14" minlength="14" pattern="[0-9]{4} [0-9]{4} [0-9]{4}" aria-describedby="aadhaar-number-help" required placeholder="XXXX XXXX XXXX"><small id="aadhaar-number-help">Enter all 12 digits. Spaces are added automatically after every 4 digits. This is the only Aadhaar number field; it is used only for in-browser matching with the uploaded document.</small></label>
+<input type="hidden" name="address_line" id="address_line">
+<label>Door / House No. <input name="house_number" id="house_number" maxlength="80"></label><label>Street / Locality <input name="street" id="street" maxlength="120"></label>
+<label>Village / City <input name="village" id="village" maxlength="100" required><small>Village / City and PIN code must match Aadhaar.</small></label><label>Mandal <input name="mandal" id="mandal" maxlength="100"></label>
+<label>District <input name="district" id="district" maxlength="100"></label><label>State <input name="state" id="state" maxlength="100" value="Andhra Pradesh" required></label>
+<label>Country <input name="country" id="country" maxlength="80" value="India" required></label>
+<label>PIN code <input name="pincode" id="pincode" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" required></label>
+<input type="hidden" name="city" id="city"><small id="aadhaar_address_status" class="pan-span-2">Aadhaar address is checked using Village / City and PIN code.</small>
+<label class="pan-span-2">Additional notes (optional) <textarea name="notes" rows="2" maxlength="1000"></textarea></label>
+</div>
+<div class="pan-form-heading"><span>04 · DOCUMENT UPLOADS</span><h2>Photo, signature and Aadhaar</h2></div>
+<p class="pan-private-note">Uploads are stored in a private SLV document area. Only active Admin accounts can view them. Maximum 8 MB per file. Aadhaar is sensitive personal data: upload it only if you have the applicant's authority and consent. Do not upload OTPs or passwords.</p>
+<div class="pan-upload-grid">
+<div class="pan-upload-card"><strong>Applicant photo <span style="color:#b33">*</span></strong><small>JPG / PNG / WEBP. Passport-style portrait only: full head, both shoulders and upper chest visible. No half-body or full-body photos. One front-facing face, sharp and well lit. Automatic framing and clarity checks run in your browser.</small><input id="applicant_photo" type="file" accept="image/jpeg,image/png,image/webp" required><div id="applicant_photo_state" class="pan-file-state">Not selected</div><img id="applicant_photo_preview" class="pan-preview" alt="Applicant photo preview"><div id="pan-face-status" class="pan-face-status">Face check pending</div><small>After selecting, adjust the crop frame and tap “Use cropped photo”.</small></div>
+<div class="pan-upload-card"><strong id="signature-title">Applicant signature <span style="color:#b33">*</span></strong><small>Clear signature image on plain background. For minors, upload parent / guardian signature instead.</small><input id="applicant_signature" type="file" accept="image/jpeg,image/png,image/webp"><div id="applicant_signature_state" class="pan-file-state">Not selected</div><img id="applicant_signature_preview" class="pan-signature-preview" alt="Cropped applicant signature"></div>
+<div class="pan-upload-card" id="dob-proof-card"><strong>Date of birth proof <span style="color:#b33">*</span></strong><small>Accepted proofs include Birth Certificate, Passport, Driving Licence, Voter ID, 10th Certificate and APAAR ID. Full DOB must match exactly; year-only proof must match the entered year; age-only proof is checked by name. Affidavits and SSC hall tickets are not accepted. JPG / PNG / WEBP / PDF.</small><label class="dob-proof-select-label" for="dob-proof-type">Select document type <span aria-hidden="true">*</span><select id="dob-proof-type" required><option value="" selected disabled>Choose your DOB proof</option><optgroup label="Government-issued documents"><option value="birth_certificate">Birth Certificate</option><option value="passport">Indian Passport</option><option value="driving_licence">Driving Licence</option><option value="voter_id">Voter ID</option><option value="government_dob">Government-issued DOB Certificate</option><option value="ppo">Pension Payment Order (PPO)</option></optgroup><optgroup label="Education / Academic documents"><option value="matric_certificate">10th / Matriculation Certificate</option><option value="apaar_id">APAAR ID</option></optgroup></select></label><input id="dob_proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"><div id="dob_proof_state" class="pan-file-state">Not selected</div></div>
+<div class="pan-upload-card"><strong>Aadhaar document / front side <span style="color:#b33">*</span></strong><small>First upload one clear Aadhaar image. If it is a full single-side Aadhaar showing the address and readable number, the back side will not be needed. If it is a pocket-size card front, the form will ask you to upload the back side too. The Aadhaar number is checked in memory only and is not saved by this check.</small><input id="aadhaar_front" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required><div id="aadhaar_front_state" class="pan-file-state">Not selected</div></div>
+<div class="pan-upload-card" id="aadhaar_back_card" hidden><strong>Aadhaar back side <span style="color:#b33">*</span></strong><small>Your first image appears to be a pocket-size Aadhaar card. Upload its back side clearly. The 12-digit Aadhaar number must match the front side exactly.</small><input id="aadhaar_back" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"><div id="aadhaar_back_state" class="pan-file-state">Not required yet</div></div>
+<div class="pan-upload-card" id="guardian-signature-card" hidden><strong>Parent / Guardian signature <span style="color:#b33">*</span></strong><small>Required for minor applicant. Upload parent / legal guardian's signature.</small><input id="guardian_signature" type="file" accept="image/jpeg,image/png,image/webp"><div id="guardian_signature_state" class="pan-file-state">Not selected</div><img id="guardian_signature_preview" class="pan-signature-preview" alt="Cropped guardian signature"></div>
+<div class="pan-upload-card"><strong>Other supporting document 1</strong><small>Optional: supporting proof image or PDF.</small><input id="supporting_doc_1" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"><div id="supporting_doc_1_state" class="pan-file-state">Not selected</div></div>
+<div class="pan-upload-card"><strong>Other supporting document 2</strong><small>Optional: supporting proof image or PDF.</small><input id="supporting_doc_2" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"><div id="supporting_doc_2_state" class="pan-file-state">Not selected</div></div>
+<div class="pan-upload-card"><strong>Other supporting document 3</strong><small>Optional: supporting proof image or PDF.</small><input id="supporting_doc_3" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"><div id="supporting_doc_3_state" class="pan-file-state">Not selected</div></div>
+</div>
+<div class="pan-consent"><label class="pan-check"><input type="checkbox" name="consent" required><span>I confirm that I am authorised to provide these details and documents, and consent to SLV Communications using them only to assist with this PAN service request and contacting me about it.</span></label></div>
+<div class="pan-form-actions"><button type="submit" id="pan-submit-btn" class="pan-action pan-submit">SUBMIT PAN CORRECTION <span>→</span></button></div><div id="pan-form-message" class="pan-form-message" role="status" aria-live="polite"></div>
+</form>
+<div id="pan-success" class="pan-success" hidden><div class="pan-success-icon">✓</div><div class="pan-kicker">REQUEST REGISTERED</div><h2>Application submitted successfully</h2><p>Your details and documents have been received by SLV Communications.</p><div class="pan-reference" id="pan-reference"></div><p class="pan-success-note">Save this reference number. It confirms registration with SLV only; it does not mean your PAN application has been submitted to Protean or approved by the Income Tax Department.</p><button type="button" class="pan-action" onclick="window.location.reload()">SUBMIT ANOTHER REQUEST</button></div>
+</section>
+<section class="pan-info"><h2>Important information</h2><ul><li>This page is an independent SLV customer intake form, not an official Protean / NSDL or Income Tax Department form.</li><li>Face detection is an automated photo quality check only; it is not identity verification or official PAN photo validation.</li><li>Official PAN application, verification, payment and allotment are completed separately through authorised systems.</li></ul><p class="pan-disclaimer">SLV Communications is not affiliated with Protean / NSDL or the Income Tax Department. Ask SLV staff about document retention and deletion before submitting sensitive documents.</p><a class="back" href="../">← Back to SLV home</a></section>
+<footer class="footer">SLV Communications · PAN customer request registration</footer>
+</main>
+<div id="photo-crop-modal" class="photo-crop-modal" role="dialog" aria-modal="true" aria-labelledby="photo-crop-title">
+ <div class="photo-crop-panel">
+  <h2 id="photo-crop-title">Crop applicant photo</h2>
+  <p id="photo-crop-help">Move the image and resize the frame. Keep the full head, both shoulders and upper chest inside the portrait frame.</p>
+  <div class="photo-crop-stage"><img id="photo-crop-image" alt="Adjust applicant photo crop"></div>
+  <div class="photo-crop-actions"><button type="button" class="photo-crop-cancel" id="photo-crop-cancel">Cancel</button><button type="button" class="photo-crop-confirm" id="photo-crop-confirm">Use cropped photo</button></div>
+ </div>
+</div>
+<script>document.getElementById("request_type").value="correction";</script>
+<script>
+/* Keep upload filename/status feedback working even if the optional module/CDN scripts fail to load. */
+(function(){
+ const uploadSlots=["applicant_photo","applicant_signature","dob_proof","aadhaar_front","aadhaar_back","guardian_signature","supporting_doc_1","supporting_doc_2","supporting_doc_3"];
+ document.addEventListener("change",function(event){
+  const input=event.target;
+  if(!input||input.type!=="file"||!uploadSlots.includes(input.id))return;
+  const state=document.getElementById(input.id+"_state");
+  if(!state)return;
+  const file=input.files&&input.files[0];
+  state.textContent=file?"Selected: "+file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB":"Not selected";
+ },true);
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js'"></script>
+<script>
+/* Required applicant name fields must work even if the optional module fails to load. */
+(function(){
+ const form=document.getElementById("pan-customer-form");
+ const first=document.getElementById("pan_first_name");
+ const last=document.getElementById("pan_last_name");
+ if(!form||!first||!last)return;
+ const validWords=value=>/^[A-Za-z]{3,}(?: +[A-Za-z]{3,})*$/.test(String(value||"").trim());
+ function validate(field,label){
+  const value=String(field.value||"").trim();
+  const error=!value?label+" is required.":!validWords(value)?label+": every word must contain at least 3 English letters.":"";
+  field.setCustomValidity(error);
+  return !error;
+ }
+ [first,last].forEach(field=>field.addEventListener("input",()=>validate(field,field===first?"First Name":"Last Name / Surname")));
+ form.addEventListener("submit",function(event){
+  const okFirst=validate(first,"First Name"),okLast=validate(last,"Last Name / Surname");
+  if(!okFirst||!okLast){
+   event.preventDefault();event.stopImmediatePropagation();
+   form.reportValidity();
+   (!okFirst?first:last).focus();
+  }
+ },true);
+})();
+</script>
+<script type="module" src="../apply-v108.js?v=110"></script>
+<script>
+(function(){
+ const byId=id=>document.getElementById(id);
+ const first=byId("pan_first_name"),middle=byId("pan_middle_name"),last=byId("pan_last_name"),full=byId("applicant_name");
+ function syncName(){
+  if(!first||!middle||!full)return;
+  full.value=[last?.value.trim(),middle.value.trim(),first.value.trim()].filter(Boolean).join(" ").replace(/\s+/g," ");
+ }
+ first?.addEventListener("blur",syncName);
+ first?.addEventListener("change",syncName);
+ middle?.addEventListener("input",syncName);
+ last?.addEventListener("input",syncName);
+ const dob=byId("pan-dob-display"),hidden=byId("pan-dob");
+ function syncDob(){
+  if(!dob||!hidden)return;
+  const raw=dob.value,caret=dob.selectionStart??raw.length,digits=raw.replace(/\D/g,"").slice(0,8);
+  const before=raw.slice(0,caret).replace(/\D/g,"").length;
+  const formatted=digits.length<=2?digits:digits.length<=4?digits.slice(0,2)+"/"+digits.slice(2):digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4);
+  if(dob.value!==formatted){dob.value=formatted;const p=Math.min(formatted.length,before+(before>=2?1:0)+(before>=4?1:0));try{dob.setSelectionRange(p,p)}catch{}}
+  hidden.value="";
+  if(digits.length!==8)return;
+  const d=Number(digits.slice(0,2)),m=Number(digits.slice(2,4)),y=Number(digits.slice(4));
+  const date=new Date(y,m-1,d);
+  if(y<1900||date.getFullYear()!==y||date.getMonth()!==m-1||date.getDate()!==d){dob.setCustomValidity("Enter a valid date in DD/MM/YYYY format.");return;}
+  const iso=y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+  if(hidden.max&&iso>hidden.max){dob.setCustomValidity("Date of birth cannot be in the future.");return;}
+  dob.setCustomValidity("");hidden.value=iso;hidden.dispatchEvent(new Event("change",{bubbles:true}));
+ }
+ dob?.addEventListener("input",syncDob);
+ dob?.addEventListener("change",syncDob);
+ dob?.addEventListener("blur",syncDob);
+ dob?.addEventListener("paste",()=>requestAnimationFrame(syncDob));
+})();
+</script>
+
+<script>
+/* SLV_INLINE_NAME_GUARD_V2: one dismissible popup; no native alert loops. */
+(function(){
+ const first=document.getElementById("pan_first_name");
+ const middle=document.getElementById("pan_middle_name");
+ const last=document.getElementById("pan_last_name");
+ const full=document.getElementById("applicant_name");
+ const form=document.getElementById("pan-customer-form");
+ if(!first||!middle||!last||!form)return;
+ let popup=null, popupMessage=null, closeButton=null;
+ function showNameNotice(message){
+  if(!popup){
+   popup=document.createElement("div");
+   popup.id="slv-name-notice";
+   popup.style.cssText="position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.58);display:none;align-items:center;justify-content:center;padding:20px;";
+   const card=document.createElement("div");
+   card.style.cssText="width:min(100%,520px);background:#fff;border-radius:20px;padding:24px;box-shadow:0 18px 60px rgba(0,0,0,.28);font:16px Arial,sans-serif;color:#24364b;";
+   const heading=document.createElement("div");
+   heading.textContent="Please check the name";
+   heading.style.cssText="font-size:20px;font-weight:700;margin-bottom:14px;";
+   popupMessage=document.createElement("p");
+   popupMessage.style.cssText="font-size:16px;line-height:1.5;margin:0 0 22px;white-space:pre-line;";
+   closeButton=document.createElement("button");
+   closeButton.type="button";
+   closeButton.textContent="OK";
+   closeButton.style.cssText="display:block;margin-left:auto;min-width:88px;padding:12px 20px;border:0;border-radius:10px;background:#0758b8;color:#fff;font-size:16px;font-weight:700;";
+   closeButton.addEventListener("click",function(event){event.preventDefault();event.stopPropagation();popup.style.display="none";});
+   card.append(heading,popupMessage,closeButton);
+   popup.append(card);
+   popup.addEventListener("click",function(event){if(event.target===popup)popup.style.display="none";});
+   document.body.append(popup);
+  }
+  popupMessage.textContent=message;
+  popup.style.display="flex";
+ }
+ function validRequiredName(value){
+  const v=String(value||"").trim();
+  return /^[A-Za-z ]+$/.test(v)&&v.length>0&&v.split(/\s+/).every(word=>word.length>=3);
+ }
+ function syncFullName(){
+  if(full)full.value=[last.value,middle.value,first.value].map(v=>String(v||"").trim()).filter(Boolean).join(" ").replace(/\s+/g," ");
+ }
+ function fieldError(field){
+  if(field===middle)return /^[A-Za-z ]*$/.test(field.value)?"":"Middle Name: only English letters and spaces are allowed.";
+  const label=field===first?"First Name":"Last Name";
+  if(!String(field.value||"").trim())return label+" is required.";
+  if(!/^[A-Za-z ]+$/.test(field.value))return label+": only English letters and spaces are allowed.";
+  if(!validRequiredName(field.value))return label+": every word must contain at least 3 letters.";
+  return "";
+ }
+ function removeShortWords(field,completedOnly){
+  if(field===middle)return false;
+  const original=String(field.value||"");
+  const tokens=original.split(/(\s+)/);
+  let changed=false;
+  const kept=tokens.filter((token,index)=>{
+   if(/^\s+$/.test(token))return true;
+   if(!token)return true;
+   const isCompleted=completedOnly?(index<tokens.length-1||/\s$/.test(original)):true;
+   if(isCompleted&&token.length<3){changed=true;return false;}
+   return true;
+  });
+  if(changed){
+   field.value=kept.join("").replace(/^\s+|\s+$/g,"").replace(/\s{2,}/g," ");
+   syncFullName();
+   showNameNotice((field===first?"First Name":"Last Name")+": each word must contain at least 3 letters. The short word was removed.");
+  }
+  return changed;
+ }
+ [first,middle,last].forEach(field=>{
+  field.addEventListener("input",function(){syncFullName();if(field!==middle)removeShortWords(field,true);});
+  field.addEventListener("blur",function(){
+   const removed=field!==middle?removeShortWords(field,false):false;
+   syncFullName();
+   if(removed)return;
+   if(field!==middle&&!String(field.value||"").trim())return;
+   const error=fieldError(field);
+   if(error)showNameNotice(error);
+  });
+ });
+ form.addEventListener("submit",function(event){
+  syncFullName();
+  const errors=[fieldError(first),fieldError(middle),fieldError(last)].filter(Boolean);
+  if(errors.length){
+   event.preventDefault();event.stopImmediatePropagation();
+   showNameNotice(errors.join("\n"));
+   (fieldError(first)?first:fieldError(middle)?middle:last).focus();
+  }
+ },true);
+})();
+</script>
+
+<div class="slv-process-overlay" id="slv-process-overlay" role="status" aria-live="polite" aria-hidden="true">
+ <div class="slv-process-card"><div class="slv-process-ring" id="slv-process-ring" aria-hidden="true"><span id="slv-process-ring-percent">0%</span></div><div class="slv-process-result" id="slv-process-result" aria-hidden="true"></div><h2 class="slv-process-title" id="slv-process-title">Please wait</h2><p class="slv-process-detail" id="slv-process-detail">Your request is being processed securely.</p><div class="slv-process-progress-row"><span>Progress</span><strong id="slv-process-percent">In progress</strong></div><div class="slv-process-track" aria-hidden="true"><div class="slv-process-progress" id="slv-process-progress"></div></div></div>
+</div>
+</body></html>
