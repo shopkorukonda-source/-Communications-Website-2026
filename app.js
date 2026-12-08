@@ -1824,7 +1824,7 @@ async function renderPersonalProfit(){
   function expenseRow(name="",amount=""){
     const row=document.createElement("div");row.className="personal-profit-expense-row";
     row.innerHTML='<input class="pp-exp-name" maxlength="100" placeholder="ఖర్చు పేరు" value="'+escapeHtml(name)+'"><input class="pp-exp-amount" type="number" min="0" step="0.01" placeholder="₹ మొత్తం" value="'+(amount===""?"":Number(amount))+'"><button type="button" class="pp-remove">×</button>';
-    row.querySelector(".pp-remove").onclick=()=>row.remove();$("pp-expenses").appendChild(row);
+    row.querySelector(".pp-exp-name").addEventListener("input",updateLivePreview);row.querySelector(".pp-exp-amount").addEventListener("input",updateLivePreview);row.querySelector(".pp-remove").onclick=()=>{row.remove();updateLivePreview();};$("pp-expenses").appendChild(row);updateLivePreview();
   }
   function denominationRow(d,count=0){
     const row=document.createElement("label");row.className="pp-denom-row";
@@ -1866,6 +1866,26 @@ async function renderPersonalProfit(){
     const counts=Object.fromEntries([...$("pp-denominations").querySelectorAll("[data-denom]")].map(input=>[input.dataset.denom,Math.max(0,Math.floor(Number(input.value)||0))]));
     const cash=cashTotal(counts),wallets=[...$("pp-wallet-rows").querySelectorAll(".pp-wallet-amount")].reduce((sum,input)=>sum+Math.max(0,Number(input.value)||0),0);
     const total=$("pp-combined-total");if(total)total.textContent=fmt(cash+wallets);
+    updateLivePreview();
+  }
+  function updateLivePreview(){
+    const date=$("pp-date")?.value;if(!date)return;
+    const results=calculate();let opening=Number(settings.starting_capital||0),openingProfit=0;
+    const earlier=[...entries].filter(row=>row.business_date>=(settings.starting_date||"1900-01-01")&&row.business_date<date).sort((a,b)=>a.business_date.localeCompare(b.business_date));
+    for(const row of earlier){const r=results[row.business_date];if(!r)continue;if(r.complete)opening=r.closing;openingProfit=r.closingProfitBalance;}
+    const cashCounted=$("pp-cash-counted")?.checked||false;
+    const counts=Object.fromEntries([...$("pp-denominations").querySelectorAll("[data-denom]")].map(input=>[input.dataset.denom,Math.max(0,Math.floor(Number(input.value)||0))]));
+    const cash=cashTotal(counts),walletInputs=[...$("pp-wallet-rows").querySelectorAll(".pp-wallet-amount")];
+    const wallets=walletInputs.reduce((sum,input)=>sum+Math.max(0,Number(input.value)||0),0);
+    const expense=[...$("pp-expenses").querySelectorAll(".pp-exp-amount")].reduce((sum,input)=>sum+Math.max(0,Number(input.value)||0),0);
+    const aside=Math.max(0,Number($("pp-aside")?.value||0));
+    $("pp-live-cash").textContent=fmt(cash);$("pp-live-wallets").textContent=fmt(wallets);$("pp-live-expenses").textContent=fmt(expense);
+    $("pp-live-opening").textContent=fmt(opening);
+    const complete=hasStartingCapital&&cashCounted&&walletInputs.length>0;
+    if(complete){const closing=cash+wallets,profit=closing-opening+expense+aside,profitBalance=openingProfit+profit-expense;
+      $("pp-live-closing").textContent=fmt(closing);$("pp-live-profit").textContent=fmt(profit);$("pp-live-profit-balance").textContent=fmt(profitBalance);
+      $("pp-live-status").textContent="Live estimate · updates as you enter values";$("pp-live-profit").className=profit<0?"negative":"green";$("pp-live-profit-balance").className=profitBalance<0?"negative":"green";
+    }else{$("pp-live-closing").textContent="Pending";$("pp-live-profit").textContent="Pending";$("pp-live-profit-balance").textContent="Pending";$("pp-live-status").textContent=!hasStartingCapital?"Save Starting Capital first.":"Tick Cash Count Completed and enter at least one wallet (₹0 is allowed) to calculate closing balance and profit.";$("pp-live-profit").className="";$("pp-live-profit-balance").className="";}
   }
   function showDate(date){
     const row=entries.find(x=>x.business_date===date);
@@ -1900,12 +1920,15 @@ async function renderPersonalProfit(){
     '<section class="admin-editor personal-profit-card" id="pp-entry-card"><div class="personal-profit-section-title"><div><h3>Daily Entry</h3><p>Choose any date. Old entries can be edited.</p></div></div><label class="pp-date-label">Business Date<input id="pp-date" type="date" value="'+today+'"></label>'+
     '<div class="pp-expense-heading"><b>Cash Denomination Count</b><span class="pp-total-chip">Cash Total: <strong id="pp-cash-total">₹0.00</strong></span></div><div class="pp-denom-grid" id="pp-denominations"></div><label class="pp-cash-confirm"><input id="pp-cash-counted" type="checkbox"> Cash count completed (tick even if cash is ₹0)</label><p class="personal-profit-hint" id="pp-legacy-cash-note"></p>'+
     '<div class="pp-expense-heading"><b>Daily Wallet Balances</b><button type="button" class="secondary-btn" id="pp-add-wallet">+ Add Wallet</button></div><p class="personal-profit-hint">Wallet names are saved once. Next day, select the same wallet from the list; no need to type it again.</p><div id="pp-wallet-rows"></div><div class="pp-wallet-total-line">All Wallets Total: <strong id="pp-wallet-total">₹0.00</strong></div><div class="pp-wallet-total-line pp-combined-line">Cash + Wallets Total: <strong id="pp-combined-total">₹0.00</strong></div>'+
+    '<section class="pp-live-preview"><div class="pp-live-head"><div><h3>Live Daily Balance Preview</h3><p>Values adjust automatically while entering expenses, cash and wallets</p></div><span id="pp-live-status">Enter today’s values</span></div><div class="pp-live-grid"><div><small>Opening Balance</small><strong id="pp-live-opening">—</strong></div><div><small>Cash Available</small><strong id="pp-live-cash">₹0.00</strong></div><div><small>Total Wallets</small><strong id="pp-live-wallets">₹0.00</strong></div><div><small>Daily Expenses</small><strong id="pp-live-expenses">₹0.00</strong></div><div><small>Expected Closing Balance</small><strong id="pp-live-closing">Pending</strong></div><div><small>Day Profit / Loss</small><strong id="pp-live-profit">Pending</strong></div><div><small>Available Profit Balance</small><strong id="pp-live-profit-balance">Pending</strong></div></div></section>'+
     '<div class="pp-expense-heading"><b>Expenses for this date</b><button type="button" class="secondary-btn" id="pp-add-expense">+ Add expense</button></div><div id="pp-expenses"></div>'+
     '<div class="personal-profit-fields"><label>Profit already kept aside (₹)<input id="pp-aside" type="number" min="0" step="0.01" placeholder="Optional"></label><label>Notes (optional)<input id="pp-notes" maxlength="500" placeholder="Short note"></label></div>'+
     '<p class="personal-profit-hint">Cash + Wallets Total = denomination cash + all selected wallet balances. This is the day’s closing balance; the next completed day uses it as opening balance.</p><div class="actions"><button type="button" class="primary-btn" id="pp-save-entry">Save this date</button><button type="button" class="secondary-btn" id="pp-clear-entry">Clear form</button></div><div class="pp-message" id="pp-entry-message" role="status"></div></section>'+
     '<section class="admin-table-wrap personal-profit-card"><div class="admin-table-head"><div><h3>My Date-wise History</h3><p>Old entries can be edited.</p></div></div><div class="table-scroll"><table><thead><tr><th>Date</th><th>Opening Balance</th><th>Closing Balance</th><th>Expenses</th><th>Day Profit / Loss</th><th>Profit Balance</th><th>Action</th></tr></thead><tbody id="pp-history"></tbody></table></div></section>';
   $("pp-add-expense").onclick=()=>expenseRow();$("pp-add-wallet").onclick=()=>walletRow();
   $("pp-date").onchange=()=>showDate($("pp-date").value);
+  $("pp-cash-counted").addEventListener("change",updateLivePreview);
+  $("pp-aside").addEventListener("input",updateLivePreview);
   $("pp-save-capital").onclick=async()=>{
     const capital=$("pp-capital").value,date=$("pp-start-date").value,msg=$("pp-capital-message");
     if(capital===""||Number(capital)<0||!date){msg.textContent="Enter a valid starting capital and date.";return;}
