@@ -999,7 +999,7 @@ form.addEventListener("submit",async e=>{
   console.error("PAN request submission/payment start failed:",error);
   if(applicationFinalized){
    const reference=$("pan-reference"),success=$("pan-success");
-   if(reference)reference.textContent=applicationReference;
+   if(reference)reference.textContent=applicationReference||"Temporary reference number will be assigned after successful payment.";
    if(success){success.hidden=false;form.hidden=true;}
    $("pan-payment-heading").textContent="Application saved — payment pending";
    $("pan-payment-message").textContent="Your documents are uploaded, but Cashfree payment has not been confirmed. Use the button below to safely retry the same payment.";
