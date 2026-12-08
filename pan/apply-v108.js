@@ -49,7 +49,7 @@ function setProcessing(show,title="Please wait",detail="Your request is being pr
  }
  overlay.setAttribute("aria-hidden",show?"false":"true");
 }
-const selected={},faceState={valid:false,checking:false};let detector=null,poseDetector=null,finalizedRequestId="",finalizedServiceCode="",photoCropper=null,cropSourceUrl="",activeCropSlot="applicant_photo";
+const selected={},faceState={valid:false,checking:false};let detector=null,poseDetector=null,finalizedRequestId="",finalizedServiceCode="",photoCropper=null,cropSourceUrl="",activeCropSlot="applicant_photo",pendingPanPayment=null;
 const slots=["applicant_photo","applicant_signature","dob_proof","aadhaar_front","aadhaar_back","guardian_signature","supporting_doc_1","supporting_doc_2","supporting_doc_3"];
 const maxBytes=8*1024*1024;
 const aadhaarNumberInput=$("entered_aadhaar_number");
@@ -907,6 +907,16 @@ $("photo-crop-confirm").addEventListener("click",()=>{
 // File selection is handled by the early delegated listener above.
 function uploadMetadata(){return slots.filter(s=>selected[s]).map(s=>({slot:s,type:selected[s].type,size:selected[s].size}));}
 async function uploadOne(info,upload){const file=selected[info.slot];const {data,error}=await db.storage.from("pan-private-documents").uploadToSignedUrl(upload.path,upload.token,file,{contentType:file.type,upsert:false});if(error)throw new Error("Upload failed for "+info.slot+": "+error.message);return {slot:info.slot,path:upload.path};}
+async function openPanCashfreeCheckout(action,context){
+ const body=action==="resume_payment"
+  ?{action,reference_no:context.referenceNo}
+  :{action,reference_id:context.requestId,service_code:context.serviceCode};
+ const {data:payment,error}=await db.functions.invoke("cashfree-payments",{body});
+ if(error||!payment?.success||!payment.payment_session_id)throw new Error(payment?.error||error?.message||"Cashfree payment session could not be created.");
+ if(typeof window.Cashfree!=="function")throw new Error("Cashfree checkout library did not load. Please retry.");
+ const cashfree=window.Cashfree({mode:payment.environment==="production"?"production":"sandbox"});
+ await cashfree.checkout({paymentSessionId:payment.payment_session_id,redirectTarget:"_self"});
+}
 form.addEventListener("submit",async e=>{
  e.preventDefault();msg.textContent="";
  function syncStructuredFields(){
@@ -973,18 +983,47 @@ form.addEventListener("submit",async e=>{
   const {data:done,error:finalizeError}=await db.functions.invoke("pan-intake",{body:{action:"finalize",id:prep.id,files:uploaded}});
   if(finalizeError||!done?.success)throw new Error(done?.error||finalizeError?.message||"Documents uploaded but final confirmation failed. Please contact SLV with your request details.");
   applicationFinalized=true;applicationReference=done.reference_no||prep.reference_no||"";
+  const serviceCode=payload.request_type==="correction"?"pan_correction":payload.request_type==="reprint"?"pan_reprint":"pan_new";
+  pendingPanPayment={referenceNo:applicationReference,requestId:prep.id,serviceCode};
   const reference=$("pan-reference"),success=$("pan-success");
   if(reference)reference.textContent=applicationReference;
   if(success){success.hidden=false;form.hidden=true;}
-  msg.textContent="Your request has been registered successfully.";
-  setProcessing(true,"Request submitted successfully","Step 4 of 4 · Your documents are securely stored.",100,"success");
-  btn.disabled=false;btn.textContent="SUBMITTED";
-  setTimeout(()=>setProcessing(false),2200);
+  $("pan-payment-heading").textContent="Documents uploaded — complete payment";
+  $("pan-payment-message").textContent="Your application is saved. We are opening the secure Cashfree payment page. Your receipt will be generated after payment verification.";
+  $("pan-pay-retry").hidden=true;
+  msg.textContent="Documents uploaded. Opening secure payment…";
+  setProcessing(true,"Opening secure payment","Step 3 of 4 · Creating your Cashfree payment session.",92);
+  await openPanCashfreeCheckout("create_order",pendingPanPayment);
+  btn.disabled=false;btn.textContent="PAYMENT PAGE OPENED";
  }catch(error){
-  console.error("PAN request submission failed:",error);
-  msg.textContent=error?.message||"Unable to submit your request. Please try again.";
-  showRejectPopup(msg.textContent);
+  console.error("PAN request submission/payment start failed:",error);
+  if(applicationFinalized){
+   const reference=$("pan-reference"),success=$("pan-success");
+   if(reference)reference.textContent=applicationReference;
+   if(success){success.hidden=false;form.hidden=true;}
+   $("pan-payment-heading").textContent="Application saved — payment pending";
+   $("pan-payment-message").textContent="Your documents are uploaded, but Cashfree payment has not been confirmed. Use the button below to safely retry the same payment.";
+   $("pan-pay-retry").hidden=false;
+   msg.textContent=error?.message||"Payment could not be started. Please retry.";
+  }else{
+   msg.textContent=error?.message||"Unable to submit your request. Please try again.";
+   showRejectPopup(msg.textContent);
+  }
   setProcessing(false);
-  btn.disabled=false;btn.textContent="SUBMIT PAN REQUEST →";
+  btn.disabled=false;btn.textContent=applicationFinalized?"PAYMENT PENDING":"SUBMIT PAN REQUEST →";
  }
 });
+$("pan-pay-retry")?.addEventListener("click",async()=>{
+ const retry=$("pan-pay-retry");
+ if(!pendingPanPayment?.referenceNo){showRejectPopup("Payment reference is missing. Please contact SLV Communications.");return;}
+ retry.disabled=true;retry.textContent="OPENING PAYMENT…";
+ try{
+  setProcessing(true,"Resuming secure payment","Checking the existing payment order before retrying.",50);
+  await openPanCashfreeCheckout("resume_payment",pendingPanPayment);
+ }catch(error){
+  setProcessing(false);
+  showRejectPopup(error?.message||"Could not resume payment. Please contact SLV Communications.");
+  retry.disabled=false;retry.textContent="PAY NOW / RETRY PAYMENT →";
+ }
+});
+
