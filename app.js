@@ -1806,22 +1806,24 @@ async function renderPersonalProfit(){
   function calculate(){
     if(!hasStartingCapital)return {};
     let previousClosing=Number(settings.starting_capital||0);
-    let previousProfitBalance=0,profitMonth=null,profitMonthExpenses=0;
-    const output={};
+    const output={},monthlyProfit={};
     const sorted=[...entries].filter(row=>row.business_date>=(settings.starting_date||"1900-01-01")).sort((a,b)=>a.business_date.localeCompare(b.business_date));
     for(const row of sorted){
-      const month=row.business_date.slice(0,7);
-      if(profitMonth!==null&&month!==profitMonth){previousProfitBalance-=profitMonthExpenses;profitMonthExpenses=0;}
-      if(month!==profitMonth)profitMonth=month;
       const expenses=totalExpenses(row),aside=Number(row.profit_set_aside||0),complete=isPoint(row);
       const closing=complete?rowCash(row)+walletTotal(rowWallets(row)):null;
       const profit=complete?closing-previousClosing+expenses+aside:null;
-      const openingProfitBalance=previousProfitBalance;
-      const closingProfitBalance=openingProfitBalance+(complete?profit:0);
+      const month=row.business_date.slice(0,7);
+      if(complete)monthlyProfit[month]=(monthlyProfit[month]||0)+profit;
+      const [year,monthNum]=month.split("-").map(Number);
+      const prevDate=new Date(Date.UTC(year,monthNum-2,1));
+      const prevMonth=prevDate.toISOString().slice(0,7);
+      const previousMonthProfit=monthlyProfit[prevMonth]||0;
+      const monthExpenses=sorted.filter(x=>x.business_date.slice(0,7)===month&&x.business_date<=row.business_date).reduce((sum,x)=>sum+totalExpenses(x),0);
+      const priorMonthExpenses=sorted.filter(x=>x.business_date.slice(0,7)===month&&x.business_date<row.business_date).reduce((sum,x)=>sum+totalExpenses(x),0);
+      const closingProfitBalance=previousMonthProfit-monthExpenses;
+      const openingProfitBalance=previousMonthProfit-priorMonthExpenses;
       output[row.business_date]={opening:previousClosing,closing,expenses,profit,complete,openingProfitBalance,closingProfitBalance};
       if(complete)previousClosing=closing;
-      previousProfitBalance=closingProfitBalance;
-      profitMonthExpenses+=expenses;
     }
     return output;
   }
@@ -1874,10 +1876,13 @@ async function renderPersonalProfit(){
   }
   function updateLivePreview(){
     const date=$("pp-date")?.value;if(!date)return;
-    const results=calculate();let opening=Number(settings.starting_capital||0),openingProfit=0,lastEarlierMonth=null;
+    const results=calculate();let opening=Number(settings.starting_capital||0);
     const earlier=[...entries].filter(row=>row.business_date>=(settings.starting_date||"1900-01-01")&&row.business_date<date).sort((a,b)=>a.business_date.localeCompare(b.business_date));
-    for(const row of earlier){const r=results[row.business_date];if(!r)continue;if(r.complete)opening=r.closing;openingProfit=r.closingProfitBalance;lastEarlierMonth=row.business_date.slice(0,7);}
-    if(lastEarlierMonth&&lastEarlierMonth!==date.slice(0,7)){openingProfit-=earlier.filter(row=>row.business_date.slice(0,7)===lastEarlierMonth).reduce((sum,row)=>sum+totalExpenses(row),0);}
+    for(const row of earlier){const r=results[row.business_date];if(r?.complete)opening=r.closing;}
+    const [year,monthNum]=date.slice(0,7).split("-").map(Number);
+    const prevMonth=new Date(Date.UTC(year,monthNum-2,1)).toISOString().slice(0,7);
+    const previousMonthProfit=earlier.filter(row=>row.business_date.slice(0,7)===prevMonth).reduce((sum,row)=>sum+(results[row.business_date]?.profit||0),0);
+    const priorCurrentMonthExpenses=earlier.filter(row=>row.business_date.slice(0,7)===date.slice(0,7)).reduce((sum,row)=>sum+totalExpenses(row),0);
     const cashCounted=$("pp-cash-counted")?.checked||false;
     const counts=Object.fromEntries([...$("pp-denominations").querySelectorAll("[data-denom]")].map(input=>[input.dataset.denom,Math.max(0,Math.floor(Number(input.value)||0))]));
     const cash=cashTotal(counts),walletRows=[...$("pp-wallet-rows").querySelectorAll(".personal-profit-wallet-row")],walletInputs=walletRows.map(row=>row.querySelector(".pp-wallet-amount"));
@@ -1888,7 +1893,7 @@ async function renderPersonalProfit(){
     $("pp-live-cash").textContent=fmt(cash);$("pp-live-wallets").textContent=fmt(wallets);$("pp-live-expenses").textContent=fmt(expense);
     $("pp-live-opening").textContent=fmt(opening);
     const complete=hasStartingCapital&&cashCounted&&walletReady;
-    if(complete){const closing=cash+wallets,profit=closing-opening+expense+aside,profitBalance=openingProfit+profit;
+    if(complete){const closing=cash+wallets,profit=closing-opening+expense+aside,profitBalance=previousMonthProfit-priorCurrentMonthExpenses-expense;
       $("pp-live-closing").textContent=fmt(closing);$("pp-live-profit").textContent=fmt(profit);$("pp-live-profit-balance").textContent=fmt(profitBalance);
       $("pp-live-status").textContent="Live estimate · updates as you enter values";$("pp-live-profit").className=profit<0?"negative":"green";$("pp-live-profit-balance").className=profitBalance<0?"negative":"green";
     }else{$("pp-live-closing").textContent="Pending";$("pp-live-profit").textContent="Pending";$("pp-live-profit-balance").textContent="Pending";$("pp-live-status").textContent=!hasStartingCapital?"Save Starting Capital first.":!cashCounted?"Tick Cash Count Completed (even when cash is ₹0).":"Select a wallet and enter its balance (₹0 is allowed) to calculate closing balance and profit.";$("pp-live-profit").className="";$("pp-live-profit-balance").className="";}
@@ -1917,11 +1922,11 @@ async function renderPersonalProfit(){
     }).join(""):'<tr><td colspan="7" class="pp-empty">No personal entries yet.</td></tr>';
     $("pp-history").querySelectorAll(".pp-edit").forEach(button=>button.onclick=()=>{$("pp-date").value=button.dataset.date;showDate(button.dataset.date);$("pp-entry-card").scrollIntoView({behavior:"smooth",block:"start"});});
     const vals=Object.entries(results).filter(([,r])=>r.complete).sort((a,b)=>b[0].localeCompare(a[0]));
-    if(vals.length){const [date,r]=vals[0];$("pp-kpi-profit").textContent=fmt(r.profit);$("pp-kpi-profit").className=r.profit<0?"negative":"green";$("pp-kpi-expenses").textContent=fmt(r.expenses);$("pp-kpi-setaside").textContent=fmt(r.closingProfitBalance);$("pp-kpi-caption").textContent="Profit balance after previous month expense adjustment · "+date;}
+    if(vals.length){const [date,r]=vals[0];$("pp-kpi-profit").textContent=fmt(r.profit);$("pp-kpi-profit").className=r.profit<0?"negative":"green";$("pp-kpi-expenses").textContent=fmt(r.expenses);$("pp-kpi-setaside").textContent=fmt(r.closingProfitBalance);$("pp-kpi-caption").textContent="Previous month profit minus current month expenses · "+date;}
     else{$("pp-kpi-profit").textContent="—";$("pp-kpi-profit").className="";$("pp-kpi-expenses").textContent="—";$("pp-kpi-setaside").textContent="—";$("pp-kpi-caption").textContent="Save Starting Capital first, then enter cash counts and wallet balances.";}
   }
   host.innerHTML='<div class="admin-module-head"><div><div class="eyebrow">PRIVATE · YOUR LOGIN ONLY</div><h2>Personal Profit Manager</h2><p>Daily expenses, cash denomination count and separate wallet balances.</p></div></div>'+
-    '<div class="personal-profit-kpis"><article><small>Latest Day Profit / Loss</small><strong id="pp-kpi-profit">—</strong><span id="pp-kpi-caption">Awaiting balance point</span></article><article><small>Latest Day Expenses</small><strong id="pp-kpi-expenses">—</strong><span>Daily expenses</span></article><article><small>Available Profit Balance</small><strong id="pp-kpi-setaside">—</strong><span>Previous profit balance + current month profit; current month expenses adjust next month</span></article></div>'+
+    '<div class="personal-profit-kpis"><article><small>Latest Day Profit / Loss</small><strong id="pp-kpi-profit">—</strong><span id="pp-kpi-caption">Awaiting balance point</span></article><article><small>Latest Day Expenses</small><strong id="pp-kpi-expenses">—</strong><span>Daily expenses</span></article><article><small>Available Profit Balance</small><strong id="pp-kpi-setaside">—</strong><span>Previous month profit − this month expenses</span></article></div>'+
     '<section class="admin-editor personal-profit-card"><div class="personal-profit-section-title"><div><h3>Starting Capital</h3><p>Your initial business capital</p></div></div><div class="personal-profit-fields"><label>Starting Capital (₹)<input id="pp-capital" type="number" min="0" step="0.01" value="'+Number(settings.starting_capital||0)+'"></label><label>Starting Date<input id="pp-start-date" type="date" value="'+escapeHtml(settings.starting_date||today)+'"></label></div><button type="button" class="primary-btn pp-save-capital" id="pp-save-capital">Save Starting Capital</button><div class="pp-message" id="pp-capital-message" role="status"></div></section>'+
     '<section class="admin-editor personal-profit-card" id="pp-entry-card"><div class="personal-profit-section-title"><div><h3>Daily Entry</h3><p>Choose any date. Old entries can be edited.</p></div></div><label class="pp-date-label">Business Date<input id="pp-date" type="date" value="'+today+'"></label>'+
     '<div class="pp-expense-heading"><b>Cash Denomination Count</b><span class="pp-total-chip">Cash Total: <strong id="pp-cash-total">₹0.00</strong></span></div><div class="pp-denom-grid" id="pp-denominations"></div><label class="pp-cash-confirm"><input id="pp-cash-counted" type="checkbox"> Cash count completed (tick even if cash is ₹0)</label><p class="personal-profit-hint" id="pp-legacy-cash-note"></p>'+
