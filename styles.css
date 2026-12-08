@@ -698,3 +698,10 @@ body{background:radial-gradient(ellipse at 8% 0%,#fbf8f0 0,transparent 36%),var(
 @media(max-width:700px){.pp-denom-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.personal-profit-wallet-row{grid-template-columns:minmax(0,1fr) 105px 34px}.pp-denom-row{grid-template-columns:40px minmax(42px,1fr) minmax(50px,auto);gap:5px;padding:6px}.pp-denom-row b{font-size:10px}}
 
 .pp-cash-confirm{display:flex;align-items:center;gap:8px;font-size:12px;color:#29465d;margin:8px 0 12px}.pp-cash-confirm input{width:16px;height:16px;accent-color:#987638}
+
+/* Save transaction feedback */
+.pp-save-success,.op-save-success{color:#16834b!important;font-weight:700;display:flex;align-items:center;gap:9px;animation:slv-save-in .28s ease-out}
+.pp-save-error,.op-save-error{color:#b42318!important;font-weight:600}
+.pp-save-check,.op-save-check{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;background:#dcfce7;color:#15803d;font-size:17px;font-weight:800;animation:slv-check-pop .42s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes slv-check-pop{0%{transform:scale(.25) rotate(-35deg);opacity:0}75%{transform:scale(1.18);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes slv-save-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
