@@ -164,7 +164,7 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
 <div class="pan-consent"><label class="pan-check"><input type="checkbox" name="consent" required><span>I confirm that I am authorised to provide these details and documents, and consent to SLV Communications using them only to assist with this PAN service request and contacting me about it.</span></label></div>
 <div class="pan-form-actions"><button type="submit" id="pan-submit-btn" class="pan-action pan-submit">SUBMIT PAN REQUEST <span>→</span></button></div><div id="pan-form-message" class="pan-form-message" role="status" aria-live="polite"></div>
 </form>
-<div id="pan-success" class="pan-success" hidden><div class="pan-success-icon">✓</div><div class="pan-kicker">REQUEST REGISTERED</div><h2>Application submitted successfully</h2><p>Your details and documents have been received by SLV Communications.</p><div class="pan-reference" id="pan-reference"></div><p class="pan-success-note">Save this reference number. It confirms registration with SLV only; it does not mean your PAN application has been submitted to Protean or approved by the Income Tax Department.</p><button type="button" class="pan-action" onclick="window.location.reload()">SUBMIT ANOTHER REQUEST</button></div>
+<div id="pan-success" class="pan-success" hidden><div class="pan-success-icon">₹</div><div class="pan-kicker">PAYMENT REQUIRED</div><h2 id="pan-payment-heading">Documents uploaded — complete payment</h2><p id="pan-payment-message">Your application details and documents are saved securely. Payment is not confirmed yet.</p><div class="pan-reference" id="pan-reference"></div><p class="pan-success-note">This is an SLV temporary service reference only. It is not a PAN number or an Income Tax Department acknowledgement. Your payment receipt will be available after Cashfree confirms payment.</p><button type="button" class="pan-action" id="pan-pay-retry">PAY NOW / RETRY PAYMENT →</button><button type="button" class="pan-action" onclick="window.location.reload()" style="margin-left:8px">SUBMIT ANOTHER REQUEST</button></div>
 </section>
 <section class="pan-info"><h2>Important information</h2><ul><li>This page is an independent SLV customer intake form, not an official Protean / NSDL or Income Tax Department form.</li><li>Face detection is an automated photo quality check only; it is not identity verification or official PAN photo validation.</li><li>Official PAN application, verification, payment and allotment are completed separately through authorised systems.</li></ul><p class="pan-disclaimer">SLV Communications is not affiliated with Protean / NSDL or the Income Tax Department. Ask SLV staff about document retention and deletion before submitting sensitive documents.</p><a class="back" href="../">← Back to SLV home</a></section>
 <footer class="footer">SLV Communications · PAN customer request registration</footer>
@@ -218,7 +218,8 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
  },true);
 })();
 </script>
-<script type="module" src="../apply-v108.js?v=110"></script>
+<script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+<script type="module" src="../apply-v108.js?v=111"></script>
 <script>
 (function(){
  const byId=id=>document.getElementById(id);
