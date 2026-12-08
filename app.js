@@ -1914,7 +1914,8 @@ async function renderPersonalProfit(){
     settings={starting_capital:Number(capital),starting_date:date};hasStartingCapital=true;msg.textContent="Starting capital saved.";renderHistory();
   };
   $("pp-save-entry").onclick=async()=>{
-    const date=$("pp-date").value,msg=$("pp-entry-message");if(!date){msg.textContent="Choose a business date.";return;}
+    const btn=$("pp-save-entry"),date=$("pp-date").value,msg=$("pp-entry-message");
+    if(!date){msg.textContent="Choose a business date.";return;}
     const expenses=[...$("pp-expenses").querySelectorAll(".personal-profit-expense-row")].map(row=>({name:row.querySelector(".pp-exp-name").value.trim()||"Expense",amount:Number(row.querySelector(".pp-exp-amount").value||0)}));
     if(expenses.some(x=>!Number.isFinite(x.amount)||x.amount<0)){msg.textContent="Check expense amounts.";return;}
     const cashDenominations={};
@@ -1922,15 +1923,28 @@ async function renderPersonalProfit(){
     const wallets=[...$("pp-wallet-rows").querySelectorAll(".personal-profit-wallet-row")].map(row=>({name:row.querySelector(".pp-wallet-name").value.trim(),amount:row.querySelector(".pp-wallet-amount").value===""?0:Number(row.querySelector(".pp-wallet-amount").value)})).filter(w=>w.name||w.amount>0);
     if(wallets.some(w=>!w.name||w.name==="__new__"||!Number.isFinite(w.amount)||w.amount<0)){msg.textContent="Select a saved wallet and enter a valid non-negative balance.";return;}
     if(new Set(wallets.map(w=>w.name.toLowerCase())).size!==wallets.length){msg.textContent="The same wallet cannot be added twice for one date.";return;}
-    for(const w of wallets){const saved=await addSavedWallet(w.name);if(!saved){msg.textContent="Unable to save wallet name.";return;}}
     const aside=$("pp-aside").value;if(aside!==""&&Number(aside)<0){msg.textContent="Profit kept aside cannot be negative.";return;}
-    const totalCash=cashTotal(cashDenominations),totalWallets=walletTotal(wallets),cashCounted=$("pp-cash-counted").checked;
-    const payload={owner_id:user.id,business_date:date,evening_cash:cashCounted?totalCash:null,next_morning_wallet:wallets.length?totalWallets:null,cash_denominations:cashCounted?cashDenominations:null,wallet_balances:wallets,profit_set_aside:aside===""?0:Number(aside),expenses:expenses.filter(x=>x.amount>0||x.name!=="Expense"),notes:$("pp-notes").value.trim()||null,updated_at:new Date().toISOString()};
-    const {error}=await supabase.from("personal_profit_entries").upsert(payload,{onConflict:"owner_id,business_date"});
-    if(error){msg.textContent="Save failed: "+error.message;return;}
-    const {data:updated,error:reloadError}=await supabase.from("personal_profit_entries").select("id,business_date,evening_cash,next_morning_wallet,cash_denominations,wallet_balances,profit_set_aside,expenses,notes").eq("owner_id",user.id).order("business_date",{ascending:true});
-    if(reloadError){msg.textContent="Saved, but refresh failed: "+reloadError.message;return;}
-    entries=updated||[];msg.textContent="Saved. Cash and wallet totals recalculated.";renderHistory();
+    btn.disabled=true;btn.textContent="Saving Transaction…";msg.className="pp-message";msg.textContent="Saving transaction…";
+    try{
+      for(const w of wallets){const saved=await addSavedWallet(w.name);if(!saved)throw new Error("Unable to save wallet name.");}
+      const totalCash=cashTotal(cashDenominations),totalWallets=walletTotal(wallets),cashCounted=$("pp-cash-counted").checked;
+      const payload={owner_id:user.id,business_date:date,evening_cash:cashCounted?totalCash:null,next_morning_wallet:wallets.length?totalWallets:null,cash_denominations:cashCounted?cashDenominations:null,wallet_balances:wallets,profit_set_aside:aside===""?0:Number(aside),expenses:expenses.filter(x=>x.amount>0||x.name!=="Expense"),notes:$("pp-notes").value.trim()||null,updated_at:new Date().toISOString()};
+      const {error}=await supabase.from("personal_profit_entries").upsert(payload,{onConflict:"owner_id,business_date"});
+      if(error)throw error;
+      const {data:updated,error:reloadError}=await supabase.from("personal_profit_entries").select("id,business_date,evening_cash,next_morning_wallet,cash_denominations,wallet_balances,profit_set_aside,expenses,notes").eq("owner_id",user.id).order("business_date",{ascending:true});
+      if(!reloadError)entries=updated||[];
+      $("pp-expenses").innerHTML="";$("pp-denominations").innerHTML="";$("pp-wallet-rows").innerHTML="";
+      denominations.forEach(d=>denominationRow(d,0));
+      $("pp-cash-counted").checked=false;$("pp-aside").value="";$("pp-notes").value="";$("pp-legacy-cash-note").textContent="";
+      updateCashTotal();updateWalletTotal();renderHistory();
+      msg.className="pp-message pp-save-success";
+      msg.innerHTML='<span class="pp-save-check" aria-hidden="true">✓</span> Transaction saved successfully! All entry fields cleared.'+(reloadError?' History refresh failed; saved data is safe.':' Cash and wallet totals recalculated.');
+      btn.textContent="✓ Saved";
+      setTimeout(()=>{btn.disabled=false;btn.textContent="Save this date";},1200);
+    }catch(error){
+      msg.className="pp-message pp-save-error";msg.textContent="Save failed: "+(error.message||String(error));
+      btn.disabled=false;btn.textContent="Save this date";
+    }
   };
   $("pp-clear-entry").onclick=()=>{showDate($("pp-date").value);$("pp-entry-message").textContent="";};
   showDate(today);renderHistory();
