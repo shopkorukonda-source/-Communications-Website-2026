@@ -1806,18 +1806,22 @@ async function renderPersonalProfit(){
   function calculate(){
     if(!hasStartingCapital)return {};
     let previousClosing=Number(settings.starting_capital||0);
-    let previousProfitBalance=0;
+    let previousProfitBalance=0,profitMonth=null,profitMonthExpenses=0;
     const output={};
     const sorted=[...entries].filter(row=>row.business_date>=(settings.starting_date||"1900-01-01")).sort((a,b)=>a.business_date.localeCompare(b.business_date));
     for(const row of sorted){
+      const month=row.business_date.slice(0,7);
+      if(profitMonth!==null&&month!==profitMonth){previousProfitBalance-=profitMonthExpenses;profitMonthExpenses=0;}
+      if(month!==profitMonth)profitMonth=month;
       const expenses=totalExpenses(row),aside=Number(row.profit_set_aside||0),complete=isPoint(row);
       const closing=complete?rowCash(row)+walletTotal(rowWallets(row)):null;
       const profit=complete?closing-previousClosing+expenses+aside:null;
       const openingProfitBalance=previousProfitBalance;
-      const closingProfitBalance=openingProfitBalance+(complete?profit:0)-expenses;
+      const closingProfitBalance=openingProfitBalance+(complete?profit:0);
       output[row.business_date]={opening:previousClosing,closing,expenses,profit,complete,openingProfitBalance,closingProfitBalance};
       if(complete)previousClosing=closing;
       previousProfitBalance=closingProfitBalance;
+      profitMonthExpenses+=expenses;
     }
     return output;
   }
@@ -1870,9 +1874,10 @@ async function renderPersonalProfit(){
   }
   function updateLivePreview(){
     const date=$("pp-date")?.value;if(!date)return;
-    const results=calculate();let opening=Number(settings.starting_capital||0),openingProfit=0;
+    const results=calculate();let opening=Number(settings.starting_capital||0),openingProfit=0,lastEarlierMonth=null;
     const earlier=[...entries].filter(row=>row.business_date>=(settings.starting_date||"1900-01-01")&&row.business_date<date).sort((a,b)=>a.business_date.localeCompare(b.business_date));
-    for(const row of earlier){const r=results[row.business_date];if(!r)continue;if(r.complete)opening=r.closing;openingProfit=r.closingProfitBalance;}
+    for(const row of earlier){const r=results[row.business_date];if(!r)continue;if(r.complete)opening=r.closing;openingProfit=r.closingProfitBalance;lastEarlierMonth=row.business_date.slice(0,7);}
+    if(lastEarlierMonth&&lastEarlierMonth!==date.slice(0,7)){openingProfit-=earlier.filter(row=>row.business_date.slice(0,7)===lastEarlierMonth).reduce((sum,row)=>sum+totalExpenses(row),0);}
     const cashCounted=$("pp-cash-counted")?.checked||false;
     const counts=Object.fromEntries([...$("pp-denominations").querySelectorAll("[data-denom]")].map(input=>[input.dataset.denom,Math.max(0,Math.floor(Number(input.value)||0))]));
     const cash=cashTotal(counts),walletRows=[...$("pp-wallet-rows").querySelectorAll(".personal-profit-wallet-row")],walletInputs=walletRows.map(row=>row.querySelector(".pp-wallet-amount"));
@@ -1883,7 +1888,7 @@ async function renderPersonalProfit(){
     $("pp-live-cash").textContent=fmt(cash);$("pp-live-wallets").textContent=fmt(wallets);$("pp-live-expenses").textContent=fmt(expense);
     $("pp-live-opening").textContent=fmt(opening);
     const complete=hasStartingCapital&&cashCounted&&walletReady;
-    if(complete){const closing=cash+wallets,profit=closing-opening+expense+aside,profitBalance=openingProfit+profit-expense;
+    if(complete){const closing=cash+wallets,profit=closing-opening+expense+aside,profitBalance=openingProfit+profit;
       $("pp-live-closing").textContent=fmt(closing);$("pp-live-profit").textContent=fmt(profit);$("pp-live-profit-balance").textContent=fmt(profitBalance);
       $("pp-live-status").textContent="Live estimate · updates as you enter values";$("pp-live-profit").className=profit<0?"negative":"green";$("pp-live-profit-balance").className=profitBalance<0?"negative":"green";
     }else{$("pp-live-closing").textContent="Pending";$("pp-live-profit").textContent="Pending";$("pp-live-profit-balance").textContent="Pending";$("pp-live-status").textContent=!hasStartingCapital?"Save Starting Capital first.":!cashCounted?"Tick Cash Count Completed (even when cash is ₹0).":"Select a wallet and enter its balance (₹0 is allowed) to calculate closing balance and profit.";$("pp-live-profit").className="";$("pp-live-profit-balance").className="";}
