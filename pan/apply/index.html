@@ -100,7 +100,7 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
 @media(prefers-reduced-motion:reduce){.slv-process-spinner,.slv-process-track:after{animation-duration:2.5s}}
 
 </style>
-</head>
+<style id="slv-pan-name-row-layout">.pan-applicant-name-row,.pan-parent-name-row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:15px!important;grid-column:1/-1!important;width:100%!important;min-width:0!important}.pan-applicant-name-row label,.pan-parent-name-row label{display:flex!important;flex-direction:column!important;min-width:0!important;width:100%!important}.pan-applicant-name-row input,.pan-parent-name-row input{width:100%!important;min-width:0!important;box-sizing:border-box!important}@media(max-width:700px){.pan-applicant-name-row,.pan-parent-name-row{grid-template-columns:1fr!important;gap:12px!important}}</style></head>
 <body><main class="wrap">
 <header class="top"><a class="brand brand-box slv-logo-link" href="../../"><img class="slv-page-logo" src="../../assets/slv-pc-logo.svg?v=20261205" alt="SLV Communications logo"></a><div class="pill portal-box">PAN CUSTOMER REQUEST</div></header>
 <section class="pan-hero"><div class="pan-kicker">SLV COMMUNICATIONS · CUSTOMER SERVICE DESK</div><h1>PAN <em>APPLICATION</em></h1><p>Enter the applicant details and upload the required documents. This is an SLV customer intake form, not an official Protean form.</p></section>
@@ -113,9 +113,11 @@ body>.wrap,.wrap{width:min(1120px,100%);margin:auto;padding:0 5.5% 38px}
 </div>
 <div class="pan-form-heading"><span>02 · APPLICANT DETAILS</span><h2>Personal information</h2></div>
 <div class="pan-form-grid">
+<div class="pan-applicant-name-row">
 <label>First Name * <input id="pan_first_name" name="pan_first_name" maxlength="180" autocomplete="given-name" placeholder="Enter first name" required="required" aria-required="true" pattern="[A-Za-z]{3,}(?: +[A-Za-z]{3,})*" title="First Name is mandatory. Every word must contain at least 3 letters."><small>Each word must contain at least 3 letters. Any number of words is allowed.</small></label>
 <label>Middle Name (optional) <input id="pan_middle_name" name="pan_middle_name" maxlength="60" autocomplete="additional-name" title="Enter a valid middle name." placeholder="Enter middle name"><small>Optional. Single-letter initials or a full middle name are allowed.</small></label>
-<label>Last Name / Surname * <input id="pan_last_name" name="pan_last_name" maxlength="180" autocomplete="family-name" placeholder="Enter surname / last name" required="required" aria-required="true" pattern="[A-Za-z]{3,}(?: +[A-Za-z]{3,})*" title="Last Name / Surname is mandatory. Every word must contain at least 3 letters."><small>Each word must contain at least 3 letters. Every word must contain at least 3 letters.</small></label>
+<label>Last Name / Surname * <input id="pan_last_name" name="pan_last_name" maxlength="180" autocomplete="family-name" placeholder="Enter surname / last name" required="required" aria-required="true" pattern="[A-Za-z]{3,}(?: +[A-Za-z]{3,})*" title="Last Name / Surname is mandatory. Every word must contain at least 3 letters."><small>Each word must contain at least 3 letters.</small></label>
+</div>
 <label class="pan-span-2">Name as per Aadhaar <input id="applicant_name" name="applicant_name" maxlength="180" readonly required aria-describedby="pan-aadhaar-name-help"><small id="pan-aadhaar-name-help">Automatically arranged as Last Name → Middle Name → First Name. Aadhaar upload will be accepted only when its readable name matches this order.</small></label>
 <label>Date of birth (DD/MM/YYYY) <input type="text" id="pan-dob-display" inputmode="numeric" autocomplete="bday" maxlength="10" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" placeholder="DD/MM/YYYY" aria-describedby="pan-dob-help" required><small id="pan-dob-help">Enter date as DD/MM/YYYY (example: 29/01/1993).</small><input type="date" name="date_of_birth" id="pan-dob" required hidden></label>
 <label>Gender <select name="gender"><option value="not_specified">Prefer not to specify</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select></label>
