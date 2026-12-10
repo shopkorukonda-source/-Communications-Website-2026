@@ -54,7 +54,7 @@ Deno.serve(async (req: Request) => {
       global: { headers: { Authorization: "Bearer " + token } },
       auth: { persistSession: false },
     });
-    const { data: authData, error: authError } = await staffClient.auth.getUser();
+    const { data: authData, error: authError } = await staffClient.auth.getUser(token);
     if (authError || !authData.user) return json({ error: "Session expired. Please sign in again." }, 401);
 
     const { data: profile, error: profileError } = await staffClient
