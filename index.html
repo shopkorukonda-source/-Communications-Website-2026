@@ -1471,7 +1471,7 @@ body:has(#loginView:not(.hidden)) .main-header #headerSubtitle{display:none!impo
 <aside class="employee-side-menu admin-side-menu" id="adminSideMenu">
 <div class="side-menu-head"><b>SLV • ADMIN WORKSPACE</b><button onclick="toggleAdminMenu(false)">✕</button></div>
 <button class="side-menu-link" onclick="adminMenuGo('adminSettings')">⚙️ Shop Settings</button>
-<button class="side-menu-link" onclick="adminMenuGo('adminServices')">🛠️ Services &amp; Profit Rules</button><button class="side-menu-link" onclick="slvPanOpen()">🧾 PAN Receipts</button><button class="side-menu-link" onclick="slvTrackingOpen()">📋 PAN Tracking</button><button class="side-menu-link" onclick="slv93Open()">📄 PAN Form 93 Auto Fill</button>
+<button class="side-menu-link" onclick="adminMenuGo('adminServices')">🛠️ Services &amp; Profit Rules</button><button class="side-menu-link" onclick="slvPanOpen()">🧾 PAN Receipts</button><button class="side-menu-link" onclick="slvTrackingOpen()">📋 PAN Tracking</button><button class="side-menu-link" onclick="slv93Open()">📄 PAN Form 93 Auto Fill</button><button class="side-menu-link" onclick="slvCustomerPanInboxOpen()">📥 Customer PAN Applications</button>
 <button class="side-menu-link" onclick="adminMenuGo('adminWallets')">💼 Wallet Management</button>
 <button class="side-menu-link" onclick="adminMenuGo('adminReconcile')">🧮 Real Cash &amp; Wallet Tally</button>
 <button class="side-menu-link" onclick="adminMenuGo('adminTarget')">🎯 Monthly Target Wallet</button>
@@ -1824,7 +1824,7 @@ body:has(#loginView:not(.hidden)) .main-header #headerSubtitle{display:none!impo
 <aside class="employee-side-menu" id="employeeSideMenu">
 <div class="side-menu-head"><b>SLV Communications</b><button onclick="toggleEmployeeMenu(false)">✕</button></div>
 <button class="side-menu-link" onclick="employeeMenuGo('employeeView')">🏠 Dashboard</button>
-<button class="side-menu-link" onclick="employeeMenuGo('servicesView')">💼 Services</button><button class="side-menu-link" onclick="slvPanOpen()">🧾 PAN Receipts</button><button class="side-menu-link" onclick="slv93Open();toggleEmployeeMenu(false)">📄 PAN Application (Form 93)</button><button class="side-menu-link" onclick="slvTrackingOpen();toggleEmployeeMenu(false)">📋 PAN Tracking</button>
+<button class="side-menu-link" onclick="employeeMenuGo('servicesView')">💼 Services</button><button class="side-menu-link" onclick="slvPanOpen()">🧾 PAN Receipts</button><button class="side-menu-link" onclick="slv93Open();toggleEmployeeMenu(false)">📄 PAN Application (Form 93)</button><button class="side-menu-link" onclick="slvTrackingOpen();toggleEmployeeMenu(false)">📋 PAN Tracking</button><button class="side-menu-link" onclick="slvCustomerPanInboxOpen();toggleEmployeeMenu(false)">📥 Customer PAN Applications</button>
 <div class="side-menu-caption">Assigned Wallets</div>
 <div class="assigned-wallet-list" id="employeeAssignedWallets"></div>
 <button class="side-menu-link slv-service-link-menu" onclick="slvLinksOpen()">⚡ Quick Links</button>
@@ -5507,7 +5507,17 @@ const oldLogout=window.logout;if(typeof oldLogout==='function')window.logout=fun
 #slvTrackingModal .track-result button{margin-top:7px}#slvTrackingModal .track-result b{overflow-wrap:anywhere}
 @media(max-width:600px){#slvTrackingModal{padding:5px}#slvTrackingModal .track-shell{padding:15px}}
 </style>
-<div aria-label="PAN Application Tracking" aria-modal="true" id="slvTrackingModal" role="dialog">
+
+<div id="slvCustomerPanInbox" role="dialog" aria-modal="true" aria-label="Customer PAN Applications" style="display:none;position:fixed;inset:0;z-index:100120;background:rgba(5,22,49,.82);overflow:auto;padding:18px">
+ <div style="background:#fff;max-width:1100px;margin:18px auto;border-radius:16px;padding:20px">
+  <div class="topbar"><strong>📥 Customer PAN Applications</strong><button class="btn-secondary" onclick="slvCustomerPanInboxClose()">✕ Close</button></div>
+  <p class="muted">Customer website ద్వారా Submit చేసిన అప్లికేషన్లు ఇక్కడ కనిపిస్తాయి.</p>
+  <div class="row"><input id="slvCustomerPanSearch" placeholder="Search name / mobile / SLV reference" oninput="slvCustomerPanFilter()"/><button onclick="slvCustomerPanLoad()">↻ Refresh</button></div>
+  <p id="slvCustomerPanStatus" class="muted" role="status">Loading…</p>
+  <div style="overflow:auto"><table style="width:100%;border-collapse:collapse;min-width:700px"><thead><tr><th style="text-align:left;padding:9px">Reference</th><th style="text-align:left;padding:9px">Applicant</th><th style="text-align:left;padding:9px">Mobile</th><th style="text-align:left;padding:9px">Applied</th><th style="text-align:left;padding:9px">Status</th><th></th></tr></thead><tbody id="slvCustomerPanRows"></tbody></table></div>
+  <section id="slvCustomerPanDetail" style="display:none;margin-top:18px;border-top:1px solid #ddd;padding-top:14px"><h3 id="slvCustomerPanDetailTitle">Application details</h3><div id="slvCustomerPanDetailBody"></div></section>
+ </div>
+</div>\n<div aria-label="PAN Application Tracking" aria-modal="true" id="slvTrackingModal" role="dialog">
 <div class="track-shell">
 <div class="topbar"><strong>📋 PAN Application Tracking</strong><button class="btn-secondary" onclick="slvTrackingClose()" type="button">✕ Close</button></div>
 <p class="muted">PAN Form 93 Generate చేసినప్పుడు SLV ID ఆటోమేటిక్‌గా Save అవుతుంది. ACK 7 రోజుల్లో Update చేయకపోతే Record Delete అవుతుంది.</p>
@@ -8921,6 +8931,30 @@ body.slv-xerox-selected #slvInlineBillingHost #slvXeroxPanel{display:block!impor
  document.addEventListener('DOMContentLoaded',()=>loadAll());
  if(document.readyState!=='loading')loadAll();
  toggleFields();
+})();
+</script>
+<script>
+(()=> {
+ const $=id=>document.getElementById(id);
+ let rows=[];
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ async function call(action,extra={}){
+  const client=window.slvSupabase;if(!client)throw Error("Cloud connection unavailable");
+  const {data,error}=await client.auth.getSession();if(error||!data?.session?.access_token)throw Error("Please login again.");
+  const response=await fetch("https://fvjtbefsuzhrjimpmdop.supabase.co/functions/v1/pan-intake",{
+   method:"POST",headers:{"Content-Type":"application/json","apikey":"sb_publishable_ntLQ0BhfjcRnkxjt6xmRAQ_tBl5LtGD","Authorization":"Bearer "+data.session.access_token},
+   body:JSON.stringify({action,...extra})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.success)throw Error(result.error||"Could not load PAN applications.");
+  return result;
+ }
+ window.slvCustomerPanInboxOpen=()=>{if($("loginView")&&!$("loginView").classList.contains("hidden"))return alert("Please login first.");$("slvCustomerPanInbox").style.display="block";window.slvCustomerPanLoad()};
+ window.slvCustomerPanInboxClose=()=>{$("slvCustomerPanInbox").style.display="none";$("slvCustomerPanDetail").style.display="none"};
+ window.slvCustomerPanLoad=async()=>{const status=$("slvCustomerPanStatus");status.textContent="Loading customer applications…";try{const r=await call("staff_list",{page:0});rows=r.rows||[];window.slvCustomerPanRender();status.textContent=rows.length+" applications loaded (latest 30).";}catch(e){status.textContent=e.message}};
+ window.slvCustomerPanFilter=()=>window.slvCustomerPanRender();
+ window.slvCustomerPanRender=()=>{const q=$("slvCustomerPanSearch").value.trim().toLowerCase();const body=$("slvCustomerPanRows");body.replaceChildren();const filtered=rows.filter(r=>[r.reference_no,r.applicant_name,r.mobile].some(x=>String(x||"").toLowerCase().includes(q)));for(const r of filtered){const tr=document.createElement("tr");tr.innerHTML="<td style='padding:9px;border-top:1px solid #eee'>"+esc(r.reference_no)+"</td><td style='padding:9px;border-top:1px solid #eee'>"+esc(r.applicant_name)+"</td><td style='padding:9px;border-top:1px solid #eee'>"+esc(r.mobile)+"</td><td style='padding:9px;border-top:1px solid #eee'>"+esc(new Date(r.created_at).toLocaleString())+"</td><td style='padding:9px;border-top:1px solid #eee'>"+esc(r.status)+"</td><td style='padding:9px;border-top:1px solid #eee'><button type='button' class='btn-secondary'>Open</button></td>";tr.querySelector("button").addEventListener("click",()=>window.slvCustomerPanDetailOpen(r.id));body.append(tr)}if(!filtered.length)body.innerHTML="<tr><td colspan='6' style='padding:14px'>No applications found.</td></tr>"};
+ window.slvCustomerPanDetailOpen=async id=>{const box=$("slvCustomerPanDetail"),body=$("slvCustomerPanDetailBody");box.style.display="block";body.textContent="Loading…";try{const r=await call("staff_detail",{id});const a=r.application;$("slvCustomerPanDetailTitle").textContent=(a.applicant_name||"PAN Application")+" · "+(a.reference_no||"");const docs=a.documents||{};const fields=Object.entries(a).filter(([k,v])=>k!=="documents"&&v!==null&&v!==""&&typeof v!=="object");const html=fields.map(([k,v])=>"<div style='padding:7px;border-bottom:1px solid #eee'><b>"+esc(k.replaceAll("_"," "))+"</b>: "+esc(v)+"</div>").join("");const links=Object.entries(docs).map(([k,v])=>"<div style='padding:7px'><b>"+esc(k.replaceAll("_"," "))+"</b>: <a href='"+esc(v)+"' target='_blank' rel='noopener'>Open private document</a></div>").join("");body.innerHTML="<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px'>"+html+"</div><h4>Uploaded documents</h4>"+(links||"No uploaded documents.");}catch(e){body.textContent=e.message}};
 })();
 </script></body>
 </html>
