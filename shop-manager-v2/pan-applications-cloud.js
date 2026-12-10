@@ -171,7 +171,7 @@ function printSummary(r) {
 
 function openOfficialTemplate(type) {
   const slug = type==="correction" ? "pan-cr01-template" : "form93-template";
-  const w=window.open(URL+"/functions/v1/"+slug,"_blank","noopener");
+  const w=window.open(URL+"/functions/v1/"+slug,"_blank");
   if(!w) alert("Allow pop-ups to open the official PAN form.");
 }
 
