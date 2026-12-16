@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f8f5"><title>Secure Payment | SLV Communications</title>
+<link rel="stylesheet" href="../../portal.css">
+<style>
+.payment-card{max-width:560px;margin:28px auto;padding:28px;background:#fff;border:1px solid #e7e3da;border-radius:18px}
+.payment-card h1{font-size:27px;margin:8px 0}.payment-card p{color:#657168;line-height:1.6}
+.payment-card label{display:block;margin:14px 0 6px;font-size:13px;font-weight:750}
+.payment-card input{width:100%;padding:13px;border:1px solid #dce3dc;border-radius:10px;font:inherit}
+.payment-card button{width:100%;margin-top:18px;padding:14px;border:0;border-radius:10px;background:#126c68;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+.payment-card button:disabled{opacity:.55;cursor:wait}
+#status{min-height:22px;margin-top:14px;font-size:13px;color:#9b6410}
+#amount{font-size:22px;font-weight:900;color:#126c68;margin-top:12px}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><a class="brand" href="../../">SLV <span>COMMUNICATIONS</span></a><div class="pill portal-box">SECURE CHECKOUT</div></header>
+<section class="payment-card">
+<div class="eyebrow">CASHFREE SECURE PAYMENT</div>
+<h1>Complete your payment</h1>
+<p id="service">Loading service details…</p>
+<form id="checkout-form">
+<label for="name">Customer name</label><input id="name" maxlength="100" autocomplete="name" required>
+<label for="mobile">Mobile number</label><input id="mobile" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" autocomplete="tel" required>
+<label for="email">Email (optional)</label><input id="email" type="email" maxlength="150" autocomplete="email">
+<div id="amount" hidden></div>
+<button id="pay" type="submit">Continue to secure payment</button>
+</form>
+<div id="status" role="status" aria-live="polite"></div>
+<p style="font-size:11px">The amount is fetched and validated by SLV's server. Do not refresh while the payment window is opening. Payment is confirmed only after server-side verification.</p>
+</section>
+<footer class="footer">SLV Communications · <a href="../../terms/">Terms</a> · <a href="../../refund/">Refund Policy</a></footer>
+</main>
+<script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+<script type="module">
+import {createClient} from "https://esm.sh/@supabase/supabase-js@2.57.0";
+const supabase=createClient("https://fvjtbefsuzhrjimpmdop.supabase.co","sb_publishable_ntLQ0BhfjcRnkxjt6xmRAQ_tBl5LtGD");
+const params=new URLSearchParams(location.search);
+const serviceCode=params.get("service_code")||"";
+const referenceType=params.get("reference_type")||"";
+const referenceId=params.get("reference_id")||"";
+const $=id=>document.getElementById(id);
+$("service").textContent=serviceCode?"Service: "+serviceCode.replaceAll("_"," "):"Missing service code. Please return to the service page.";
+$("pay").disabled=!/^[a-zA-Z0-9_-]{2,80}$/.test(serviceCode);
+$("checkout-form").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const button=$("pay");button.disabled=true;$("status").textContent="Creating secure payment order…";
+ try{
+  const storageKey="slv_checkout_"+serviceCode+"_"+(referenceId||"general");
+  let requestKey=sessionStorage.getItem(storageKey);
+  if(!requestKey){requestKey=crypto.randomUUID().replaceAll("-","");sessionStorage.setItem(storageKey,requestKey);}
+  const {data,error}=await supabase.functions.invoke("slv-common-payments",{body:{
+   action:"create_order",service_code:serviceCode,customer_name:$("name").value.trim(),
+   customer_mobile:$("mobile").value.trim(),customer_email:$("email").value.trim(),
+   reference_type:referenceType,reference_id:referenceId,idempotency_key:requestKey
+  }});
+  if(error)throw error;
+  if(!data?.success||!data.payment_session_id)throw new Error(data?.error||"Payment session could not be created.");
+  $("amount").hidden=false;
+  $("amount").textContent=new Intl.NumberFormat("en-IN",{style:"currency",currency:data.currency||"INR"}).format(Number(data.amount));
+  $("status").textContent="Opening Cashfree checkout…";
+  const cashfree=Cashfree({mode:data.environment==="production"?"production":"sandbox"});
+  await cashfree.checkout({paymentSessionId:data.payment_session_id,redirectTarget:"_self"});
+ }catch(error){
+  $("status").textContent=error?.message||"Unable to start payment. Please contact SLV Communications.";
+  button.disabled=false;
+ }
+});
+</script>
+</body></html>
