@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f8f5"><title>Payment Status | SLV Communications</title>
+<link rel="stylesheet" href="../../portal.css">
+<style>
+.pay-shell{max-width:700px;margin:38px auto;padding:28px 22px;background:#fff;border:1px solid #e7e3da;border-radius:18px;text-align:center}
+.pay-mark{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;margin:0 auto 18px;background:#edf5ef;color:#267b47;font-size:28px;font-weight:800}
+.pay-shell h1{font-size:25px;margin:8px 0}.pay-shell p{color:#657168;line-height:1.65}
+.pay-ref{padding:12px;background:#f5f7f4;border-radius:10px;font-weight:700;overflow-wrap:anywhere;margin:18px 0}
+.pay-action{display:inline-block;padding:12px 18px;border-radius:9px;background:#126c68;color:white;text-decoration:none;font-weight:700;border:0;cursor:pointer;margin:8px}
+.receipt{margin:24px auto 12px;padding:22px;border:1px solid #d9e3dc;border-radius:12px;text-align:left;background:#fff}
+.receipt-head{text-align:center;border-bottom:1px dashed #b8c5bc;padding-bottom:15px;margin-bottom:12px}
+.receipt-head h2{margin:0;color:#126c68;font-size:22px}.receipt-head p{margin:5px 0 0;font-size:12px}
+.receipt-status{text-align:center;color:#187545;font-weight:800;letter-spacing:.08em;margin:12px 0}
+.receipt-row{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid #edf0ed;font-size:13px}
+.receipt-row span:first-child{color:#68756d}.receipt-row strong{text-align:right;overflow-wrap:anywhere}
+@media print{body{background:#fff!important}.top,.pay-mark,#heading,#message,#order-ref,#retry,#print-receipt,.back,.footer{display:none!important}.pay-shell{max-width:none;margin:0;padding:0;border:0}.receipt{border:1px solid #888;box-shadow:none;margin:0 auto;padding:20px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><a class="brand" href="../../">SLV <span>COMMUNICATIONS</span></a><div class="pill portal-box">PAYMENT STATUS</div></header>
+<section class="pay-shell">
+<div class="pay-mark" id="mark">…</div><h1 id="heading">Checking payment status</h1>
+<p id="message">Please wait while we securely verify your Cashfree payment.</p>
+<div class="pay-ref" id="order-ref"></div>
+<section class="receipt" id="receipt" hidden>
+ <div class="receipt-head"><h2>SLV COMMUNICATIONS</h2><p>Online Service Payment Receipt</p></div>
+ <div class="receipt-status">✓ PAYMENT SUCCESSFUL</div>
+ <div class="receipt-row"><span>Service</span><strong id="r-service"></strong></div>
+ <div class="receipt-row"><span>Payment Date</span><strong id="r-date"></strong></div>
+ <div class="receipt-row"><span>Order ID</span><strong id="r-order"></strong></div>
+ <div class="receipt-row"><span>Payment ID</span><strong id="r-payment"></strong></div>
+ <div class="receipt-row"><span>Payment Method</span><strong id="r-method"></strong></div>
+ <div class="receipt-row"><span>Amount Paid</span><strong id="r-amount"></strong></div>
+ <p style="font-size:11px;text-align:center">This confirms payment received by SLV Communications. Service fulfilment is subject to the applicable service terms.</p>
+</section>
+<button class="pay-action" id="retry" hidden>CHECK PAYMENT AGAIN</button>
+<button class="pay-action" id="print-receipt" hidden>PRINT / SAVE RECEIPT</button>
+<p style="font-size:12px">A receipt is generated only after Cashfree confirms payment with SLV's server.</p>
+<a class="back" href="../../">← Back to SLV home</a>
+</section><footer class="footer">SLV Communications · Secure payment verification</footer></main>
+<script type="module">
+import {createClient} from "https://esm.sh/@supabase/supabase-js@2.57.0";
+const db=createClient("https://fvjtbefsuzhrjimpmdop.supabase.co","sb_publishable_ntLQ0BhfjcRnkxjt6xmRAQ_tBl5LtGD");
+const orderId=new URLSearchParams(location.search).get("order_id");
+const $=id=>document.getElementById(id);$("order-ref").textContent=orderId||"No order reference found";
+function statusView(heading,message,mark){$("heading").textContent=heading;$("message").textContent=message;$("mark").textContent=mark;}
+async function check(){
+ $("retry").hidden=true;
+ if(!orderId){statusView("Payment reference missing","Please contact SLV Communications.","!");return;}
+ statusView("Checking payment status","Verifying directly with Cashfree. Please wait.","…");
+ try{
+  const {data,error}=await db.functions.invoke("slv-common-payments",{body:{action:"verify_payment",order_id:orderId}});
+  if(error)throw error;
+  if(data?.status==="success"&&data.receipt){
+   const r=data.receipt;statusView("Payment successful","Your payment has been verified.","✓");
+   $("r-service").textContent=r.service_name||"SLV Online Service";
+   $("r-date").textContent=r.paid_at?new Date(r.paid_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"}):"—";
+   $("r-order").textContent=r.order_id||orderId;$("r-payment").textContent=r.payment_id||"Not supplied";
+   $("r-method").textContent=r.payment_method||"Not supplied";
+   $("r-amount").textContent=new Intl.NumberFormat("en-IN",{style:"currency",currency:r.currency||"INR"}).format(Number(r.amount||0));
+   $("receipt").hidden=false;$("print-receipt").hidden=false;
+  }else if(data?.status==="pending"){
+   statusView("Payment pending","Cashfree has not confirmed this payment yet. Wait a moment and check again.","…");$("retry").hidden=false;
+  }else if(data?.status==="failed"){
+   statusView("Payment not completed","The payment was not completed. Please contact SLV Communications if money was debited.","×");
+  }else{
+   statusView("Unable to verify payment","Please contact SLV Communications with your order ID.","!");
+  }
+ }catch(e){statusView("Unable to verify payment",e?.message||"Please try again later.","!");$("retry").hidden=false;}
+}
+$("retry").addEventListener("click",check);$("print-receipt").addEventListener("click",()=>window.print());check();
+</script></body></html>
