@@ -708,5 +708,113 @@ if (ready) {
   await showSession();
 } else { document.getElementById('public-jobs').textContent='Job feed is not configured yet.'; }
 </script>
+
+<style>
+/* SLV Job Alerts — match the main SLV Communications homepage */
+:root{
+ --slv-blue:#0758c9;--slv-deep:#092d68;--slv-orange:#f28a08;
+ --slv-ink:#102b5c;--slv-muted:#53647e;--slv-line:#e2eaf6;
+ --slv-pale:#f1f6ff;--slv-white:#fff;
+}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{background:#fff!important;color:var(--slv-ink)!important;font-family:'Poppins',Inter,'Segoe UI',Arial,sans-serif!important;line-height:1.55}
+header{
+ background:#fff!important;color:var(--slv-ink)!important;border-bottom:1px solid #edf1f7!important;
+ box-shadow:none!important;min-height:78px;padding:10px max(18px,calc((100vw - 1240px)/2))!important;
+}
+.slv-brand{gap:12px;min-width:230px}
+.slv-brand img{width:76px!important;height:58px!important;border:0!important;border-radius:0!important;box-shadow:none!important;object-fit:contain}
+.slv-brand-text strong{color:var(--slv-orange)!important;font-family:'Manrope',Arial,sans-serif;font-size:20px!important;letter-spacing:.2px!important}
+.slv-brand-text small{color:var(--slv-deep)!important;font-size:10px}
+header nav{display:flex;align-items:center;justify-content:flex-end;gap:7px}
+header nav a{color:#142b55!important;font-size:13px!important;font-weight:750;padding:10px 13px!important;border-radius:12px!important}
+header nav a:hover,header nav a:focus-visible{background:#edf4ff!important;color:var(--slv-blue)!important}
+.hero{
+ background:linear-gradient(110deg,#f1f6ff 0%,#f8fbff 54%,#edf4ff 100%)!important;
+ color:var(--slv-ink)!important;text-align:center;padding:40px 18px 38px!important;border:0!important;
+}
+.hero:after{display:none!important}
+.hero .eyebrow{color:var(--slv-blue)!important;font-size:12px;letter-spacing:1.5px}
+.hero h2{color:var(--slv-blue)!important;font-family:'Manrope',Arial,sans-serif;font-size:clamp(29px,4vw,45px)!important;line-height:1.13!important;margin:10px auto 13px!important}
+.hero h2 em,.hero h2 strong{color:var(--slv-orange)}
+.hero p{color:#53627b!important;font-size:14px}
+.hero p strong{color:#53627b!important}
+.hero .btn{background:var(--slv-blue)!important;color:#fff!important;border:0!important;border-radius:12px!important;padding:12px 20px!important;box-shadow:0 7px 16px #0758c926!important}
+.hero .btn.secondary{background:#fff!important;color:var(--slv-blue)!important;border:1px solid #cbdcf5!important}
+.statstrip span{background:#fff!important;border:1px solid #e2eaf6!important;color:#53647e!important}
+.container{max-width:1240px!important;padding:22px 18px 34px!important}
+.portal-layout{grid-template-columns:218px minmax(0,1fr)!important;gap:18px!important}
+.portal-sidebar{background:#fff!important;border:1px solid var(--slv-line)!important;border-radius:14px!important;box-shadow:0 8px 22px #183d780a!important}
+.portal-sidebar h3{background:var(--slv-deep)!important;color:#fff!important;padding:13px 15px!important;font-family:'Manrope',Arial,sans-serif}
+.portal-sidebar a{color:#29466e!important;padding:10px 14px!important;border-bottom:1px solid #edf1f7!important}
+.portal-sidebar a:hover{background:#edf4ff!important;color:var(--slv-blue)!important}
+.portal-sidebar a:before{color:var(--slv-orange)!important}
+.portal-ticker{background:#fff!important;border:1px solid var(--slv-line)!important;border-radius:12px!important;box-shadow:0 5px 15px #183d7808}
+.portal-ticker strong{background:var(--slv-blue)!important;color:#fff!important;padding:11px 14px!important}
+.portal-ticker span{color:#425875!important}
+.portal-main section,section{background:#fff!important;border:1px solid var(--slv-line)!important;border-radius:16px!important;box-shadow:0 8px 22px #183d780a!important}
+.portal-main section{padding:20px!important;margin-bottom:16px!important}
+.portal-main h2,.portal-main h3{color:var(--slv-deep)!important;font-family:'Manrope',Arial,sans-serif}
+.portal-main .section-top h2{font-size:19px!important;font-weight:850}
+.portal-panel{border:1px solid var(--slv-line)!important;border-radius:12px!important;background:#fff!important;box-shadow:none!important}
+.portal-panel h3{background:#f1f6ff!important;color:var(--slv-deep)!important;padding:12px 14px!important;border-bottom:1px solid var(--slv-line)!important}
+.portal-line{color:#244a72!important;border-bottom:1px solid #edf1f7!important}
+.portal-line:hover{background:#f6f9ff!important;color:var(--slv-blue)!important}
+.portal-education button,.quick-grid a{background:#fff!important;border:1px solid var(--slv-line)!important;color:#244a72!important;border-radius:11px!important}
+.portal-education button:hover,.quick-grid a:hover{background:#edf4ff!important;border-color:#b9d1f7!important;color:var(--slv-blue)!important;transform:translateY(-2px)}
+.portal-note{background:#fff7ec!important;border:1px solid #f6dfc4!important;color:#8a571d!important}
+.job-search{background:#fff!important;border:1px solid #d7e3f3!important;border-radius:12px!important;padding:14px 16px!important}
+.job-search:focus{border-color:var(--slv-blue)!important;box-shadow:0 0 0 3px #0758c91a!important}
+.filterbar button{background:#fff!important;border:1px solid #dce6f5!important;color:#355473!important;border-radius:999px!important}
+.filterbar button.active{background:var(--slv-blue)!important;border-color:var(--slv-blue)!important;color:#fff!important}
+.job-grid{gap:13px!important}
+.job-card{background:#fff!important;border:1px solid var(--slv-line)!important;border-radius:15px!important;box-shadow:0 7px 20px #183d780b!important;padding:17px!important;transition:transform .18s,border-color .18s,box-shadow .18s}
+.job-card:hover{transform:translateY(-3px)!important;border-color:#b9d1f7!important;box-shadow:0 13px 27px #183d7817!important}
+.job-card h3{color:var(--slv-deep)!important;font-family:'Manrope',Arial,sans-serif;font-size:15px!important}
+.job-card .tag{background:#fff2e2!important;border:1px solid #ffe0ba!important;color:#bd6a08!important}
+.job-card .org{color:var(--slv-muted)!important}
+.job-card a{color:var(--slv-blue)!important}
+.detail-open,.admin-action,#admin .admin-form button{background:var(--slv-blue)!important;color:#fff!important;border-radius:10px!important;box-shadow:none!important}
+.detail-open:hover,.admin-action:hover,#admin .admin-form button:hover{background:var(--slv-deep)!important}
+#plans .plan{background:#fff!important;border:1px solid var(--slv-line)!important;border-radius:15px!important;box-shadow:0 7px 20px #183d780a!important}
+#plans .plan.featured{border:2px solid var(--slv-orange)!important;background:#fffaf4!important}
+#plans .price{color:var(--slv-blue)!important}
+#plans .notice{background:#fff7ec!important;border:1px solid #f6dfc4!important;color:#8a571d!important}
+#admin .admin-form input{border:1px solid #d7e3f3!important;border-radius:10px!important}
+#admin .admin-item{background:#fbfcff!important;border:1px solid var(--slv-line)!important;border-radius:11px!important}
+footer{background:var(--slv-deep)!important;border-top:0!important;color:#e6efff!important;padding:28px 15px!important}
+footer strong,footer a{color:#ffb14b!important}
+footer small{color:#c8d8f0!important}
+.detail-head{background:linear-gradient(110deg,var(--slv-deep),var(--slv-blue))!important;border-bottom:3px solid var(--slv-orange)!important}
+.detail-head h2{color:#fff!important}
+.detail-actions a{background:var(--slv-blue)!important}
+@media(max-width:1050px){
+ header{display:block;text-align:center;padding:12px 16px!important}
+ .slv-brand{justify-content:center}
+ header nav{justify-content:center;flex-wrap:wrap;margin-top:8px}
+}
+@media(max-width:820px){
+ .portal-layout{grid-template-columns:1fr!important;gap:12px!important}
+ .portal-sidebar{position:static!important;display:flex;overflow-x:auto;align-items:center}
+ .portal-sidebar h3{flex-shrink:0;white-space:nowrap}
+ .portal-sidebar a{flex-shrink:0;white-space:nowrap}
+}
+@media(max-width:540px){
+ header{padding:10px 12px!important}
+ .slv-brand img{width:66px!important;height:50px!important}
+ .slv-brand-text strong{font-size:18px!important}
+ header nav{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:5px 0 8px}
+ header nav a{font-size:11px!important;padding:8px 10px!important}
+ .hero{padding:29px 14px!important}
+ .hero h2{font-size:27px!important}
+ .container{padding:12px 10px 24px!important}
+ .portal-main section{padding:15px!important}
+ .portal-ticker{display:block}
+ .portal-ticker strong,.portal-ticker span{display:block}
+ .job-card{padding:15px!important}
+}
+@media(prefers-reduced-motion:reduce){.job-card{transition:none!important}.job-card:hover{transform:none!important}}
+</style>
+
 </body>
 </html>
