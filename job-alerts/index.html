@@ -657,7 +657,7 @@ if (ready) {
     container.replaceChildren();
     heading.textContent = 'Loading scraper drafts...';
     const {data,error} = await db.from('slv_scraper_candidates')
-      .select('id,source_id,title,official_url,status,discovered_at')
+      .select('id,source_id,title,official_url,last_date,status,discovered_at')
       .eq('status','draft')
       .order('discovered_at',{ascending:false})
       .limit(100);
@@ -675,7 +675,7 @@ if (ready) {
       const article=document.createElement('article'); article.className='admin-item';
       const title=document.createElement('h3'); title.textContent=job.title||'Untitled notice';
       const meta=document.createElement('p');
-      meta.textContent='Discovered: '+(job.discovered_at ? new Date(job.discovered_at).toLocaleString('en-IN') : 'Unknown')+' | Source ID: '+(job.source_id||'Unknown');
+      meta.textContent='Last Date: '+(job.last_date ? new Date(job.last_date+'T00:00:00').toLocaleDateString('en-IN') : 'Not detected — verify the official notice')+' | Discovered: '+(job.discovered_at ? new Date(job.discovered_at).toLocaleString('en-IN') : 'Unknown');
       article.append(title,meta);
       if (typeof job.official_url==='string' && /^https:\/\//i.test(job.official_url)) {
         const link=document.createElement('a');
