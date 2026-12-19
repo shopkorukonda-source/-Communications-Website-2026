@@ -245,7 +245,7 @@ $("service").textContent=serviceCode?"Service: "+serviceCode.replaceAll("_"," ")
 $("pay").disabled=!/^[a-zA-Z0-9_-]{2,80}$/.test(serviceCode);
 $("checkout-form").addEventListener("submit",async event=>{
  event.preventDefault();
- const button=$("pay");button.disabled=true;$("status").textContent="Creating secure payment order…";showOrderProgress("Creating your secure order","Validating your details and preparing a protected payment session. Please keep this page open.");
+ const button=$("pay");button.disabled=true;$("status").textContent="Preparing your secure payment…";showOrderProgress("Getting your payment ready","Your details are being checked and your secure payment session is being prepared. Please keep this page open.");
  try{
   // One fresh idempotency key per checkout page; keep it stable for retries on this page only.
   const requestKey=crypto.randomUUID().replaceAll("-","");
