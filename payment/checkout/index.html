@@ -44,7 +44,8 @@ body{min-height:100vh;background:radial-gradient(ellipse at 0% 0%,#d9f8f0 0,tran
 .checkout-symbol{flex:0 0 58px;width:58px;height:58px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(145deg,#0d9488,#397cc8);color:white;font-size:15px;font-weight:900;letter-spacing:.06em;box-shadow:0 9px 22px #0d94882b}
 .checkout-heading-copy{min-width:0}
 .payment-card .eyebrow{font-size:10px;letter-spacing:.17em;color:#0d9488;font-weight:900}
-.payment-card h1{margin:5px 0 4px;color:#18333c;font-size:clamp(23px,5vw,30px);line-height:1.18;letter-spacing:-.04em}
+.payment-card h1{position:relative;margin:5px 0 12px;padding-bottom:12px;color:#18333c;font-size:clamp(23px,5vw,30px);line-height:1.18;letter-spacing:-.04em;text-align:center}
+.payment-card h1:after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:76px;height:3px;border-radius:99px;background:linear-gradient(90deg,#0d9488,#397cc8)}
 .payment-card #service{margin:0;color:#71818a;font-size:13px;font-weight:650;text-transform:capitalize}
 .checkout-divider{height:1px;background:linear-gradient(90deg,#d9eee9,#e9e9f5,transparent);margin:24px 0 20px}
 .payment-card label{margin:16px 0 7px;color:#29434a;font-size:12px;font-weight:800;letter-spacing:.01em}
