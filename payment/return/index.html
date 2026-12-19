@@ -5,24 +5,24 @@
 <meta name="theme-color" content="#f6faf9"><title>Payment &amp; Document Status | SLV Communications</title>
 <link rel="stylesheet" href="../../portal.css">
 <style>
-:root{--teal:#078b80;--blue:#3278bd;--ink:#15343a;--muted:#6b7d82;--line:#e5eeec;--soft:#f4faf9}
-body{min-height:100vh;background:radial-gradient(ellipse at 0 0,#dcf8f1 0,transparent 36%),radial-gradient(ellipse at 100% 8%,#eceaff 0,transparent 34%),#f6faf9;color:var(--ink)}
+:root{--teal:#078b35;--blue:#0b3150;--ink:#102b45;--muted:#667786;--line:#e2e9ee;--soft:#f5f8fb}
+body{min-height:100vh;background:#f5f8fb;color:var(--ink)}
 .wrap{max-width:1160px;padding:18px 20px 42px}
-.top{padding:8px 2px 22px;align-items:center}
-.brand{font-size:14px;letter-spacing:.13em;color:#17383e}.brand span{color:var(--teal)}
+.top{padding:10px 2px 18px;align-items:center;border-bottom:3px solid #13b94b;margin-bottom:20px}
+.brand{font-size:15px;letter-spacing:.1em;color:#102b45;font-weight:900}.brand span{color:#07933b}
 .pill{background:#fff;border-color:#dcebe8;color:#087f75;font-weight:800;letter-spacing:.08em}
-.pay-shell{max-width:1100px;margin:0 auto;padding:0;border:0;background:transparent;box-shadow:none;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}
-.status-hero{grid-column:1/-1;text-align:center;padding:30px 20px 27px;margin-bottom:2px;border-radius:20px;background:linear-gradient(112deg,#062b4d,#064c61 58%,#006a58);color:#fff;position:relative;overflow:hidden}.status-hero:after{content:"";position:absolute;inset:auto -3% -55px -3%;height:95px;border-top:3px solid #18c98b;border-radius:50%;transform:rotate(-2deg);opacity:.7}.status-hero #message{color:#d7e9f1}
-.pay-mark{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;margin:0 auto 15px;background:#e5f8f3;color:var(--teal);font-size:31px;font-weight:900;box-shadow:inset 0 0 0 1px #d0eee7}
-.pay-shell h1{font-size:clamp(25px,5vw,32px);letter-spacing:-.04em;line-height:1.15;margin:5px 0 8px;color:var(--ink)}
+.pay-shell{max-width:1100px;margin:0 auto;padding:0;border:0;background:transparent;box-shadow:none;text-align:left;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:16px;align-items:stretch}
+.status-hero{grid-column:1/-1;text-align:left;padding:25px 28px;margin-bottom:2px;border-radius:16px;background:linear-gradient(105deg,#e8f8ed,#f5fff7);border:1px solid #cdebd5;color:#102b45;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:18px}.status-hero:after{content:"";position:absolute;inset:auto -3% -55px -3%;height:95px;border-top:3px solid #18c98b;border-radius:50%;transform:rotate(-2deg);opacity:.7}.status-hero #message{color:#526675;text-align:left;margin:0}.status-hero:after{border-color:#16b84b}
+.pay-mark{width:58px;height:58px;flex:0 0 58px;border-radius:50%;display:grid;place-items:center;margin:0;background:#0aaf45;color:#fff;font-size:29px;font-weight:900;box-shadow:0 5px 14px #0aaf4530}
+.pay-shell h1{font-size:clamp(24px,3vw,31px);letter-spacing:-.035em;line-height:1.15;margin:0 0 5px;color:#102b45}
 #message{max-width:560px;margin:0 auto;color:var(--muted);font-size:14px;line-height:1.65}
 .order-strip{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 15px;border:1px solid var(--line);border-radius:13px;background:#fff;margin:0}
 .order-strip span{font-size:11px;color:var(--muted);font-weight:750;text-transform:uppercase;letter-spacing:.08em}
 .pay-ref{margin:0;padding:0;background:none;color:#35545a;font-size:12px;font-weight:750;overflow-wrap:anywhere;text-align:right}
-.panel{border:1px solid #dce8e9;border-radius:18px;background:#fff;padding:clamp(17px,2.4vw,24px);margin:0;box-shadow:0 8px 24px #15343a0d;min-width:0}#receipt{grid-column:1}#fulfilment{grid-column:2}
+.panel{border:1px solid #dce5eb;border-radius:16px;background:#fff;padding:clamp(17px,2.4vw,24px);margin:0;box-shadow:0 5px 18px #102b4510;min-width:0}#receipt{grid-column:2;grid-row:2}#fulfilment{grid-column:1;grid-row:2}
 .panel-heading{display:flex;align-items:center;gap:12px;margin-bottom:15px}
-.panel-icon{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border-radius:12px;background:#eaf8f5;color:var(--teal);font-size:18px;font-weight:900}
-.panel-heading h2{font-size:17px;letter-spacing:-.02em;margin:0;color:var(--ink)}
+.panel-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:12px;background:#e9f8ed;color:#078b35;font-size:19px;font-weight:900}
+.panel-heading h2{font-size:19px;letter-spacing:-.02em;margin:0;color:var(--ink)}
 .panel-heading p{font-size:12px;color:var(--muted);margin:3px 0 0}
 .receipt{margin:0;padding:0;border:0;border-radius:0;text-align:left;background:transparent}
 .receipt-head{text-align:left;border:0;border-bottom:1px solid var(--line);padding:0 0 14px;margin:0 0 8px}
@@ -39,15 +39,15 @@ body{min-height:100vh;background:radial-gradient(ellipse at 0 0,#dcf8f1 0,transp
 #fulfilment-number:focus,#fulfilment-dob:focus,#fulfilment-chiptype:focus{outline:3px solid #bdece4;border-color:var(--teal)}
 #fulfilment-chip-wrap p{font-size:11px;color:var(--muted);margin:7px 0}
 .actions{grid-column:1/-1;display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:2px 0 0}
-.pay-action{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:46px;padding:12px 17px;margin:0;border:0;border-radius:12px;background:linear-gradient(105deg,var(--teal),var(--blue));color:#fff;text-decoration:none;font-size:12px;font-weight:850;letter-spacing:.02em;cursor:pointer;box-shadow:0 8px 20px #168f9624}
+.pay-action{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:48px;padding:12px 17px;margin:0;border:0;border-radius:11px;background:linear-gradient(105deg,#079b36,#006b2c);color:#fff;text-decoration:none;font-size:12px;font-weight:850;letter-spacing:.02em;cursor:pointer;box-shadow:0 8px 20px #168f9624}
 .pay-action:disabled{opacity:.58;cursor:wait}
-.secondary{background:#eef7f6;color:#087e75;box-shadow:none;border:1px solid #d6ebe6}
+.secondary{background:#fff;color:#086c31;box-shadow:none;border:1px solid #b8d9c3}
 .trust-note{grid-column:1/-1;display:flex;align-items:flex-start;gap:9px;margin:0 2px;color:#73848a;font-size:11px;line-height:1.6}
 .trust-note b{color:var(--teal);font-size:15px}
 .back{grid-column:1/-1;display:inline-block;margin:0 2px;color:#087e75;font-size:13px;font-weight:800}
-.benefit-strip,.refund-guide{border:1px solid #dcebe7;border-radius:15px;background:#fff;padding:17px;display:flex;align-items:center;gap:14px;min-width:0}.benefit-strip{grid-column:1/-1;justify-content:space-around;background:#eef9f4}.benefit{flex:1;text-align:center;font-size:12px;color:#24554c;font-weight:800}.benefit small{display:block;color:#718187;font-weight:500;margin-top:4px}.refund-guide{grid-column:1/-1;background:#fffaf0;border-color:#f3e5c4}.refund-guide h2{font-size:16px;color:#92500d;margin:0 0 5px}.refund-guide p{font-size:12px;color:#6d6250;margin:0;line-height:1.5}.refund-guide a{margin-left:auto;white-space:nowrap}.footer{margin-top:20px;border-color:#e0ece9;color:#849397}
+.benefit-strip,.refund-guide{border:1px solid #dce5eb;border-radius:14px;background:#fff;padding:15px;display:flex;align-items:center;gap:14px;min-width:0}.benefit-strip{grid-column:1/-1;justify-content:space-around;background:#f0faf3}.benefit{flex:1;text-align:center;font-size:12px;color:#24554c;font-weight:800}.benefit small{display:block;color:#718187;font-weight:500;margin-top:4px}.refund-guide{grid-column:1/-1;background:#fffaf0;border-color:#f3e5c4}.refund-guide h2{font-size:16px;color:#92500d;margin:0 0 5px}.refund-guide p{font-size:12px;color:#6d6250;margin:0;line-height:1.5}.refund-guide a{margin-left:auto;white-space:nowrap}.footer{margin-top:20px;border-color:#e0ece9;color:#849397}
 [hidden]{display:none!important}
-@media(max-width:760px){.pay-shell{grid-template-columns:1fr}.status-hero,.order-strip,.actions,.trust-note,.back,.benefit-strip,.refund-guide,#receipt,#fulfilment{grid-column:1}.benefit-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.refund-guide{align-items:flex-start;flex-wrap:wrap}.refund-guide a{margin-left:0}}\n@media(max-width:600px){.wrap{padding:14px 11px 34px}.top{padding:5px 3px 16px}.pay-shell{padding:0;border-radius:0}.status-hero{padding:23px 14px 22px;border-radius:17px}.status-hero{padding-bottom:18px}.pay-mark{width:58px;height:58px;border-radius:19px}.order-strip{align-items:flex-start;flex-direction:column;gap:5px}.pay-ref{text-align:left}.receipt-row{font-size:12px}.receipt-row strong{max-width:60%}.actions{display:grid;grid-template-columns:1fr}.actions .pay-action{width:100%}}
+@media(max-width:760px){.pay-shell{grid-template-columns:1fr}.status-hero,.order-strip,.actions,.trust-note,.back,.benefit-strip,.refund-guide,#receipt,#fulfilment{grid-column:1}.status-hero{grid-row:1;justify-content:flex-start;padding:19px 16px}.status-hero h1{color:#102b45}.pay-mark{width:50px;height:50px;flex-basis:50px}#fulfilment{grid-row:2}#receipt{grid-row:3}.benefit-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.refund-guide{align-items:flex-start;flex-wrap:wrap}.refund-guide a{margin-left:0}}\n@media(max-width:600px){.wrap{padding:14px 11px 34px}.top{padding:5px 3px 16px}.pay-shell{padding:0;border-radius:0}.status-hero{padding:18px 13px;border-radius:14px}.pay-mark{width:46px;height:46px;flex-basis:46px;font-size:23px}.order-strip{align-items:flex-start;flex-direction:column;gap:5px}.pay-ref{text-align:left}.receipt-row{font-size:12px}.receipt-row strong{max-width:60%}.actions{display:grid;grid-template-columns:1fr}.actions .pay-action{width:100%}}
 @media print{body{background:#fff!important}.top,.status-hero,.order-strip,#fulfilment,#retry,#print-receipt,.trust-note,.back,.footer{display:none!important}.pay-shell{max-width:none;margin:0;padding:0;border:0;box-shadow:none}.panel{border:0;padding:0}.receipt{display:block!important}}
 </style>
 </head>
@@ -57,20 +57,20 @@ body{min-height:100vh;background:radial-gradient(ellipse at 0 0,#dcf8f1 0,transp
 <div class="status-hero"><div class="pay-mark" id="mark">…</div><h1 id="heading">Checking payment status</h1><p id="message">Please wait while we securely verify your Cashfree payment.</p></div>
 <div class="order-strip"><span>Payment reference</span><div class="pay-ref" id="order-ref"></div></div>
 <section class="panel" id="receipt" hidden>
- <div class="panel-heading"><div class="panel-icon">✓</div><div><h2>Payment receipt</h2><p>Payment confirmation from SLV Communications</p></div></div>
+ <div class="panel-heading"><div class="panel-icon">✓</div><div><h2>Payment receipt</h2><p>SLV Communications · Payment confirmation</p></div></div>
  <div class="receipt"><div class="receipt-head"><h2>SLV COMMUNICATIONS</h2><p>Online Service Payment Receipt</p></div>
  <div class="receipt-status">✓ PAYMENT SUCCESSFUL</div>
  <div class="receipt-row"><span>Service</span><strong id="r-service"></strong></div><div class="receipt-row"><span>Payment Date</span><strong id="r-date"></strong></div><div class="receipt-row"><span>Order ID</span><strong id="r-order"></strong></div><div class="receipt-row"><span>Payment ID</span><strong id="r-payment"></strong></div><div class="receipt-row"><span>Payment Method</span><strong id="r-method"></strong></div><div class="receipt-row"><span>Amount Paid</span><strong id="r-amount"></strong></div>
  <p style="font-size:11px;text-align:center;color:#718187;line-height:1.5">This confirms payment received by SLV Communications. Document delivery is handled separately below.</p></div>
 </section>
 <section class="panel" id="fulfilment" hidden>
- <div class="panel-heading"><div class="panel-icon">▣</div><div><h2 id="fulfilment-title">Your Document</h2><p>RC / Driving Licence document service</p></div></div>
+ <div class="panel-heading"><div class="panel-icon">▣</div><div><h2 id="fulfilment-title">Your Document</h2><p>Your RC / Driving Licence PDF</p></div></div>
  <p id="fulfilment-message">Please wait. Do not close this page.</p>
  <div id="fulfilment-fields" hidden>
   <label id="fulfilment-number-label" for="fulfilment-number">Document number</label><input id="fulfilment-number" autocomplete="off">
   <div id="fulfilment-dob-wrap"><label for="fulfilment-dob">Date of birth</label><input id="fulfilment-dob" type="date"></div>
   <div id="fulfilment-chip-wrap" hidden><label for="fulfilment-chiptype">RC Chip Type</label><select id="fulfilment-chiptype"><option value="1">Chip</option><option value="2">Non-Chip</option></select><p>Card design: New BG</p></div>
-  <button class="pay-action" id="fulfilment-submit" type="button">↓ &nbsp; DOWNLOAD DOCUMENT</button>
+  <button class="pay-action" id="fulfilment-submit" type="button">↓ &nbsp; DOWNLOAD PDF</button>
  </div>
 </section>
 <section class="benefit-strip"><div class="benefit">✓ Secure Payment<small>Processed via Cashfree</small></div><div class="benefit">⚡ Fast Processing<small>Provider status verified</small></div><div class="benefit">◈ Data Protection<small>Your details stay protected</small></div><div class="benefit">☏ SLV Support<small>Help with your order ID</small></div></section><section class="refund-guide"><div><h2>↻ &nbsp; Refund Guidance</h2><p>If the provider confirms that no charge was taken and the document cannot be generated, the refund process will be initiated. Track an available refund using your document number and mobile number.</p></div><a class="pay-action secondary" href="../../refund-status/">⌕ &nbsp; CHECK REFUND STATUS</a></section><div class="actions"><button class="pay-action secondary" id="retry" hidden>↻ &nbsp; CHECK PAYMENT AGAIN</button><button class="pay-action" id="print-receipt" hidden>▤ &nbsp; PRINT / SAVE RECEIPT</button><a class="pay-action secondary" href="../../">⌂ &nbsp; BACK TO HOME</a><a class="pay-action" href="../../#modern-services">▤ &nbsp; USE ANOTHER SERVICE</a></div>
