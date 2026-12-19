@@ -173,7 +173,7 @@ if(serviceCode==="dl_download"||serviceCode==="rc_download"){
   $("customer-email-wrap").hidden=true;
   $("name").required=false;
  }
- $("document-section-title").textContent=serviceCode==="rc_download"?"RC Download Details":"Document Details";
+
 }
 $("service").textContent=serviceCode?"Service: "+serviceCode.replaceAll("_"," "):"Missing service code. Please return to the service page.";
 $("pay").disabled=!/^[a-zA-Z0-9_-]{2,80}$/.test(serviceCode);
