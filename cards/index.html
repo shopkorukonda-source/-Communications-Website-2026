@@ -246,7 +246,21 @@
  const search=document.getElementById('serviceSearch');
  const cards=[...document.querySelectorAll('.service-card')];
  cards.forEach(card=>{
-  if(card.classList.contains('rc-click-card'))return;
+  if(card.classList.contains('rc-click-card')){
+   const target=card.dataset.href;
+   card.classList.add('service-card-clickable');
+   card.addEventListener('click',event=>{
+    if(event.target.closest('a,button'))return;
+    location.href=target;
+   });
+   card.addEventListener('keydown',event=>{
+    if(event.key==='Enter'||event.key===' '){
+     event.preventDefault();
+     location.href=target;
+    }
+   });
+   return;
+  }
   const action=card.querySelector('a[href]');
   if(!action)return;
   card.classList.add('service-card-clickable');
