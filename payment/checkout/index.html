@@ -25,6 +25,12 @@
 <label for="name">Customer name</label><input id="name" maxlength="100" autocomplete="name" required>
 <label for="mobile">Mobile number</label><input id="mobile" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" autocomplete="tel" required>
 <label for="email">Email (optional)</label><input id="email" type="email" maxlength="150" autocomplete="email">
+<div id="dlrc-fields" hidden>
+<label id="document-label" for="document-number">Document number</label>
+<input id="document-number" maxlength="20" autocomplete="off" spellcheck="false">
+<div id="dob-wrap" hidden><label for="dob">Date of birth</label><input id="dob" type="date" autocomplete="bday"></div>
+<p style="font-size:11px;margin:8px 0;color:#657168">Enter details carefully. Your DL/RC details are kept in this browser session and sent to the secure server only after payment verification.</p>
+</div>
 <div id="amount" hidden></div>
 <button id="pay" type="submit">Continue to secure payment</button>
 </form>
@@ -42,6 +48,14 @@ const serviceCode=params.get("service_code")||"";
 const referenceType=params.get("reference_type")||"";
 const referenceId=params.get("reference_id")||"";
 const $=id=>document.getElementById(id);
+if(serviceCode==="dl_download"||serviceCode==="rc_download"){
+ $("dlrc-fields").hidden=false;
+ $("document-label").textContent=serviceCode==="dl_download"?"Driving Licence number":"Vehicle Registration number";
+ $("document-number").placeholder=serviceCode==="dl_download"?"Enter DL number":"Enter vehicle number";
+ $("document-number").required=true;
+ $("dob-wrap").hidden=serviceCode!=="dl_download";
+ $("dob").required=serviceCode==="dl_download";
+}
 $("service").textContent=serviceCode?"Service: "+serviceCode.replaceAll("_"," "):"Missing service code. Please return to the service page.";
 $("pay").disabled=!/^[a-zA-Z0-9_-]{2,80}$/.test(serviceCode);
 $("checkout-form").addEventListener("submit",async event=>{
@@ -51,6 +65,16 @@ $("checkout-form").addEventListener("submit",async event=>{
   const storageKey="slv_checkout_"+serviceCode+"_"+(referenceId||"general");
   let requestKey=sessionStorage.getItem(storageKey);
   if(!requestKey){requestKey=crypto.randomUUID().replaceAll("-","");sessionStorage.setItem(storageKey,requestKey);}
+  let dlrcPayload=null;
+  if(serviceCode==="dl_download"){
+   if(!$("document-number").value.trim()||!$("dob").value)throw new Error("Enter DL number and date of birth.");
+   const [year,month,day]=$("dob").value.split("-");
+   dlrcPayload={dlno:$("document-number").value.trim().toUpperCase(),dob:day+"-"+month+"-"+year};
+  }else if(serviceCode==="rc_download"){
+   if(!$("document-number").value.trim())throw new Error("Enter vehicle registration number.");
+   dlrcPayload={rcno:$("document-number").value.trim().toUpperCase()};
+  }
+  if(dlrcPayload)sessionStorage.setItem("slv_dlrc_"+requestKey,JSON.stringify(dlrcPayload));
   const {data,error}=await supabase.functions.invoke("slv-common-payments",{body:{
    action:"create_order",service_code:serviceCode,customer_name:$("name").value.trim(),
    customer_mobile:$("mobile").value.trim(),customer_email:$("email").value.trim(),
