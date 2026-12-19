@@ -7,8 +7,14 @@
 <style>
 .payment-card{max-width:560px;margin:28px auto;padding:28px;background:#fff;border:1px solid #e7e3da;border-radius:18px}
 .payment-card h1{font-size:27px;margin:8px 0}.payment-card p{color:#657168;line-height:1.6}
-.payment-card label{display:block;margin:14px 0 6px;font-size:13px;font-weight:750}
-.payment-card input{width:100%;padding:13px;border:1px solid #dce3dc;border-radius:10px;font:inherit}
+.payment-card label{display:block;margin:14px 0 6px;font-size:13px;font-weight:750;color:#26352f}
+.payment-card input,.payment-card select{width:100%;padding:13px;border:1px solid #dce3dc;border-radius:10px;font:inherit;background:#fff}
+#dlrc-fields{margin-top:18px;padding:16px;background:#f7faf8;border:1px solid #e5ece7;border-radius:13px}
+#dlrc-fields .section-title{font-size:14px;font-weight:800;color:#1b514b;margin:0 0 4px}
+#dlrc-fields .section-help{font-size:12px;margin:0 0 12px;color:#657168}
+#rc-chip-wrap{margin-top:12px}
+#rc-chip-wrap select{margin-top:2px}
+#rc-chip-wrap .design-note{font-size:11px;margin:7px 0 0;color:#657168}
 .payment-card button{width:100%;margin-top:18px;padding:14px;border:0;border-radius:10px;background:#126c68;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
 .payment-card button:disabled{opacity:.55;cursor:wait}
 #status{min-height:22px;margin-top:14px;font-size:13px;color:#9b6410}
@@ -26,11 +32,17 @@
 <label for="mobile">Mobile number</label><input id="mobile" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" autocomplete="tel" required>
 <label for="email">Email (optional)</label><input id="email" type="email" maxlength="150" autocomplete="email">
 <div id="dlrc-fields" hidden>
+<p class="section-title" id="document-section-title">Document Details</p>
+<p class="section-help">Enter the details required to retrieve your document.</p>
 <label id="document-label" for="document-number">Document number</label>
 <input id="document-number" maxlength="20" autocomplete="off" spellcheck="false">
 <div id="dob-wrap" hidden><label for="dob">Date of birth</label><input id="dob" type="date" autocomplete="bday"></div>
-<div id="rc-chip-wrap" hidden><label for="rc-chiptype">RC Chip Type</label><select id="rc-chiptype" style="width:100%;padding:13px;border:1px solid #dce3dc;border-radius:10px;font:inherit"><option value="1">Chip</option><option value="2">Non-Chip</option></select><p style="font-size:11px;margin:6px 0;color:#657168">Card design: New BG</p></div>
-<p style="font-size:11px;margin:8px 0;color:#657168">Enter details carefully. Your DL/RC details are kept in this browser session and sent to the secure server only after payment verification.</p>
+<div id="rc-chip-wrap" hidden>
+<label for="rc-chiptype">RC Card Type</label>
+<select id="rc-chiptype"><option value="1">Chip</option><option value="2">Non-Chip</option></select>
+<p class="design-note">Card Design: New BG</p>
+</div>
+<p style="font-size:11px;margin:12px 0 0;color:#657168">Your details are securely submitted for document processing after payment verification.</p>
 </div>
 <div id="amount" hidden></div>
 <button id="pay" type="submit">Continue to secure payment</button>
@@ -51,12 +63,13 @@ const referenceId=params.get("reference_id")||"";
 const $=id=>document.getElementById(id);
 if(serviceCode==="dl_download"||serviceCode==="rc_download"){
  $("dlrc-fields").hidden=false;
- $("document-label").textContent=serviceCode==="dl_download"?"Driving Licence number":"Vehicle Registration number";
- $("document-number").placeholder=serviceCode==="dl_download"?"Enter DL number":"Enter vehicle number";
+ $("document-label").textContent=serviceCode==="dl_download"?"Driving Licence Number":"Vehicle Registration Number (RC Number)";
+ $("document-number").placeholder=serviceCode==="dl_download"?"Enter DL number":"Example: AP05AB1234";
  $("document-number").required=true;
  $("dob-wrap").hidden=serviceCode!=="dl_download";
  $("dob").required=serviceCode==="dl_download";
  $("rc-chip-wrap").hidden=serviceCode!=="rc_download";
+ $("document-section-title").textContent=serviceCode==="rc_download"?"RC Download Details":"Document Details";
 }
 $("service").textContent=serviceCode?"Service: "+serviceCode.replaceAll("_"," "):"Missing service code. Please return to the service page.";
 $("pay").disabled=!/^[a-zA-Z0-9_-]{2,80}$/.test(serviceCode);
