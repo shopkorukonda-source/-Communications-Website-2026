@@ -29,6 +29,7 @@
 <label id="document-label" for="document-number">Document number</label>
 <input id="document-number" maxlength="20" autocomplete="off" spellcheck="false">
 <div id="dob-wrap" hidden><label for="dob">Date of birth</label><input id="dob" type="date" autocomplete="bday"></div>
+<div id="rc-chip-wrap" hidden><label for="rc-chiptype">RC Chip Type</label><select id="rc-chiptype" style="width:100%;padding:13px;border:1px solid #dce3dc;border-radius:10px;font:inherit"><option value="1">Chip</option><option value="2">Non-Chip</option></select><p style="font-size:11px;margin:6px 0;color:#657168">Card design: New BG</p></div>
 <p style="font-size:11px;margin:8px 0;color:#657168">Enter details carefully. Your DL/RC details are kept in this browser session and sent to the secure server only after payment verification.</p>
 </div>
 <div id="amount" hidden></div>
@@ -55,6 +56,7 @@ if(serviceCode==="dl_download"||serviceCode==="rc_download"){
  $("document-number").required=true;
  $("dob-wrap").hidden=serviceCode!=="dl_download";
  $("dob").required=serviceCode==="dl_download";
+ $("rc-chip-wrap").hidden=serviceCode!=="rc_download";
 }
 $("service").textContent=serviceCode?"Service: "+serviceCode.replaceAll("_"," "):"Missing service code. Please return to the service page.";
 $("pay").disabled=!/^[a-zA-Z0-9_-]{2,80}$/.test(serviceCode);
@@ -72,7 +74,7 @@ $("checkout-form").addEventListener("submit",async event=>{
    dlrcPayload={dlno:$("document-number").value.trim().toUpperCase(),dob:day+"-"+month+"-"+year};
   }else if(serviceCode==="rc_download"){
    if(!$("document-number").value.trim())throw new Error("Enter vehicle registration number.");
-   dlrcPayload={rcno:$("document-number").value.trim().toUpperCase()};
+   dlrcPayload={rcno:$("document-number").value.trim().toUpperCase(),cardtype:"2",chiptype:$("rc-chiptype").value};
   }
   if(dlrcPayload)sessionStorage.setItem("slv_dlrc_"+requestKey,JSON.stringify(dlrcPayload));
   const {data,error}=await supabase.functions.invoke("slv-common-payments",{body:{
