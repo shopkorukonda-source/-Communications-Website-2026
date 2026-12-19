@@ -31,14 +31,66 @@ body{background:radial-gradient(ellipse at 8% 4%,#dff8f1 0,transparent 38%),radi
 .payment-card button:hover{filter:brightness(1.05)}
 #amount{color:#087e75}
 .portal-box{background:#e9f8f5;color:#087e75;border-color:#cdebe4}
+
+/* Premium checkout presentation aligned with the SLV website */
+body{min-height:100vh;background:radial-gradient(ellipse at 0% 0%,#d9f8f0 0,transparent 34%),radial-gradient(ellipse at 100% 5%,#eee7ff 0,transparent 35%),linear-gradient(145deg,#f5fcfa 0%,#fafaff 52%,#f3f7ff 100%);background-attachment:fixed;color:#18333c}
+.wrap{max-width:1040px;padding-top:22px}
+.top{padding:8px 0 22px;align-items:center}
+.brand{font-size:14px;letter-spacing:.16em;color:#183b43}
+.brand span{color:#0d9488}
+.portal-box{background:#e9f8f5;border-color:#cdebe4;color:#087e75;font-size:10px;font-weight:850;letter-spacing:.09em}
+.payment-card{max-width:590px;margin:22px auto 0;padding:clamp(22px,5vw,38px);background:rgba(255,255,255,.97);border:1px solid #e0ece9;border-radius:26px;box-shadow:0 22px 60px #1b515016,0 3px 10px #1b515008}
+.checkout-heading{display:flex;align-items:center;gap:16px}
+.checkout-symbol{flex:0 0 58px;width:58px;height:58px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(145deg,#0d9488,#397cc8);color:white;font-size:15px;font-weight:900;letter-spacing:.06em;box-shadow:0 9px 22px #0d94882b}
+.checkout-heading-copy{min-width:0}
+.payment-card .eyebrow{font-size:10px;letter-spacing:.17em;color:#0d9488;font-weight:900}
+.payment-card h1{margin:5px 0 4px;color:#18333c;font-size:clamp(23px,5vw,30px);line-height:1.18;letter-spacing:-.04em}
+.payment-card #service{margin:0;color:#71818a;font-size:13px;font-weight:650;text-transform:capitalize}
+.checkout-divider{height:1px;background:linear-gradient(90deg,#d9eee9,#e9e9f5,transparent);margin:24px 0 20px}
+.payment-card label{margin:16px 0 7px;color:#29434a;font-size:12px;font-weight:800;letter-spacing:.01em}
+.payment-card input,.payment-card select{min-height:49px;padding:13px 15px;border:1px solid #dce8e6;border-radius:12px;background:#fbfdfd;color:#1d343b;font-size:15px;transition:border-color .18s,box-shadow .18s,background .18s}
+.payment-card input::placeholder{color:#9aa8ad}
+.payment-card input:focus,.payment-card select:focus{outline:none;border-color:#0d9488;background:#fff;box-shadow:0 0 0 4px #0d948817}
+#dlrc-fields{margin-top:20px;padding:19px;background:linear-gradient(145deg,#f5fbfa,#f8f9ff);border:1px solid #e1eeeb;border-radius:17px}
+#dlrc-fields .section-title{margin:0 0 4px;color:#183f45;font-size:14px;font-weight:900}
+#dlrc-fields .section-help{margin:0 0 14px;color:#7a8b90;font-size:12px}
+#rc-chip-wrap{margin-top:14px}
+#rc-chip-wrap select{margin-top:2px}
+.payment-card button{min-height:52px;margin-top:22px;padding:15px 18px;border:0;border-radius:13px;background:linear-gradient(100deg,#0d9488 0%,#287fba 58%,#397cc8 100%);color:#fff;font-size:14px;font-weight:850;letter-spacing:.01em;box-shadow:0 10px 23px #168f962b;transition:transform .18s,filter .18s,box-shadow .18s}
+.payment-card button:hover{filter:brightness(1.05);transform:translateY(-1px);box-shadow:0 13px 26px #168f9633}
+.payment-card button:active{transform:translateY(0)}
+.payment-card button:disabled{opacity:.58;cursor:wait;transform:none}
+#status{min-height:20px;margin-top:12px;color:#a16a17;font-size:12px;font-weight:650}
+#amount{margin-top:17px;padding:13px 15px;border:1px solid #d8eee8;border-radius:12px;background:#effaf6;color:#087e75;font-size:21px;font-weight:900}
+.payment-card>p:last-child{margin:18px 0 0;padding-top:14px;border-top:1px solid #edf1f1;color:#89979b;font-size:10px;line-height:1.6}
+.footer{margin-top:27px;padding-top:17px;border-color:#e1ecea;color:#87969a}
+.footer a{color:#0d8179;font-weight:700}
+@media(max-width:640px){
+ .wrap{padding:14px 15px 34px}
+ .top{padding:5px 0 13px}
+ .brand{font-size:11px;letter-spacing:.12em}
+ .portal-box{font-size:9px;padding:8px 10px}
+ .payment-card{margin:14px auto 0;padding:22px 18px;border-radius:22px}
+ .checkout-symbol{flex-basis:50px;width:50px;height:50px;border-radius:15px;font-size:13px}
+ .checkout-heading{gap:12px}
+ .checkout-divider{margin:19px 0 16px}
+ #dlrc-fields{padding:15px}
+ .payment-card button{min-height:50px}
+}
 </style>
 </head>
 <body><main class="wrap">
 <header class="top"><a class="brand" href="../../">SLV <span>COMMUNICATIONS</span></a><div class="pill portal-box">SECURE CHECKOUT</div></header>
 <section class="payment-card">
-<div class="eyebrow">CASHFREE SECURE PAYMENT</div>
-<h1>Complete your payment</h1>
-<p id="service">Loading service details…</p>
+<div class="checkout-heading">
+ <div class="checkout-symbol">SLV</div>
+ <div class="checkout-heading-copy">
+  <div class="eyebrow">SECURE ONLINE CHECKOUT</div>
+  <h1>Complete your payment</h1>
+  <p id="service">Loading service details…</p>
+ </div>
+</div>
+<div class="checkout-divider"></div>
 <form id="checkout-form">
 <div id="customer-name-wrap"><label for="name">Customer name</label><input id="name" maxlength="100" autocomplete="name"></div>
 <label for="mobile">Mobile number</label><input id="mobile" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" autocomplete="tel" required>
