@@ -243,12 +243,16 @@ if(serviceCode==="dl_download"||serviceCode==="rc_download"){
 }
 $("service").textContent=serviceCode?"Service: "+serviceCode.replaceAll("_"," "):"Missing service code. Please return to the service page.";
 $("pay").disabled=!/^[a-zA-Z0-9_-]{2,80}$/.test(serviceCode);
+const checkoutRequestKey=crypto.randomUUID().replaceAll("-","");
+let checkoutStarted=false;
 $("checkout-form").addEventListener("submit",async event=>{
+ if(checkoutStarted)return;
+ checkoutStarted=true;
  event.preventDefault();
  const button=$("pay");button.disabled=true;$("status").textContent="Preparing your secure payment…";showOrderProgress("Getting your payment ready","Your details are being checked and your secure payment session is being prepared. Please keep this page open.");
  try{
   // One fresh idempotency key per checkout page; keep it stable for retries on this page only.
-  const requestKey=crypto.randomUUID().replaceAll("-","");
+  const requestKey=checkoutRequestKey;
   if(serviceCode==="dl_download"||serviceCode==="rc_download")sessionStorage.setItem("slv_dlrc_order_"+serviceCode,requestKey);
   let dlrcPayload=null;
   if(serviceCode==="dl_download"){
@@ -276,6 +280,7 @@ $("checkout-form").addEventListener("submit",async event=>{
   hideOrderProgress();
   $("status").textContent=error?.message||"Unable to start payment. Please contact SLV Communications.";
   button.disabled=false;
+  checkoutStarted=false;
  }
 });
 </script>
