@@ -41,6 +41,25 @@ body{min-height:100vh;background:#f5f8fb;color:var(--ink)}
 .actions{grid-column:1/-1;display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:2px 0 0}
 .pay-action{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:48px;padding:12px 17px;margin:0;border:0;border-radius:11px;background:linear-gradient(105deg,#079b36,#006b2c);color:#fff;text-decoration:none;font-size:12px;font-weight:850;letter-spacing:.02em;cursor:pointer;box-shadow:0 8px 20px #168f9624}
 .pay-action:disabled{opacity:.58;cursor:wait}
+.process-box{margin:16px 0 4px;padding:16px;border:1px solid #cfe8d7;border-radius:13px;background:#f5fcf7}
+.process-top{display:flex;align-items:center;gap:12px}
+.process-spinner{width:34px;height:34px;flex:0 0 34px;border:3px solid #d4eadb;border-top-color:#079b36;border-radius:50%;animation:slvspin .8s linear infinite}
+.process-title{font-size:13px;font-weight:850;color:#145c32}
+.process-sub{font-size:11px;color:#647b6b;margin-top:3px}
+.process-track{height:6px;margin:14px 0 12px;border-radius:99px;background:#dcefe2;overflow:hidden}
+.process-track span{display:block;width:38%;height:100%;border-radius:99px;background:linear-gradient(90deg,#079b36,#37c96b);animation:slvprogress 1.35s ease-in-out infinite}
+.process-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.process-step{font-size:10px;line-height:1.35;color:#87968b;text-align:center}
+.process-step.active{color:#087c34;font-weight:800}
+.process-step.done{color:#328553}
+.process-step i{display:block;width:8px;height:8px;margin:0 auto 6px;border-radius:50%;background:#cbd8ce}
+.process-step.active i{background:#079b36;box-shadow:0 0 0 4px #d9f3e1;animation:slvpulse 1.2s ease-in-out infinite}
+.process-step.done i{background:#079b36}
+@keyframes slvspin{to{transform:rotate(360deg)}}
+@keyframes slvprogress{0%{transform:translateX(-110%)}100%{transform:translateX(290%)}}
+@keyframes slvpulse{50%{box-shadow:0 0 0 7px #d9f3e1}}
+@media(prefers-reduced-motion:reduce){.process-spinner,.process-track span,.process-step.active i{animation:none}}
+
 .secondary{background:#fff;color:#086c31;box-shadow:none;border:1px solid #b8d9c3}
 .trust-note{grid-column:1/-1;display:flex;align-items:flex-start;gap:9px;margin:0 2px;color:#73848a;font-size:11px;line-height:1.6}
 .trust-note b{color:var(--teal);font-size:15px}
@@ -67,6 +86,11 @@ body{min-height:100vh;background:#f5f8fb;color:var(--ink)}
 <section class="panel" id="fulfilment" hidden>
  <div class="panel-heading"><div class="panel-icon">▣</div><div><h2 id="fulfilment-title">Your Document</h2><p>Your RC / Driving Licence PDF</p></div></div>
  <p id="fulfilment-message">Please wait. Do not close this page.</p>
+ <div class="process-box" id="process-box" hidden aria-live="polite">
+  <div class="process-top"><div class="process-spinner" id="process-spinner" aria-hidden="true"></div><div><div class="process-title" id="process-title">Preparing your document</div><div class="process-sub" id="process-sub">Please keep this page open.</div></div></div>
+  <div class="process-track"><span></span></div>
+  <div class="process-steps"><div class="process-step active" id="process-step-1"><i></i>Request sent</div><div class="process-step" id="process-step-2"><i></i>PDF received</div><div class="process-step" id="process-step-3"><i></i>Download ready</div></div>
+ </div>
  <div id="fulfilment-fields" hidden>
   <label id="fulfilment-number-label" for="fulfilment-number">Document number</label><input id="fulfilment-number" autocomplete="off">
   <div id="fulfilment-dob-wrap"><label for="fulfilment-dob">Date of birth</label><input id="fulfilment-dob" type="date"></div>
@@ -146,7 +170,10 @@ async function runFulfilment(payload){
  fulfilmentStarted=true;
  const button=$("fulfilment-submit");
  button.disabled=true;
- $("fulfilment-message").textContent="Sending your request to API Nice. Please wait…";
+ $("process-box").hidden=false;
+ $("process-title").textContent="Sending your document request";
+ $("process-sub").textContent="Securely contacting API Nice. Please keep this page open.";
+ $("fulfilment-message").textContent="Your payment is verified. We are requesting your PDF now.";
  try{
   const response=await fetch(supabaseUrl+"/functions/v1/dlrc-fulfillment",{
    method:"POST",
@@ -163,6 +190,10 @@ async function runFulfilment(payload){
    $("fulfilment-message").textContent=(result.error||"API Nice did not return the PDF.")+" Do not pay again. Contact SLV Communications with order ID "+orderId+".";
    return;
   }
+  $("process-title").textContent="PDF received — checking file";
+  $("process-sub").textContent="Checking that the returned document is a valid PDF.";
+  $("process-step-1").className="process-step done";
+  $("process-step-2").className="process-step active";
   const blob=await response.blob();
   if(blob.size<100||blob.type&&!blob.type.includes("pdf"))throw new Error("The returned file does not appear to be a valid PDF.");
   const url=URL.createObjectURL(blob);
@@ -170,9 +201,19 @@ async function runFulfilment(payload){
   a.href=url;a.download=currentServiceCode==="dl_download"?"Driving-Licence.pdf":"RC-Card.pdf";
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),30000);
+  $("process-step-2").className="process-step done";
+  $("process-step-3").className="process-step done";
+  $("process-spinner").style.display="none";
+  $("process-title").textContent="Download started successfully";
+  $("process-sub").textContent="Your PDF has been sent to your device.";
+  $("process-track").hidden=true;
   $("fulfilment-title").textContent="Document ready";
   $("fulfilment-message").textContent="Your PDF download has started. If it did not download, check your browser downloads. Do not submit this order again.";
  }catch(error){
+  $("process-spinner").style.display="none";
+  $("process-title").textContent="Request needs attention";
+  $("process-sub").textContent="Do not submit or pay again. Check the message below.";
+  $("process-track").hidden=true;
   $("fulfilment-title").textContent="Request status needs checking";
   $("fulfilment-message").textContent=(error?.message||"Could not confirm the provider response.")+" Do not pay again. Contact SLV Communications with order ID "+orderId+".";
  }finally{
