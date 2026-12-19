@@ -36,6 +36,8 @@
 .service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
 .service-card{display:flex;flex-direction:column;min-height:190px;padding:20px;border:1px solid #e2eaf6;border-top:4px solid var(--accent,#3985df);border-radius:19px;background:#fff;box-shadow:0 8px 22px #183d7810;transition:transform .2s,box-shadow .2s,border-color .2s}
 .service-card:hover{transform:translateY(-4px);box-shadow:0 14px 28px #183d7819}
+.rc-click-card{cursor:pointer}
+.rc-click-card:focus-visible{outline:3px solid #0870e8;outline-offset:4px}
 .service-head{display:flex;align-items:center;gap:13px}
 .service-icon{display:grid;place-items:center;flex:0 0 52px;height:52px;border-radius:15px;background:var(--tint,#eaf2ff);color:var(--accent,#0870e8);font-size:25px}
 .service-card h2{margin:0;color:#102d64;font-size:17px;font-weight:900;line-height:1.25}
@@ -83,7 +85,7 @@
 </div>
 </div>
 <section class="service-grid" id="serviceGrid" aria-label="ID card services">
-<article class="service-card" style="--accent:#0870e8;--tint:#eaf2ff" data-category="download" data-search="rc vehicle registration certificate download">
+<article class="service-card rc-click-card" style="--accent:#0870e8;--tint:#eaf2ff" data-category="download" data-search="rc vehicle registration certificate download" data-href="../payment/checkout/?service_code=rc_download" role="link" tabindex="0" aria-label="Open RC Download order form">
 <div class="service-head"><div class="service-icon">🚘</div><h2>RC Download</h2></div><p>Vehicle Registration Certificate download assistance.</p><div class="service-meta"><span class="service-tag">₹50</span><span class="service-kind">PDF Download</span><a class="service-tag" href="../payment/checkout/?service_code=rc_download" aria-label="Order RC Download for ₹50">Order Now</a></div>
 </article>
 <article class="service-card" style="--accent:#2caa53;--tint:#e9f8ed" data-category="download" data-search="driving licence dl download">
@@ -152,6 +154,17 @@
 (function(){
  const search=document.getElementById('serviceSearch');
  const cards=[...document.querySelectorAll('.service-card')];
+ const rcCard=document.querySelector('.rc-click-card');
+ if(rcCard){
+  const openRc=()=>{location.href=rcCard.dataset.href;};
+  rcCard.addEventListener('click',event=>{
+   if(event.target.closest('a,button'))return;
+   openRc();
+  });
+  rcCard.addEventListener('keydown',event=>{
+   if(event.key==='Enter'||event.key===' '){event.preventDefault();openRc();}
+  });
+ }
  const buttons=[...document.querySelectorAll('.filter')];
  const empty=document.getElementById('emptyState');
  let active='all';
