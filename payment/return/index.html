@@ -143,6 +143,7 @@ async function runFulfilment(payload){
   if(!response.ok||!type.includes("application/pdf")){
    let result={};
    try{result=await response.json();}catch(_){}
+   if(result.redirect_url){location.href=result.redirect_url;return;}
    const state=result.fulfillment_status||"failed";
    $("fulfilment-title").textContent=state==="uncertain"?"Request status needs checking":"Document could not be generated";
    $("fulfilment-message").textContent=(result.error||"API Nice did not return the PDF.")+" Do not pay again. Contact SLV Communications with order ID "+orderId+".";
