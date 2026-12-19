@@ -28,9 +28,9 @@
 <h1>Complete your payment</h1>
 <p id="service">Loading service details…</p>
 <form id="checkout-form">
-<label for="name">Customer name</label><input id="name" maxlength="100" autocomplete="name" required>
+<div id="customer-name-wrap"><label for="name">Customer name</label><input id="name" maxlength="100" autocomplete="name"></div>
 <label for="mobile">Mobile number</label><input id="mobile" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" autocomplete="tel" required>
-<label for="email">Email (optional)</label><input id="email" type="email" maxlength="150" autocomplete="email">
+<div id="customer-email-wrap"><label for="email">Email (optional)</label><input id="email" type="email" maxlength="150" autocomplete="email"></div>
 <div id="dlrc-fields" hidden>
 <p class="section-title" id="document-section-title">Document Details</p>
 <p class="section-help">Enter the details required to retrieve your document.</p>
@@ -40,7 +40,7 @@
 <div id="rc-chip-wrap" hidden>
 <label for="rc-chiptype">RC Card Type</label>
 <select id="rc-chiptype"><option value="1">Chip</option><option value="2">Non-Chip</option></select>
-<p class="design-note">Card Design: New BG</p>
+ 
 </div>
 <p style="font-size:11px;margin:12px 0 0;color:#657168">Your details are securely submitted for document processing after payment verification.</p>
 </div>
@@ -69,6 +69,11 @@ if(serviceCode==="dl_download"||serviceCode==="rc_download"){
  $("dob-wrap").hidden=serviceCode!=="dl_download";
  $("dob").required=serviceCode==="dl_download";
  $("rc-chip-wrap").hidden=serviceCode!=="rc_download";
+ if(serviceCode==="rc_download"){
+  $("customer-name-wrap").hidden=true;
+  $("customer-email-wrap").hidden=true;
+  $("name").required=false;
+ }
  $("document-section-title").textContent=serviceCode==="rc_download"?"RC Download Details":"Document Details";
 }
 $("service").textContent=serviceCode?"Service: "+serviceCode.replaceAll("_"," "):"Missing service code. Please return to the service page.";
