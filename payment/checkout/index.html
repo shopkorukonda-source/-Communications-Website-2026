@@ -63,8 +63,13 @@ $("checkout-form").addEventListener("submit",async event=>{
  const button=$("pay");button.disabled=true;$("status").textContent="Creating secure payment order…";
  try{
   const storageKey="slv_checkout_"+serviceCode+"_"+(referenceId||"general");
-  let requestKey=sessionStorage.getItem(storageKey);
-  if(!requestKey){requestKey=crypto.randomUUID().replaceAll("-","");sessionStorage.setItem(storageKey,requestKey);}
+  // Create a fresh idempotency key for each newly opened checkout page.
+  // Reusing a previous paid order's key causes a 409 and blocks a new purchase.
+  let requestKey=sessionStorage.getItem("slv_checkout_active_"+serviceCode);
+  if(!requestKey){
+   requestKey=crypto.randomUUID().replaceAll("-","");
+   sessionStorage.setItem("slv_checkout_active_"+serviceCode,requestKey);
+  }
   if(serviceCode==="dl_download"||serviceCode==="rc_download")sessionStorage.setItem("slv_dlrc_order_"+serviceCode,requestKey);
   let dlrcPayload=null;
   if(serviceCode==="dl_download"){
