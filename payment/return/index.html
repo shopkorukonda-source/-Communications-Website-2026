@@ -43,6 +43,7 @@
   <label id="fulfilment-number-label" for="fulfilment-number">Document number</label>
   <input id="fulfilment-number" style="width:100%;padding:12px;border:1px solid #dce3dc;border-radius:9px" autocomplete="off">
   <div id="fulfilment-dob-wrap"><label for="fulfilment-dob">Date of birth</label><input id="fulfilment-dob" type="date" style="width:100%;padding:12px;border:1px solid #dce3dc;border-radius:9px"></div>
+  <div id="fulfilment-chip-wrap" hidden><label for="fulfilment-chiptype">RC Chip Type</label><select id="fulfilment-chiptype" style="width:100%;padding:12px;border:1px solid #dce3dc;border-radius:9px"><option value="1">Chip</option><option value="2">Non-Chip</option></select><p style="font-size:11px;color:#657168">Card design: New BG</p></div>
   <button class="pay-action" id="fulfilment-submit" type="button">DOWNLOAD DOCUMENT</button>
  </div>
 </section>
@@ -83,6 +84,7 @@ async function check(){
     $("fulfilment-number-label").textContent=currentServiceCode==="dl_download"?"Driving Licence number":"Vehicle Registration number";
     $("fulfilment-number").placeholder=currentServiceCode==="dl_download"?"Enter DL number":"Enter vehicle number";
     $("fulfilment-dob-wrap").hidden=currentServiceCode!=="dl_download";
+    $("fulfilment-chip-wrap").hidden=currentServiceCode!=="rc_download";
     $("fulfilment-fields").hidden=false;
     const requestKey=sessionStorage.getItem("slv_dlrc_order_"+currentServiceCode);
     const saved=requestKey?sessionStorage.getItem("slv_dlrc_"+requestKey):null;
@@ -147,7 +149,7 @@ $("fulfilment-submit").addEventListener("click",()=>{
   const [y,m,d]=dob.split("-");
   runFulfilment({dlno:$("fulfilment-number").value.trim().toUpperCase(),dob:d+"-"+m+"-"+y});
  }else if(currentServiceCode==="rc_download"){
-  runFulfilment({rcno:$("fulfilment-number").value.trim().toUpperCase()});
+  runFulfilment({rcno:$("fulfilment-number").value.trim().toUpperCase(),cardtype:"2",chiptype:$("fulfilment-chiptype").value});
  }
 });
 $("retry").addEventListener("click",check);$("print-receipt").addEventListener("click",()=>window.print());check();
