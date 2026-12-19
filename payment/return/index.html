@@ -185,6 +185,11 @@ async function runFulfilment(payload){
    let result={};
    try{result=await response.json();}catch(_){}
    if(result.redirect_url){location.href=result.redirect_url;return;}
+   $("process-spinner").style.display="none";
+   $("process-track").hidden=true;
+   $("process-title").textContent="Document request failed";
+   $("process-sub").textContent="The provider returned an error. Please read the message below.";
+   $("process-step-1").className="process-step done";
    const state=result.fulfillment_status||"failed";
    $("fulfilment-title").textContent=state==="uncertain"?"Request status needs checking":"Document could not be generated";
    $("fulfilment-message").textContent=(result.error||"API Nice did not return the PDF.")+" Do not pay again. Contact SLV Communications with order ID "+orderId+".";
@@ -211,6 +216,7 @@ async function runFulfilment(payload){
   $("fulfilment-message").textContent="Your PDF download has started. If it did not download, check your browser downloads. Do not submit this order again.";
  }catch(error){
   $("process-spinner").style.display="none";
+  $("process-track").hidden=true;
   $("process-title").textContent="Request needs attention";
   $("process-sub").textContent="Do not submit or pay again. Check the message below.";
   $("process-track").hidden=true;
