@@ -36,6 +36,16 @@
  <div class="receipt-row"><span>Amount Paid</span><strong id="r-amount"></strong></div>
  <p style="font-size:11px;text-align:center">This confirms payment received by SLV Communications. Service fulfilment is subject to the applicable service terms.</p>
 </section>
+<section class="receipt" id="fulfilment" hidden>
+ <h2 id="fulfilment-title">Preparing your document</h2>
+ <p id="fulfilment-message">Please wait. Do not close this page.</p>
+ <div id="fulfilment-fields" hidden>
+  <label id="fulfilment-number-label" for="fulfilment-number">Document number</label>
+  <input id="fulfilment-number" style="width:100%;padding:12px;border:1px solid #dce3dc;border-radius:9px" autocomplete="off">
+  <div id="fulfilment-dob-wrap"><label for="fulfilment-dob">Date of birth</label><input id="fulfilment-dob" type="date" style="width:100%;padding:12px;border:1px solid #dce3dc;border-radius:9px"></div>
+  <button class="pay-action" id="fulfilment-submit" type="button">DOWNLOAD DOCUMENT</button>
+ </div>
+</section>
 <button class="pay-action" id="retry" hidden>CHECK PAYMENT AGAIN</button>
 <button class="pay-action" id="print-receipt" hidden>PRINT / SAVE RECEIPT</button>
 <p style="font-size:12px">A receipt is generated only after Cashfree confirms payment with SLV's server.</p>
@@ -45,6 +55,10 @@
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2.57.0";
 const db=createClient("https://fvjtbefsuzhrjimpmdop.supabase.co","sb_publishable_ntLQ0BhfjcRnkxjt6xmRAQ_tBl5LtGD");
 const orderId=new URLSearchParams(location.search).get("order_id");
+const supabaseUrl="https://fvjtbefsuzhrjimpmdop.supabase.co";
+const publicKey="sb_publishable_ntLQ0BhfjcRnkxjt6xmRAQ_tBl5LtGD";
+let currentServiceCode="";
+let fulfilmentStarted=false;
 const $=id=>document.getElementById(id);$("order-ref").textContent=orderId||"No order reference found";
 function statusView(heading,message,mark){$("heading").textContent=heading;$("message").textContent=message;$("mark").textContent=mark;}
 async function check(){
@@ -62,6 +76,23 @@ async function check(){
    $("r-method").textContent=r.payment_method||"Not supplied";
    $("r-amount").textContent=new Intl.NumberFormat("en-IN",{style:"currency",currency:r.currency||"INR"}).format(Number(r.amount||0));
    $("receipt").hidden=false;$("print-receipt").hidden=false;
+   currentServiceCode=r.service_code||"";
+   if(currentServiceCode==="dl_download"||currentServiceCode==="rc_download"){
+    $("fulfilment").hidden=false;
+    $("fulfilment-title").textContent=currentServiceCode==="dl_download"?"Driving Licence PDF":"RC PDF";
+    $("fulfilment-number-label").textContent=currentServiceCode==="dl_download"?"Driving Licence number":"Vehicle Registration number";
+    $("fulfilment-number").placeholder=currentServiceCode==="dl_download"?"Enter DL number":"Enter vehicle number";
+    $("fulfilment-dob-wrap").hidden=currentServiceCode!=="dl_download";
+    $("fulfilment-fields").hidden=false;
+    const requestKey=sessionStorage.getItem("slv_dlrc_order_"+currentServiceCode);
+    const saved=requestKey?sessionStorage.getItem("slv_dlrc_"+requestKey):null;
+    if(saved){
+     try{const payload=JSON.parse(saved);$("fulfilment-number").value=payload.dlno||payload.rcno||"";
+      if(payload.dob){const [d,m,y]=payload.dob.split("-");$("fulfilment-dob").value=y+"-"+m+"-"+d;}
+      runFulfilment(payload);
+     }catch(_){$("fulfilment-message").textContent="Please re-enter your document details below.";}
+    }else{$("fulfilment-message").textContent="Payment verified. Enter the document details below to download your PDF.";}
+   }
   }else if(data?.status==="pending"){
    statusView("Payment pending","Cashfree has not confirmed this payment yet. Wait a moment and check again.","…");$("retry").hidden=false;
   }else if(data?.status==="failed"){
