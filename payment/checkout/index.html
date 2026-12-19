@@ -279,8 +279,9 @@ $("checkout-form").addEventListener("submit",async event=>{
  }catch(error){
   hideOrderProgress();
   $("status").textContent=error?.message||"Unable to start payment. Please contact SLV Communications.";
-  button.disabled=false;
-  checkoutStarted=false;
+  button.disabled=true;
+  button.textContent="Please retry in a new checkout";
+  checkoutStarted=true;
  }
 });
 </script>
