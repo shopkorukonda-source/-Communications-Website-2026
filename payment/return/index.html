@@ -102,5 +102,53 @@ async function check(){
   }
  }catch(e){statusView("Unable to verify payment",e?.message||"Please try again later.","!");$("retry").hidden=false;}
 }
+
+async function runFulfilment(payload){
+ if(fulfilmentStarted)return;
+ fulfilmentStarted=true;
+ const button=$("fulfilment-submit");
+ button.disabled=true;
+ $("fulfilment-message").textContent="Sending your request to API Nice. Please wait…";
+ try{
+  const response=await fetch(supabaseUrl+"/functions/v1/dlrc-fulfillment",{
+   method:"POST",
+   headers:{"Content-Type":"application/json","apikey":publicKey},
+   body:JSON.stringify({order_id:orderId,...payload})
+  });
+  const type=response.headers.get("content-type")||"";
+  if(!response.ok||!type.includes("application/pdf")){
+   let result={};
+   try{result=await response.json();}catch(_){}
+   const state=result.fulfillment_status||"failed";
+   $("fulfilment-title").textContent=state==="uncertain"?"Request status needs checking":"Document could not be generated";
+   $("fulfilment-message").textContent=(result.error||"API Nice did not return the PDF.")+" Do not pay again. Contact SLV Communications with order ID "+orderId+".";
+   return;
+  }
+  const blob=await response.blob();
+  if(blob.size<100||blob.type&&!blob.type.includes("pdf"))throw new Error("The returned file does not appear to be a valid PDF.");
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download=currentServiceCode==="dl_download"?"Driving-Licence.pdf":"RC-Card.pdf";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+  $("fulfilment-title").textContent="Document ready";
+  $("fulfilment-message").textContent="Your PDF download has started. If it did not download, check your browser downloads. Do not submit this order again.";
+ }catch(error){
+  $("fulfilment-title").textContent="Request status needs checking";
+  $("fulfilment-message").textContent=(error?.message||"Could not confirm the provider response.")+" Do not pay again. Contact SLV Communications with order ID "+orderId+".";
+ }finally{
+  button.disabled=true;
+ }
+}
+$("fulfilment-submit").addEventListener("click",()=>{
+ if(currentServiceCode==="dl_download"){
+  const dob=$("fulfilment-dob").value;
+  if(!dob){$("fulfilment-message").textContent="Enter your date of birth.";return;}
+  const [y,m,d]=dob.split("-");
+  runFulfilment({dlno:$("fulfilment-number").value.trim().toUpperCase(),dob:d+"-"+m+"-"+y});
+ }else if(currentServiceCode==="rc_download"){
+  runFulfilment({rcno:$("fulfilment-number").value.trim().toUpperCase()});
+ }
+});
 $("retry").addEventListener("click",check);$("print-receipt").addEventListener("click",()=>window.print());check();
 </script></body></html>
