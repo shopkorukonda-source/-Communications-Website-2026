@@ -108,7 +108,17 @@ async function check(){
     }else{$("fulfilment-message").textContent="Payment verified. Enter the document details below to download your PDF.";}
    }
   }else if(data?.status==="pending"){
-   statusView("Payment pending","Cashfree has not confirmed this payment yet. Wait a moment and check again.","…");$("retry").hidden=false;
+   const gatewayState=String(data.gateway_order_status||"UNKNOWN").toUpperCase();
+   const attempts=Array.isArray(data.payment_attempt_statuses)?data.payment_attempt_statuses.map(x=>String(x||"").toUpperCase()).filter(Boolean):[];
+   let pendingMessage="Cashfree has not confirmed this payment yet. Do not make another payment while this order is being checked.";
+   if(gatewayState==="ACTIVE"&&attempts.length===0){
+    pendingMessage="No payment attempt has been recorded for this order. If you returned from the Cashfree page without paying, no successful payment is recorded. You can check again or return to SLV home.";
+   }else if(attempts.length){
+    pendingMessage="Cashfree order status: "+gatewayState+". Payment attempt status: "+attempts.join(", ")+". If money was debited, do not pay again; check again or contact SLV Communications with your order ID.";
+   }else{
+    pendingMessage="Cashfree order status: "+gatewayState+". Payment is not confirmed yet. Do not pay again if money was debited; check again or contact SLV Communications.";
+   }
+   statusView("Payment not confirmed",pendingMessage,"…");$("retry").hidden=false;
   }else if(data?.status==="failed"){
    statusView("Payment not completed","The payment was not completed. Please contact SLV Communications if money was debited.","×");
   }else{
