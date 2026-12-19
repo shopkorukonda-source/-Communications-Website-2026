@@ -267,7 +267,7 @@ $("checkout-form").addEventListener("submit",async event=>{
   const {data,error}=await supabase.functions.invoke("slv-common-payments",{body:{
    action:"create_order",service_code:serviceCode,customer_name:$("name").value.trim(),
    customer_mobile:$("mobile").value.trim(),customer_email:$("email").value.trim(),
-   reference_type:referenceType,reference_id:referenceId,idempotency_key:requestKey
+   reference_type:dlrcPayload?serviceCode:referenceType,reference_id:dlrcPayload?(dlrcPayload.rcno||dlrcPayload.dlno):referenceId,idempotency_key:requestKey
   }});
   if(error)throw error;
   if(!data?.success||!data.payment_session_id)throw new Error(data?.error||"Payment session could not be created.");
