@@ -1,10 +1,72 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5fcfa"><title>Refund Status | SLV Communications</title><link rel="stylesheet" href="../portal.css">
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f8fb">
+<title>Refund Tracking | SLV Communications</title>
+<link rel="stylesheet" href="../portal.css">
 <style>
-body{background:linear-gradient(135deg,#f5fcfa,#f8f7ff);color:#18333c}.refund-card{max-width:720px;margin:34px auto;padding:26px 22px;background:#fff;border:1px solid #e2eeeb;border-radius:22px;box-shadow:0 14px 38px #1b515012}.refund-card h1{margin:5px 0 8px}.refund-card p{color:#657168;line-height:1.6}.refund-card label{display:block;margin:16px 0 6px;font-weight:750;font-size:13px}.refund-card input{width:100%;padding:14px;border:1px solid #dce8e6;border-radius:11px;font:inherit}.refund-card button{width:100%;padding:14px;margin-top:18px;border:0;border-radius:12px;background:linear-gradient(100deg,#0d9488,#397cc8);color:white;font-weight:800;font-size:15px}.refund-item{margin-top:18px;padding:18px;border:1px solid #e2eeeb;border-radius:14px;background:#fbfdfd}.refund-row{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid #edf0ed;font-size:13px}.refund-row span{color:#68756d}.refund-row strong{text-align:right;overflow-wrap:anywhere}.status{font-weight:850;color:#087e75}.small{font-size:11px!important}
-</style></head><body><main class="wrap"><header class="top"><a class="brand" href="../">SLV <span>COMMUNICATIONS</span></a><div class="pill">REFUND STATUS</div></header>
-<section class="refund-card"><h1>Check your refund status</h1><p>Enter the RC vehicle number or Driving Licence number and the mobile number used during payment. The status is checked against Cashfree.</p>
-<form id="lookup"><label for="doc">Vehicle Registration / Driving Licence Number</label><input id="doc" required maxlength="20" autocomplete="off" placeholder="Enter RC or DL number"><label for="mobile">Registered mobile number</label><input id="mobile" required maxlength="10" inputmode="numeric" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number"><button id="submit" type="submit">CHECK REFUND STATUS</button></form><p id="message" role="status" aria-live="polite"></p><div id="results"></div><p class="small">Refund is shown as initiated only after Cashfree confirms creation. Bank credit usually takes 5–7 working days after initiation; actual timing may vary by bank and payment method.</p><a href="../">← Back to SLV home</a></section><footer class="footer">SLV Communications · Secure refund status</footer></main>
+:root{--navy:#102d4b;--green:#078b38;--ink:#142e43;--muted:#687985;--line:#e1e9ee}
+*{box-sizing:border-box}
+body{min-height:100vh;background:#f5f8fb;color:var(--ink)}
+.wrap{max-width:1040px;padding:18px 20px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:10px 2px 17px;border-bottom:3px solid #13b94b;margin-bottom:28px}
+.brand{font-size:15px;font-weight:900;letter-spacing:.1em;color:var(--navy)}.brand span{color:var(--green)}
+.pill{background:#edf8f0;border:1px solid #d2ebd9;color:#087333;font-weight:800;letter-spacing:.06em}
+.refund-layout{max-width:900px;margin:0 auto;display:grid;grid-template-columns:.9fr 1.1fr;gap:20px;align-items:stretch}
+.intro{padding:30px 26px;border-radius:18px;background:linear-gradient(145deg,#0d2e4e,#164665);color:#fff;display:flex;flex-direction:column;justify-content:space-between;min-height:360px;overflow:hidden;position:relative}
+.intro:after{content:"";position:absolute;width:260px;height:260px;border:1px solid #36c77855;border-radius:50%;right:-130px;bottom:-120px;box-shadow:0 0 0 28px #36c77810,0 0 0 58px #36c77808}
+.iconbox{width:52px;height:52px;border-radius:14px;background:#ffffff18;border:1px solid #ffffff30;display:grid;place-items:center;font-size:25px}
+.intro h1{font-size:clamp(27px,4vw,36px);line-height:1.12;letter-spacing:-.04em;margin:22px 0 12px;color:#fff}
+.intro p{font-size:14px;line-height:1.7;color:#d4e2eb;margin:0}
+.intro-note{margin-top:30px;padding-top:17px;border-top:1px solid #ffffff30;font-size:12px;line-height:1.6;color:#d6e7ed;position:relative;z-index:1}
+.lookup-card{padding:28px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 8px 28px #102d4b0b}
+.card-title{display:flex;align-items:center;gap:11px;margin-bottom:8px}
+.card-title .mini{width:40px;height:40px;border-radius:11px;background:#eaf7ee;color:var(--green);display:grid;place-items:center;font-size:20px;font-weight:900}
+.card-title h2{font-size:19px;letter-spacing:-.02em;margin:0;color:var(--navy)}
+.lookup-card>p{font-size:13px;line-height:1.6;color:var(--muted);margin:0 0 18px}
+.lookup-card label{display:block;margin:15px 0 7px;font-size:12px;font-weight:800;color:#29445a}
+.lookup-card input{width:100%;min-height:49px;padding:12px 14px;border:1px solid #d9e3e9;border-radius:10px;background:#fbfcfd;color:var(--ink);font:inherit;font-size:14px}
+.lookup-card input:focus{outline:3px solid #d7f0df;border-color:#159647}
+.lookup-card button{width:100%;min-height:49px;padding:12px 16px;margin-top:20px;border:0;border-radius:10px;background:linear-gradient(100deg,#078b38,#08713b);color:#fff;font-size:13px;font-weight:850;letter-spacing:.02em;cursor:pointer;box-shadow:0 5px 14px #078b3822}
+.lookup-card button:disabled{opacity:.6;cursor:wait}
+#message{margin:14px 0 0;padding:0;font-size:13px;line-height:1.6;color:#566b79}
+.refund-item{margin-top:16px;padding:17px;border:1px solid #dfe9e5;border-radius:13px;background:#f9fcfa}
+.refund-item h3{margin:0 0 10px;font-size:16px;color:var(--navy)}
+.refund-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e8efeb;font-size:12px}
+.refund-row:last-child{border-bottom:0}.refund-row span{color:var(--muted)}.refund-row strong{text-align:right;max-width:58%;overflow-wrap:anywhere;color:#263f50}
+.small{font-size:11px!important;color:#7a8992!important;line-height:1.6;margin:20px 0 12px!important}
+.home-link{display:inline-flex;margin-top:5px;color:#087b38;font-size:13px;font-weight:800;text-decoration:none}
+.footer{margin-top:24px;border-color:#e0e8ed;color:#84919a}
+@media(max-width:720px){.wrap{padding:12px 12px 32px}.top{margin-bottom:17px;padding:7px 2px 13px}.refund-layout{grid-template-columns:1fr;gap:13px}.intro{min-height:0;padding:20px 19px;border-radius:15px}.intro .iconbox{width:43px;height:43px;font-size:21px}.intro h1{font-size:25px;margin:13px 0 7px}.intro p{font-size:13px}.intro-note{margin-top:14px;padding-top:11px}.lookup-card{padding:20px 17px;border-radius:15px}.card-title h2{font-size:18px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><a class="brand" href="../">SLV <span>COMMUNICATIONS</span></a><div class="pill">REFUND TRACKING</div></header>
+<div class="refund-layout">
+<section class="intro">
+ <div><div class="iconbox">↻</div><h1>Refund Status</h1><p>Track your RC or Driving Licence service refund securely. We verify the latest refund status directly with Cashfree.</p></div>
+ <div class="intro-note">Use the same document number and mobile number entered during your original payment.</div>
+</section>
+<section class="lookup-card">
+ <div class="card-title"><div class="mini">✓</div><h2>Find your refund</h2></div>
+ <p>Enter your document details below to check the current status.</p>
+ <form id="lookup">
+  <label for="doc">Vehicle Registration / Driving Licence Number</label>
+  <input id="doc" required maxlength="20" autocomplete="off" placeholder="e.g. AP00AB1234">
+  <label for="mobile">Registered mobile number</label>
+  <input id="mobile" required maxlength="10" inputmode="numeric" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number">
+  <button id="submit" type="submit">CHECK REFUND STATUS</button>
+ </form>
+ <p id="message" role="status" aria-live="polite"></p>
+ <div id="results"></div>
+ <p class="small">Refund is shown as initiated only after Cashfree confirms creation. Bank credit usually takes 5–7 working days after initiation; actual timing may vary by bank and payment method.</p>
+ <a class="home-link" href="../">← Back to SLV home</a>
+</section>
+</div>
+<footer class="footer">SLV Communications · Secure refund tracking</footer>
+</main>
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2.57.0";
 const db=createClient("https://fvjtbefsuzhrjimpmdop.supabase.co","sb_publishable_ntLQ0BhfjcRnkxjt6xmRAQ_tBl5LtGD");
@@ -20,3 +82,4 @@ const statusLabel=r.status==="success"?"Refund completed":r.status==="pending"?"
 card.append(row("Current Cashfree status",statusLabel),row("Refund amount","₹"+Number(r.refund_amount).toFixed(2)),row("SLV refund ID",r.refund_id),row("Cashfree refund ID",r.cashfree_refund_id),row("Initiated date",fmt(r.initiated_at)),row("Expected credit by",r.expected_credit_by?fmt(r.expected_credit_by):"Not available"),row("Bank reference / ARN",r.bank_reference),row("Last update",r.status_description));$("results").append(card)}
 }catch(err){$("message").textContent="Unable to check status. Please try again later."}finally{btn.disabled=false}});
 </script></body></html>
+</body></html>
