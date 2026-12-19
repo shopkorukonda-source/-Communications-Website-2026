@@ -36,8 +36,8 @@
 .service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
 .service-card{display:flex;flex-direction:column;min-height:190px;padding:20px;border:1px solid #e2eaf6;border-top:4px solid var(--accent,#3985df);border-radius:19px;background:#fff;box-shadow:0 8px 22px #183d7810;transition:transform .2s,box-shadow .2s,border-color .2s}
 .service-card:hover{transform:translateY(-4px);box-shadow:0 14px 28px #183d7819}
-.rc-click-card{cursor:pointer}
-.rc-click-card:focus-visible{outline:3px solid #0870e8;outline-offset:4px}
+.rc-click-card,.service-card-clickable{cursor:pointer}
+.rc-click-card:focus-visible,.service-card-clickable:focus-visible{outline:3px solid #0870e8;outline-offset:4px}
 .service-head{display:flex;align-items:center;gap:13px}
 .service-icon{display:grid;place-items:center;flex:0 0 52px;height:52px;border-radius:15px;background:var(--tint,#eaf2ff);color:var(--accent,#0870e8);font-size:25px}
 .service-card h2{margin:0;color:#102d64;font-size:17px;font-weight:900;line-height:1.25}
@@ -154,17 +154,24 @@
 (function(){
  const search=document.getElementById('serviceSearch');
  const cards=[...document.querySelectorAll('.service-card')];
- const rcCard=document.querySelector('.rc-click-card');
- if(rcCard){
-  const openRc=()=>{location.href=rcCard.dataset.href;};
-  rcCard.addEventListener('click',event=>{
+ cards.forEach(card=>{
+  if(card.classList.contains('rc-click-card'))return;
+  const action=card.querySelector('a[href]');
+  if(!action)return;
+  card.classList.add('service-card-clickable');
+  card.setAttribute('role','link');
+  card.setAttribute('tabindex','0');
+  card.addEventListener('click',event=>{
    if(event.target.closest('a,button'))return;
-   openRc();
+   location.href=action.href;
   });
-  rcCard.addEventListener('keydown',event=>{
-   if(event.key==='Enter'||event.key===' '){event.preventDefault();openRc();}
+  card.addEventListener('keydown',event=>{
+   if(event.key==='Enter'||event.key===' '){
+    event.preventDefault();
+    location.href=action.href;
+   }
   });
- }
+ });
  const buttons=[...document.querySelectorAll('.filter')];
  const empty=document.getElementById('emptyState');
  let active='all';
