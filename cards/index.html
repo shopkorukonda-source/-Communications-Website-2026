@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#006b65">
 <title>ID Cards & Online Tools | SLV Communications</title>
 <meta name="description" content="ID card services and useful online PDF, photo, QR and business tools from SLV Communications.">
 <link rel="stylesheet" href="../portal.css">
@@ -54,6 +54,100 @@
 @media(max-width:900px){.cards-wrap{padding:0 4% 28px}.service-grid{gap:12px}}
 @media(max-width:650px){.cards-wrap{padding:0 15px 24px}.cards-header{height:auto;min-height:72px;flex-wrap:wrap;gap:8px;padding:9px 0 12px}.cards-brand{min-width:0;flex:1}.cards-brand img{width:75px;height:48px}.cards-brand span{padding-left:9px}.cards-brand b{font-size:17px}.cards-brand small{font-size:9px}.cards-login{padding:11px 13px;font-size:12px}.cards-nav{order:3;width:100%;justify-content:space-between;gap:2px;border-top:1px solid #edf1f7;padding-top:7px}.cards-nav a{padding:8px 9px;font-size:11px}.cards-hero{margin:0 -15px 23px;padding:31px 20px 35px}.cards-hero h1{font-size:clamp(34px,9vw,46px)}.cards-hero p{font-size:14px}.service-tools{gap:10px}.search{max-width:none;width:100%}.filters{width:100%}.filter{font-size:11px;padding:9px 12px}.service-grid{grid-template-columns:1fr;gap:12px}.service-card{min-height:unset;padding:17px}.cards-footer{margin-top:24px}}
 @media(prefers-reduced-motion:reduce){.service-card{transition:none}}
+
+/* SLV Signature Service Hub — original teal, white and gold layout */
+:root{color-scheme:light}
+.cards-page{background:#eff9fb;color:#082f39}
+.cards-wrap{width:min(1480px,100%);padding:0 3.5% 36px}
+.modern-header{height:88px;margin:0 -3.75%;padding:0 4%;background:linear-gradient(105deg,#004b4c,#007b73 62%,#004b4c);border-bottom:3px solid #d5aa42;box-shadow:0 7px 22px #004e4a22}
+.modern-brand img{filter:brightness(0) invert(1)}
+.modern-brand span b,.modern-brand span small{color:#fff}
+.modern-nav{color:#fff}
+.modern-nav a{color:#fff;border-radius:22px}
+.modern-nav a:hover,.modern-nav a.active{background:linear-gradient(120deg,#0bb6a7,#007b73);color:#fff}
+.modern-login{background:#e6b947;color:#143b3a;border-radius:24px}
+.cards-hero{display:grid;grid-template-columns:minmax(240px,.85fr) minmax(0,1.5fr);align-items:center;gap:26px;min-height:250px;margin:0 -3.75% 0;padding:34px 6.5%;background:radial-gradient(ellipse at 18% 55%,#0b9b8d 0,transparent 28%),linear-gradient(115deg,#004c4d 0%,#006d68 58%,#004c4d 100%);border-bottom:5px solid #d8ae48}
+.cards-hero:after{bottom:-90px;height:130px;background:#eff9fb}
+.hero-content{max-width:760px;margin:0;text-align:left}
+.hero-kicker{color:#f6d477;font-size:11px;letter-spacing:.12em}
+.hero-kicker:before{background:#f6c64d}
+.cards-hero h1{margin:13px 0;color:#fff;font-size:clamp(32px,4.7vw,56px)}
+.cards-hero h1 em{color:#f6c64d}
+.cards-hero p{max-width:680px;margin:0;color:#e0f4f2;font-size:15px}
+.hero-art{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-height:185px;isolation:isolate}
+.art-ring{position:absolute;width:270px;height:130px;border:3px solid #eac04e;border-radius:50%;transform:rotate(-12deg);box-shadow:0 0 20px #f6d47755;z-index:-1}
+.art-card{position:absolute;display:flex;flex-direction:column;justify-content:space-between;width:145px;height:92px;padding:13px;border:2px solid #d8e9f3;border-radius:12px;background:linear-gradient(145deg,#fff,#e7f5ff);color:#087b75;font-size:12px;font-weight:900;box-shadow:0 12px 25px #002b2c55}
+.art-card b{font-size:23px;color:#143d54}
+.art-a{transform:translate(-62px,-25px) rotate(-10deg)}
+.art-b{transform:translate(62px,-27px) rotate(9deg);background:linear-gradient(145deg,#fff,#eeeaff)}
+.art-c{transform:translate(4px,43px) rotate(-2deg);background:linear-gradient(145deg,#fff,#e5fbf6)}
+.trust-strip{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:17px 0 24px;padding:15px 8px;border:1px solid #d8eeec;border-radius:20px;background:#fff;box-shadow:0 8px 22px #075c5a12}
+.trust-strip span{display:flex;align-items:center;justify-content:center;gap:10px;padding:7px 10px;color:#087d73;font-size:18px;border-right:1px solid #d7e8e8}
+.trust-strip span:last-child{border:0}
+.trust-strip b{color:#183b45;font-size:12px}
+.service-tools{gap:12px;margin:0 0 20px}
+.search{max-width:470px;border:1px solid #cfe4e3;border-radius:999px;padding:14px 20px;box-shadow:0 3px 10px #075c5a0b}
+.search:focus{border-color:#079b90;box-shadow:0 0 0 3px #079b901b}
+.filters{gap:9px}
+.filter{border:1px solid #d6e8e7;color:#28545a;padding:11px 18px;box-shadow:0 3px 8px #075c5a0a}
+.filter.active{background:linear-gradient(110deg,#08a99b,#006d65);border-color:#007d73}
+.service-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.service-card{min-height:180px;padding:18px;border:1px solid #dcebea;border-top:3px solid var(--accent,#078e83);border-radius:22px;box-shadow:0 9px 22px #075c5a12;transition:transform .2s,box-shadow .2s}
+.service-card:hover{transform:translateY(-3px);box-shadow:0 15px 28px #075c5a1c}
+.service-icon{flex-basis:58px;height:58px;border-radius:18px;font-size:27px}
+.service-card h2{color:#103744;font-size:17px}
+.service-card p{color:#60777d;font-size:13px;line-height:1.5}
+.service-tag{border-radius:999px;font-size:10px;letter-spacing:0}
+.service-meta .service-tag:last-child{background:linear-gradient(110deg,#08a99b,#006d65);color:#fff;padding:9px 13px;text-decoration:none}
+.notice{border-color:#dcebea;border-left-color:#d8ae48;border-radius:16px}
+.notice strong{color:#075f59}
+.cards-footer{border-color:#d4e8e6}
+.cards-footer a{color:#087d73}
+@media(max-width:900px){.cards-wrap{padding:0 3% 28px}.cards-hero{padding-left:5%;padding-right:5%}.service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.trust-strip b{font-size:11px}}
+@media(max-width:650px){
+ .cards-wrap{padding:0 13px 24px}
+ .modern-header{height:auto;min-height:70px;margin:0 -13px;padding:8px 15px;gap:8px}
+ .modern-brand img{width:72px;height:48px}
+ .modern-brand span b{font-size:16px}
+ .modern-brand span small{font-size:9px}
+ .modern-nav{gap:1px;font-size:10px}
+ .modern-nav a{padding:8px 7px}
+ .modern-login{padding:9px 10px;font-size:10px}
+ .cards-hero{grid-template-columns:1fr;gap:0;min-height:unset;margin:0 -13px;padding:25px 20px 31px;text-align:center}
+ .hero-art{min-height:150px;order:0}
+ .art-card{width:120px;height:76px;font-size:10px;padding:10px}
+ .art-card b{font-size:18px}
+ .art-ring{width:220px;height:105px}
+ .art-a{transform:translate(-48px,-17px) rotate(-10deg)}
+ .art-b{transform:translate(48px,-17px) rotate(9deg)}
+ .art-c{transform:translate(0,35px)}
+ .hero-content{text-align:center}
+ .hero-kicker{font-size:9px}
+ .cards-hero h1{font-size:clamp(31px,8.5vw,42px);margin:10px 0}
+ .cards-hero p{font-size:13px}
+ .trust-strip{grid-template-columns:repeat(2,1fr);margin:15px 0 18px;padding:8px}
+ .trust-strip span{justify-content:flex-start;padding:9px 7px;border-right:0;font-size:16px}
+ .trust-strip span:nth-child(odd){border-right:1px solid #d7e8e8}
+ .trust-strip b{font-size:10px}
+ .service-tools{gap:10px}
+ .search{max-width:none;width:100%;border-radius:14px}
+ .filters{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .filter{padding:9px 5px;font-size:10px}
+ .service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .service-card{min-height:190px;padding:12px;border-radius:17px}
+ .service-head{align-items:flex-start;gap:9px;flex-direction:column}
+ .service-icon{flex-basis:43px;width:43px;height:43px;border-radius:13px;font-size:22px}
+ .service-card h2{font-size:13px;line-height:1.25}
+ .service-card p{margin:8px 0 10px;font-size:11px;line-height:1.42}
+ .service-meta{align-items:flex-start;flex-direction:column;gap:7px}
+ .service-tag{padding:6px 8px;font-size:9px}
+ .service-kind{font-size:9px}
+ .service-meta .service-tag:last-child{padding:7px 9px}
+ .notice{font-size:11px;padding:13px}
+ .cards-footer{margin-top:20px}
+}
+@media(max-width:370px){.service-grid{grid-template-columns:1fr}.service-head{flex-direction:row;align-items:center}}
+
 </style>
 </head>
 <body class="cards-page">
@@ -69,17 +163,14 @@
   <a class="modern-login" href="../shop/"><span>♙</span> Shop Login</a>
 </header>
 <section class="cards-hero">
-<div class="hero-content">
-<div class="hero-kicker">SLV COMMUNICATIONS · ID CARDS & ONLINE TOOLS</div>
-<h1>ID Cards &amp; <em>Online Tools</em></h1>
-<p>ID card assistance, PDF utilities, photo tools, QR creation and business utilities in one place.</p>
-</div>
+<div class="hero-art" aria-hidden="true"><div class="art-card art-a">AADHAAR<br><b>INDIA</b></div><div class="art-card art-b">PAN<br><b>DL</b></div><div class="art-card art-c">RC<br><b>🚘</b></div><span class="art-ring"></span></div><div class="hero-content"><div class="hero-kicker">SLV COMMUNICATIONS · DIGITAL SERVICE CENTRE</div><h1>ID Cards &amp; <em>Online Tools</em></h1><p>ID card assistance, downloads, printing, photo tools and useful online utilities in one place.</p></div>
 </section>
+<div class="trust-strip"><span>🛡️ <b>Fast &amp; Reliable</b></span><span>⚡ <b>All-in-One Tools</b></span><span>☁️ <b>Digital Downloads</b></span><span>✦ <b>Trusted Services</b></span></div>
 <div class="service-tools">
 <input class="search" id="serviceSearch" type="search" placeholder="Search ID card or service…" aria-label="Search services">
 <div class="filters" role="group" aria-label="Filter services">
 <button class="filter active" type="button" data-filter="all">All Services</button>
-<button class="filter" type="button" data-filter="download">Downloads</button>
+<button class="filter" type="button" data-filter="download">ID Cards</button>
 <button class="filter" type="button" data-filter="printing">PVC / Printing</button>
 <button class="filter" type="button" data-filter="online-tools">Online Tools</button>
 </div>
