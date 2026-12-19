@@ -65,6 +65,7 @@ $("checkout-form").addEventListener("submit",async event=>{
   const storageKey="slv_checkout_"+serviceCode+"_"+(referenceId||"general");
   let requestKey=sessionStorage.getItem(storageKey);
   if(!requestKey){requestKey=crypto.randomUUID().replaceAll("-","");sessionStorage.setItem(storageKey,requestKey);}
+  if(serviceCode==="dl_download"||serviceCode==="rc_download")sessionStorage.setItem("slv_dlrc_order_"+serviceCode,requestKey);
   let dlrcPayload=null;
   if(serviceCode==="dl_download"){
    if(!$("document-number").value.trim()||!$("dob").value)throw new Error("Enter DL number and date of birth.");
