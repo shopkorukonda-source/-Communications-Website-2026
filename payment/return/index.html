@@ -204,13 +204,13 @@ async function check(){
 }
 
 async function runFulfilment(payload){
- const controller=new AbortController();let timeoutId=null;let countdownId=null;let remaining=30;
- const overlay=$("slv-loading-overlay");const countdown=$("slv-loading-countdown");
- overlay.classList.add("show");document.body.style.overflow="hidden";countdown.textContent="Time limit: 30 seconds";
- const unloadGuard=e=>{e.preventDefault();e.returnValue="Your PDF request is still running. Stay on this page.";return e.returnValue;};window.addEventListener("beforeunload",unloadGuard);
- countdownId=setInterval(()=>{remaining--;countdown.textContent="Time remaining: "+Math.max(remaining,0)+" seconds";},1000);
- timeoutId=setTimeout(()=>controller.abort("SLV_30_SECOND_TIMEOUT"),30000);
  if(fulfilmentStarted)return;
+ fulfilmentStarted=true;
+ let countdownId=null;let elapsed=0;
+ const overlay=$("slv-loading-overlay");const countdown=$("slv-loading-countdown");
+ overlay.classList.add("show");document.body.style.overflow="hidden";countdown.textContent="Preparing your PDF · 30-second initial estimate";
+ const unloadGuard=e=>{e.preventDefault();e.returnValue="Your PDF request is still running. Stay on this page.";return e.returnValue;};window.addEventListener("beforeunload",unloadGuard);
+ countdownId=setInterval(()=>{elapsed++;if(elapsed===30){$("slv-loading-title").textContent="Taking longer than expected";$("slv-loading-description").textContent="NiceAPI is still processing your request. Please keep this page open; do not go back, refresh, or pay again.";countdown.textContent="Still waiting for NiceAPI response…";}else if(elapsed>=60){$("slv-loading-title").textContent="Still processing your document";$("slv-loading-description").textContent="The provider has not replied yet. Your request has not been confirmed as cancelled. Keep this page open and do not submit another request.";countdown.textContent="Waiting for the original request response…";}},1000);
  fulfilmentStarted=true;
  const button=$("fulfilment-submit");
  button.hidden=true;button.disabled=true;readyPdfBlob=null;
@@ -222,8 +222,7 @@ async function runFulfilment(payload){
   const response=await fetch(supabaseUrl+"/functions/v1/dlrc-fulfillment",{
    method:"POST",
    headers:{"Content-Type":"application/json","apikey":publicKey},
-   body:JSON.stringify({order_id:orderId,...payload}),
-   signal:controller.signal
+   body:JSON.stringify({order_id:orderId,...payload})
   });
   const type=response.headers.get("content-type")||"";
   if(response.ok&&type.includes("application/json")&&currentServiceCode==="rc_owner_history"){
@@ -276,17 +275,16 @@ async function runFulfilment(payload){
   $("fulfilment-number").hidden=true;$("fulfilment-dob-wrap").hidden=true;$("fulfilment-chip-wrap").hidden=true;
   button.hidden=false;button.disabled=false;button.textContent="↓  YOUR PDF IS READY — CLICK TO DOWNLOAD";
  }catch(error){
-  const timedOut=controller.signal.aborted;
   $("process-spinner").style.display="none";
   $("process-track").hidden=true;
-  $("process-title").textContent=timedOut?"30-second wait limit reached":"Request needs attention";
+  $("process-title").textContent="Request needs attention";
   $("process-sub").textContent="Do not submit again or make another payment. The provider result may still be processing.";
   $("process-track").hidden=true;
-  $("fulfilment-title").textContent=timedOut?"PDF response not received within 30 seconds":"Request status needs checking";
-  $("fulfilment-message").textContent=timedOut?"We stopped waiting after 30 seconds. This does not confirm that NiceAPI cancelled its request or wallet charge. Do not retry or pay again; contact SLV with your order ID to reconcile the result.":(error?.message||"Could not confirm the provider response.")+" Please contact SLV Communications if you need help.";
+  $("fulfilment-title").textContent="Request status needs checking";
+  $("fulfilment-message").textContent=(error?.message||"Could not confirm the provider response.")+" Do not pay again; contact SLV with your order ID if the status is unclear.";
   $("refund-action").hidden=false;
  }finally{
-  clearTimeout(timeoutId);clearInterval(countdownId);window.removeEventListener("beforeunload",unloadGuard);overlay.classList.remove("show");document.body.style.overflow="";
+  clearInterval(countdownId);window.removeEventListener("beforeunload",unloadGuard);overlay.classList.remove("show");document.body.style.overflow="";
   if(!readyPdfBlob)button.disabled=true;
  }
 }
