@@ -228,6 +228,9 @@ function showOrderProgress(title,message){$("progress-title").textContent=title;
 function hideOrderProgress(){$("order-progress").classList.remove("show");document.body.style.overflow="";}
 if(serviceCode==="dl_download"||serviceCode==="rc_download"){
  $("dlrc-fields").hidden=false;
+ // DL and RC checkout do not require the customer's name.
+ $("customer-name-wrap").hidden=true;
+ $("name").required=false;
  $("document-label").textContent=serviceCode==="dl_download"?"Driving Licence Number":"Vehicle Registration Number (RC Number)";
  $("document-number").placeholder=serviceCode==="dl_download"?"Enter DL number":"Example: AP05AB1234";
  $("document-number").required=true;
