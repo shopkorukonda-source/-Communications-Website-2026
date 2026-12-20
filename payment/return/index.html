@@ -73,6 +73,7 @@ margin:0 auto;padding:0;border:0;background:transparent;box-shadow:none;text-ali
 /* Minimal DL / RC post-payment experience — final overrides */
 #mark{display:none!important}
 #fulfilment-submit:not([hidden]){display:inline-flex!important;visibility:visible!important;opacity:1!important}
+#fulfilment-submit:not([hidden]){width:100%;margin-top:16px;min-height:54px;display:inline-flex!important}
 .top,.order-strip,#receipt,.benefit-strip,.refund-guide,.actions,.trust-note,.back{display:none!important}
 .pay-shell{display:block;max-width:620px;margin:34px auto 0;padding:0;border:0;background:transparent;box-shadow:none}
 .status-hero{display:flex;flex-direction:column;gap:10px;justify-content:center;text-align:center;padding:24px 18px;margin:0 0 14px;border-radius:20px}
@@ -222,18 +223,23 @@ async function runFulfilment(payload){
  $("fulfilment-message").textContent=currentServiceCode==="rc_owner_history"?"Your payment is verified. We are retrieving vehicle owner history.":"Your payment is verified. We are requesting your PDF now.";
  try{
   // Recover an already-saved PDF first. This avoids calling the paid provider twice after a page refresh.
+  const controller=new AbortController();
+  const timeoutId=setTimeout(()=>controller.abort(),60000);
   let response=await fetch(supabaseUrl+"/functions/v1/dlrc-fulfillment",{
    method:"POST",
    headers:{"Content-Type":"application/json","apikey":publicKey},
-   body:JSON.stringify({order_id:orderId,action:"download"})
+   body:JSON.stringify({order_id:orderId,action:"download"}),
+   signal:controller.signal
   });
   if(!response.ok || !(response.headers.get("content-type")||"").includes("application/pdf")){
    response=await fetch(supabaseUrl+"/functions/v1/dlrc-fulfillment",{
     method:"POST",
     headers:{"Content-Type":"application/json","apikey":publicKey},
-    body:JSON.stringify({order_id:orderId,...payload})
+    body:JSON.stringify({order_id:orderId,...payload}),
+    signal:controller.signal
    });
   }
+  clearTimeout(timeoutId);
   const type=response.headers.get("content-type")||"";
   if(response.ok&&type.includes("application/json")&&currentServiceCode==="rc_owner_history"){
    const result=await response.json();
@@ -283,16 +289,18 @@ async function runFulfilment(payload){
   $("fulfilment-fields").hidden=false;
   $("fulfilment-number-label").hidden=true;
   $("fulfilment-number").hidden=true;$("fulfilment-dob-wrap").hidden=true;$("fulfilment-chip-wrap").hidden=true;
-  button.hidden=false;button.disabled=false;button.textContent="↓  YOUR PDF IS READY — CLICK TO DOWNLOAD";
+  $("process-box").hidden=true;
+  button.hidden=false;button.style.display="inline-flex";button.disabled=false;button.textContent="↓  DOWNLOAD YOUR PDF";
  }catch(error){
   $("process-spinner").style.display="none";
   $("process-track").hidden=true;
-  $("process-title").textContent="Request needs attention";
-  $("process-sub").textContent="Do not submit again or make another payment. The provider result may still be processing.";
-  $("process-track").hidden=true;
-  $("fulfilment-title").textContent="Request status needs checking";
-  $("fulfilment-message").textContent=(error?.message||"Could not confirm the provider response.")+" Do not pay again; contact SLV with your order ID if the status is unclear.";
+  $("process-box").hidden=false;
+  $("process-title").textContent=error?.name==="AbortError"?"PDF request timed out":"Request needs attention";
+  $("process-sub").textContent="The document was not confirmed within 60 seconds. Do not pay again or submit another request.";
+  $("fulfilment-title").textContent="PDF processing timed out";
+  $("fulfilment-message").textContent="We could not confirm your PDF within 60 seconds. Please check Refund Status or contact SLV with your order ID. Do not make another payment.";
   $("refund-action").hidden=false;
+  $("refund-action").textContent="↻  CHECK REFUND / ORDER STATUS";
  }finally{
   clearInterval(countdownId);window.removeEventListener("beforeunload",unloadGuard);overlay.classList.remove("show");document.body.style.overflow="";
   if(!readyPdfBlob)button.disabled=true;
