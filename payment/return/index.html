@@ -179,7 +179,7 @@ async function check(){
   }else if(data?.status==="failed"){
    statusView("Payment not completed","The payment was not completed. Please contact SLV Communications if money was debited.","×");
   }else{
-   statusView("Unable to verify payment","Please contact SLV Communications with your order ID.","!");
+   statusView("Unable to verify payment","Please contact SLV Communications if you need help.","!");
   }
  }catch(e){statusView("Unable to verify payment",e?.message||"Please try again later.","!");$("retry").hidden=false;}
 }
@@ -211,7 +211,7 @@ async function runFulfilment(payload){
    $("process-step-1").className="process-step done";
    const state=result.fulfillment_status||"failed";
    $("fulfilment-title").textContent=state==="uncertain"?"Request status needs checking":"Document could not be generated";
-   $("fulfilment-message").textContent=(result.error||(currentServiceCode==="rc_download"?"Way2API did not return the PDF.":"API Nice did not return the PDF."))+" Do not pay again. Contact SLV Communications with order ID "+orderId+".";
+   $("fulfilment-message").textContent=(result.error||(currentServiceCode==="rc_download"?"Way2API did not return the PDF.":"API Nice did not return the PDF."))+" Please contact SLV Communications if you need help.";
    return;
   }
   $("process-title").textContent="PDF received — checking file";
@@ -241,7 +241,7 @@ async function runFulfilment(payload){
   $("process-sub").textContent="Do not submit or pay again. Check the message below.";
   $("process-track").hidden=true;
   $("fulfilment-title").textContent="Request status needs checking";
-  $("fulfilment-message").textContent=(error?.message||"Could not confirm the provider response.")+" Do not pay again. Contact SLV Communications with order ID "+orderId+".";
+  $("fulfilment-message").textContent=(error?.message||"Could not confirm the provider response.")+" Please contact SLV Communications if you need help.";
  }finally{
   if(!readyPdfBlob)button.disabled=true;
  }
