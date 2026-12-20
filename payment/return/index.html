@@ -158,7 +158,7 @@ async function check(){
   const {data,error}=await db.functions.invoke("slv-common-payments",{body:{action:"verify_payment",order_id:orderId}});
   if(error)throw error;
   if(data?.status==="success"&&data.receipt){
-   const r=data.receipt;statusView("Payment Successful","Your PDF is being prepared. Please wait…","✓");
+   const r=data.receipt;statusView("Payment Successful","Your PDF is being prepared. Please wait…","");
    $("r-service").textContent=r.service_name||"SLV Online Service";
    $("r-date").textContent=r.paid_at?new Date(r.paid_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"}):"—";
    $("r-order").textContent=r.order_id||orderId;$("r-payment").textContent=r.payment_id||"Not supplied";
