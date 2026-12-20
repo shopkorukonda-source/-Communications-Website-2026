@@ -77,6 +77,9 @@ margin:0 auto;padding:0;border:0;background:transparent;box-shadow:none;text-ali
 #process-box{margin:14px 0 18px;text-align:left}
 #fulfilment-fields{margin-top:12px;text-align:left}
 #fulfilment-submit{width:100%;min-height:54px;font-size:15px}
+#fulfilment-submit.is-downloading{display:inline-flex;align-items:center;justify-content:center;gap:10px}
+#fulfilment-submit.is-downloading:before{content:"";width:16px;height:16px;border:2px solid #ffffff70;border-top-color:#fff;border-radius:50%;animation:slvspin .7s linear infinite}
+
 #fulfilment-title{font-size:21px;text-align:center;color:#087e75}
 .footer{display:none}
 
@@ -245,13 +248,13 @@ async function runFulfilment(payload){
 }
 $("fulfilment-submit").addEventListener("click",()=>{
  if(readyPdfBlob){
-  const button=$("fulfilment-submit");button.disabled=true;button.textContent="⏳  DOWNLOADING…";
+  const button=$("fulfilment-submit");button.disabled=true;button.classList.add("is-downloading");button.textContent="DOWNLOADING…";
   $("fulfilment-message").textContent="Your PDF is downloading. Please wait…";
   const url=URL.createObjectURL(readyPdfBlob);const a=document.createElement("a");
   a.href=url;a.download=currentServiceCode==="dl_download"?"Driving-Licence.pdf":"RC-Card.pdf";
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),30000);
-  button.textContent="✓  DOWNLOAD STARTED";$("fulfilment-message").textContent="Your PDF download has started.";
+  button.classList.remove("is-downloading");button.textContent="✓  DOWNLOAD STARTED";$("fulfilment-message").textContent="Your PDF download has started.";
   return;
  }
  if(currentServiceCode==="dl_download"){
