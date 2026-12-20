@@ -30,6 +30,9 @@ body{min-height:100vh;background:#f5f8fb;color:var(--ink)}
 .lookup-card input:focus{outline:3px solid #d7f0df;border-color:#159647}
 .lookup-card button{width:100%;min-height:49px;padding:12px 16px;margin-top:20px;border:0;border-radius:10px;background:linear-gradient(100deg,#078b38,#08713b);color:#fff;font-size:13px;font-weight:850;letter-spacing:.02em;cursor:pointer;box-shadow:0 5px 14px #078b3822}
 .lookup-card button:disabled{opacity:.6;cursor:wait}
+.lookup-card button:not(:disabled){animation:refundBlink 1.15s ease-in-out infinite}
+@keyframes refundBlink{0%,100%{opacity:1;box-shadow:0 5px 14px #078b3822}50%{opacity:.68;box-shadow:0 0 0 7px #078b3820}}
+@media(prefers-reduced-motion:reduce){.lookup-card button:not(:disabled){animation:none}}
 #message{margin:14px 0 0;padding:0;font-size:13px;line-height:1.6;color:#566b79}
 .refund-item{margin-top:16px;padding:17px;border:1px solid #dfe9e5;border-radius:13px;background:#f9fcfa}
 .refund-item h3{margin:0 0 10px;font-size:16px;color:var(--navy)}
