@@ -126,7 +126,6 @@ const publicKey="sb_publishable_ntLQ0BhfjcRnkxjt6xmRAQ_tBl5LtGD";
 let currentServiceCode="";
 let fulfilmentStarted=false;
 let readyPdfBlob=null;
-let readyPdfUrl=null;
 const $=id=>document.getElementById(id);$("order-ref").textContent=orderId||"No order reference found";
 function statusView(heading,message,mark){$("heading").textContent=heading;$("message").textContent=message;$("mark").textContent=mark;}
 async function check(){
@@ -160,7 +159,7 @@ async function check(){
       if(payload.dob){const [d,m,y]=payload.dob.split("-");$("fulfilment-dob").value=y+"-"+m+"-"+d;}
       runFulfilment(payload);
      }catch(_){$("fulfilment-message").textContent="Please re-enter your document details below.";}
-    }else{$("fulfilment-fields").hidden=false;$("fulfilment-message").textContent="Enter your document details to prepare your PDF.";}
+    }else{$("fulfilment-fields").hidden=false;$("fulfilment-submit").hidden=false;$("fulfilment-submit").disabled=false;$("fulfilment-submit").textContent="PREPARE MY PDF";$("fulfilment-message").textContent="Enter your document details to prepare your PDF.";}
    }
   }else if(data?.status==="pending"){
    const gatewayState=String(data.gateway_order_status||"UNKNOWN").toUpperCase();
