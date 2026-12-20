@@ -205,6 +205,12 @@ body{min-height:100vh;margin:0;background:linear-gradient(180deg,#e7fbf8 0%,#f5f
  
 </div>
 <p style="font-size:11px;margin:12px 0 0;color:#657168">Your details are securely submitted for document processing after payment verification.</p>
+<div id="rto-consent-wrap" hidden style="margin-top:14px;padding:13px;border:1px solid #b9d8ca;border-radius:12px;background:#f2fbf6">
+<label for="rto-consent" style="display:flex;align-items:flex-start;gap:10px;font-size:12px;line-height:1.55;color:#24443a;cursor:pointer">
+<input id="rto-consent" type="checkbox" style="width:18px;height:18px;flex:0 0 18px;margin-top:2px" required>
+<span><strong>Authorization &amp; consent (required)</strong><br>I confirm I am the licence holder/applicant or vehicle owner, or I am authorized by the concerned person to request this document. The details I provide are accurate and will not be used for impersonation or unauthorized access. I accept responsibility for false or unauthorized details I knowingly submit. SLV Communications remains responsible for handling personal data in accordance with applicable law.</span>
+</label>
+</div>
 </div>
 <div id="amount" hidden></div>
 <button id="pay" type="submit">Continue to secure payment</button>
@@ -234,6 +240,9 @@ if(["dl_download","rc_download","chassis_rc_download","ll_pdf_download","rc_owne
  $("document-label").textContent=serviceCode==="dl_download"?"Driving Licence Number":serviceCode==="chassis_rc_download"?"Vehicle Chassis Number":serviceCode==="ll_pdf_download"?"Learning Licence Application Number":serviceCode==="rc_owner_history"?"Vehicle Registration Number":"Vehicle Registration Number (RC Number)";
  $("document-number").placeholder=serviceCode==="dl_download"?"Enter DL number":serviceCode==="chassis_rc_download"?"Enter chassis number":serviceCode==="ll_pdf_download"?"Enter LL application number":"Example: AP05AB1234";
  $("document-number").required=true;
+ const isRtoService=["dl_download","rc_download","chassis_rc_download","ll_pdf_download","rc_owner_history"].includes(serviceCode);
+ $("rto-consent-wrap").hidden=!isRtoService;
+ $("rto-consent").required=isRtoService;
  $("dob-wrap").hidden=serviceCode!=="dl_download";
  $("dob").required=serviceCode==="dl_download";
  $("rc-chip-wrap").hidden=serviceCode!=="rc_download";
@@ -282,6 +291,7 @@ $("checkout-form").addEventListener("submit",async event=>{
   const {data,error}=await supabase.functions.invoke("slv-common-payments",{body:{
    action:"create_order",service_code:serviceCode,customer_name:$("name").value.trim(),
    customer_mobile:$("mobile").value.trim(),customer_email:$("email").value.trim(),
+   document_consent:["dl_download","rc_download","chassis_rc_download","ll_pdf_download","rc_owner_history"].includes(serviceCode)&&$("rto-consent").checked,
    reference_type:dlrcPayload?serviceCode:referenceType,reference_id:dlrcPayload?(dlrcPayload.rcno||dlrcPayload.dlno||dlrcPayload.chassisNumber||dlrcPayload.llNumber||dlrcPayload.vehicleNumber).toUpperCase().replace(/[\\s-]/g,""):referenceId,idempotency_key:requestKey
   }});
   if(error)throw error;
