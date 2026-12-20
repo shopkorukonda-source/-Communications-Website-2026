@@ -147,11 +147,11 @@ async function check(){
    $("r-amount").textContent=new Intl.NumberFormat("en-IN",{style:"currency",currency:r.currency||"INR"}).format(Number(r.amount||0));
    $("receipt").hidden=true;$("print-receipt").hidden=true;
    currentServiceCode=r.service_code||"";
-   if(currentServiceCode==="dl_download"||currentServiceCode==="rc_download"||currentServiceCode==="chassis_rc_download"){
+   if(["dl_download","rc_download","chassis_rc_download","ll_pdf_download"].includes(currentServiceCode)){
     $("fulfilment").hidden=false;
     $("fulfilment-title").textContent=currentServiceCode==="dl_download"?"Driving Licence PDF":"RC PDF";
-    $("fulfilment-number-label").textContent=currentServiceCode==="dl_download"?"Driving Licence number":currentServiceCode==="chassis_rc_download"?"Vehicle chassis number":"Vehicle Registration number";
-    $("fulfilment-number").placeholder=currentServiceCode==="dl_download"?"Enter DL number":currentServiceCode==="chassis_rc_download"?"Enter chassis number":"Enter vehicle number";
+    $("fulfilment-number-label").textContent=currentServiceCode==="dl_download"?"Driving Licence number":currentServiceCode==="chassis_rc_download"?"Vehicle chassis number":currentServiceCode==="ll_pdf_download"?"Learning Licence application number":"Vehicle Registration number";
+    $("fulfilment-number").placeholder=currentServiceCode==="dl_download"?"Enter DL number":currentServiceCode==="chassis_rc_download"?"Enter chassis number":currentServiceCode==="ll_pdf_download"?"Enter LL application number":"Enter vehicle number";
     $("fulfilment-dob-wrap").hidden=currentServiceCode!=="dl_download";
     $("fulfilment-chip-wrap").hidden=currentServiceCode!=="rc_download";
     $("fulfilment-fields").hidden=true;
@@ -251,7 +251,7 @@ $("fulfilment-submit").addEventListener("click",()=>{
   const button=$("fulfilment-submit");button.disabled=true;button.classList.add("is-downloading");button.textContent="DOWNLOADING…";
   $("fulfilment-message").textContent="Your PDF is downloading. Please wait…";
   const url=URL.createObjectURL(readyPdfBlob);const a=document.createElement("a");
-  a.href=url;a.download=currentServiceCode==="dl_download"?"Driving-Licence.pdf":currentServiceCode==="chassis_rc_download"?"RC-Chassis-Download.pdf":"RC-Card.pdf";
+  a.href=url;a.download=currentServiceCode==="dl_download"?"Driving-Licence.pdf":currentServiceCode==="chassis_rc_download"?"RC-Chassis-Download.pdf":currentServiceCode==="ll_pdf_download"?"Learning-Licence.pdf":"RC-Card.pdf";
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),30000);
   button.classList.remove("is-downloading");button.textContent="✓  DOWNLOAD STARTED";$("fulfilment-message").textContent="Your PDF download has started.";
@@ -268,6 +268,10 @@ $("fulfilment-submit").addEventListener("click",()=>{
   const chassis=$("fulfilment-number").value.trim().toUpperCase().replace(/\\s/g,"");
   if(!/^[A-Z0-9]{8,30}$/.test(chassis)){$("fulfilment-message").textContent="Enter a valid chassis number.";return;}
   runFulfilment({chassisNumber:chassis});
+ }else if(currentServiceCode==="ll_pdf_download"){
+  const llNumber=$("fulfilment-number").value.trim().toUpperCase().replace(/\\s/g,"");
+  if(!/^[A-Z0-9\\/-]{5,30}$/.test(llNumber)){$("fulfilment-message").textContent="Enter a valid Learning Licence application number.";return;}
+  runFulfilment({llNumber});
  }
 });
 $("retry").addEventListener("click",check);$("print-receipt").addEventListener("click",()=>window.print());check();
