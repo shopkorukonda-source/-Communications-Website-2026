@@ -59,6 +59,7 @@ margin:0 auto;padding:0;border:0;background:transparent;box-shadow:none;text-ali
 @keyframes slvprogress{0%{transform:translateX(-110%)}100%{transform:translateX(290%)}}
 @keyframes slvpulse{50%{box-shadow:0 0 0 7px #d9f3e1}}
 .refund-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 0;padding:13px 17px;border-radius:12px;background:#b42318;color:#fff;text-decoration:none;font-size:12px;font-weight:900;letter-spacing:.03em;animation:refundBlink 1.1s ease-in-out infinite;box-shadow:0 0 0 0 #ef444466}
+.refund-global{display:flex;width:max-content;max-width:100%;margin:0 auto 16px;text-align:center;}
 @keyframes refundBlink{0%,100%{opacity:1;box-shadow:0 0 0 0 #ef444466}50%{opacity:.62;box-shadow:0 0 0 7px #ef444422}}
 @media(prefers-reduced-motion:reduce){.refund-action{animation:none}}
 @media(prefers-reduced-motion:reduce){.process-spinner,.process-track span,.process-step.active i{animation:none}}
@@ -96,6 +97,7 @@ margin:0 auto;padding:0;border:0;background:transparent;box-shadow:none;text-ali
 <header class="top"><a class="brand" href="../../">SLV <span>COMMUNICATIONS</span></a><div class="pill">SECURE PAYMENT</div></header>
 <section class="pay-shell">
 <div class="status-hero"><div class="pay-mark" id="mark">…</div><h1 id="heading">Checking payment status</h1><p id="message">Please wait while we securely verify your Cashfree payment.</p></div>
+<a id="refund-action" class="refund-action refund-global" href="../../refund-status/">↻ &nbsp; START / CHECK REFUND STATUS</a>
 <div class="order-strip"><span>Payment reference</span><div class="pay-ref" id="order-ref"></div></div>
 <section class="panel" id="receipt" hidden>
  <div class="panel-heading"><div class="panel-icon">✓</div><div><h2>Payment receipt</h2><p>SLV Communications · Payment confirmation</p></div></div>
@@ -107,7 +109,7 @@ margin:0 auto;padding:0;border:0;background:transparent;box-shadow:none;text-ali
 <section class="panel" id="fulfilment" hidden>
  <div class="panel-heading"><div class="panel-icon">▣</div><div><h2 id="fulfilment-title">Your Document</h2><p>Your RC / Driving Licence PDF</p></div></div>
  <p id="fulfilment-message">Please wait. Do not close this page.</p>
- <a id="refund-action" class="refund-action" href="../../refund-status/" hidden>↻ START / CHECK REFUND STATUS</a>
+ 
  <div class="process-box" id="process-box" hidden aria-live="polite">
   <div class="process-top"><div class="process-spinner" id="process-spinner" aria-hidden="true"></div><div><div class="process-title" id="process-title">Preparing your document</div><div class="process-sub" id="process-sub">Please keep this page open.</div></div></div>
   <div class="process-track"><span></span></div>
