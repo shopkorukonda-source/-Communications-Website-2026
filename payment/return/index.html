@@ -296,7 +296,9 @@ $("fulfilment-submit").addEventListener("click",()=>{
   a.href=url;a.download=currentServiceCode==="dl_download"?"Driving-Licence.pdf":currentServiceCode==="chassis_rc_download"?"RC-Chassis-Download.pdf":currentServiceCode==="ll_pdf_download"?"Learning-Licence.pdf":"RC-Card.pdf";
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),30000);
-  button.classList.remove("is-downloading");button.textContent="✓  DOWNLOAD STARTED";$("fulfilment-message").textContent="Your PDF download has started.";
+  fetch(supabaseUrl+"/functions/v1/dlrc-fulfillment",{method:"POST",headers:{"Content-Type":"application/json","apikey":publicKey},body:JSON.stringify({order_id:orderId,action:"confirm_download"})}).catch(()=>{});
+  readyPdfBlob=null;
+  button.classList.remove("is-downloading");button.textContent="✓  DOWNLOAD STARTED";$("fulfilment-message").textContent="Your PDF download has started. Temporary server copy will be deleted.";
   return;
  }
  if(currentServiceCode==="dl_download"){
