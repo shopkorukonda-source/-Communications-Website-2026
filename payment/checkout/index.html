@@ -226,12 +226,12 @@ const referenceId=params.get("reference_id")||"";
 const $=id=>document.getElementById(id);
 function showOrderProgress(title,message){$("progress-title").textContent=title;$("progress-message").textContent=message;$("order-progress").classList.add("show");document.body.style.overflow="hidden";}
 function hideOrderProgress(){$("order-progress").classList.remove("show");document.body.style.overflow="";}
-if(["dl_download","rc_download","chassis_rc_download","ll_pdf_download"].includes(serviceCode)){
+if(["dl_download","rc_download","chassis_rc_download","ll_pdf_download","rc_owner_history"].includes(serviceCode)){
  $("dlrc-fields").hidden=false;
  // DL and RC checkout do not require the customer's name.
  $("customer-name-wrap").hidden=true;
  $("name").required=false;
- $("document-label").textContent=serviceCode==="dl_download"?"Driving Licence Number":serviceCode==="chassis_rc_download"?"Vehicle Chassis Number":serviceCode==="ll_pdf_download"?"Learning Licence Application Number":"Vehicle Registration Number (RC Number)";
+ $("document-label").textContent=serviceCode==="dl_download"?"Driving Licence Number":serviceCode==="chassis_rc_download"?"Vehicle Chassis Number":serviceCode==="ll_pdf_download"?"Learning Licence Application Number":serviceCode==="rc_owner_history"?"Vehicle Registration Number":"Vehicle Registration Number (RC Number)";
  $("document-number").placeholder=serviceCode==="dl_download"?"Enter DL number":serviceCode==="chassis_rc_download"?"Enter chassis number":serviceCode==="ll_pdf_download"?"Enter LL application number":"Example: AP05AB1234";
  $("document-number").required=true;
  $("dob-wrap").hidden=serviceCode!=="dl_download";
@@ -273,12 +273,16 @@ $("checkout-form").addEventListener("submit",async event=>{
    const llNumber=$("document-number").value.trim().toUpperCase().replace(/\\s/g,"");
    if(!/^[A-Z0-9\\/-]{5,30}$/.test(llNumber))throw new Error("Enter a valid Learning Licence application number.");
    dlrcPayload={llNumber};
+  }else if(serviceCode==="rc_owner_history"){
+   const vehicleNumber=$("document-number").value.trim().toUpperCase().replace(/[\\s-]/g,"");
+   if(!/^[A-Z0-9]{6,15}$/.test(vehicleNumber))throw new Error("Enter a valid vehicle registration number.");
+   dlrcPayload={vehicleNumber};
   }
   if(dlrcPayload)sessionStorage.setItem("slv_dlrc_"+requestKey,JSON.stringify(dlrcPayload));
   const {data,error}=await supabase.functions.invoke("slv-common-payments",{body:{
    action:"create_order",service_code:serviceCode,customer_name:$("name").value.trim(),
    customer_mobile:$("mobile").value.trim(),customer_email:$("email").value.trim(),
-   reference_type:dlrcPayload?serviceCode:referenceType,reference_id:dlrcPayload?(dlrcPayload.rcno||dlrcPayload.dlno||dlrcPayload.chassisNumber||dlrcPayload.llNumber).toUpperCase().replace(/[\\s-]/g,""):referenceId,idempotency_key:requestKey
+   reference_type:dlrcPayload?serviceCode:referenceType,reference_id:dlrcPayload?(dlrcPayload.rcno||dlrcPayload.dlno||dlrcPayload.chassisNumber||dlrcPayload.llNumber||dlrcPayload.vehicleNumber).toUpperCase().replace(/[\\s-]/g,""):referenceId,idempotency_key:requestKey
   }});
   if(error)throw error;
   if(!data?.success||!data.payment_session_id)throw new Error(data?.error||"Payment session could not be created.");
