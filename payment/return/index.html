@@ -11,19 +11,6 @@ body{min-height:100vh;background:#f5f8fb;color:var(--ink)}
 .top{padding:10px 2px 18px;align-items:center;border-bottom:3px solid #13b94b;margin-bottom:20px}
 .brand{font-size:15px;letter-spacing:.1em;color:#102b45;font-weight:900}.brand span{color:#07933b}
 .pill{background:#fff;border-color:#dcebe8;color:#087f75;font-weight:800;letter-spacing:.08em}
-/* Minimal DL / RC post-payment experience */
-.top,.order-strip,#receipt,.benefit-strip,.refund-guide,.actions,.trust-note,.back{display:none!important}
-.pay-shell{display:block;max-width:620px;margin:34px auto 0;padding:0;border:0;background:transparent;box-shadow:none}
-.status-hero{display:flex;flex-direction:column;gap:10px;justify-content:center;text-align:center;padding:24px 18px;margin:0 0 14px;border-radius:20px}
-.status-hero #message{text-align:center}
-#fulfilment{display:block;width:100%;padding:26px 22px;border-radius:20px;text-align:center}
-#fulfilment .panel-heading{display:none}
-#fulfilment-message{font-size:14px;color:#536b70;margin:0 0 16px}
-#process-box{margin:14px 0 18px;text-align:left}
-#fulfilment-fields{margin-top:12px;text-align:left}
-#fulfilment-submit{width:100%;min-height:54px;font-size:15px}
-#fulfilment-title{font-size:21px;text-align:center;color:#087e75}
-.footer{display:none}
 margin:0 auto;padding:0;border:0;background:transparent;box-shadow:none;text-align:left;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:16px;align-items:stretch}
 .status-hero{grid-column:1/-1;text-align:left;padding:25px 28px;margin-bottom:2px;border-radius:16px;background:linear-gradient(105deg,#e8f8ed,#f5fff7);border:1px solid #cdebd5;color:#102b45;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:18px}.status-hero:after{content:"";position:absolute;inset:auto -3% -55px -3%;height:95px;border-top:3px solid #18c98b;border-radius:50%;transform:rotate(-2deg);opacity:.7}.status-hero #message{color:#526675;text-align:left;margin:0}.status-hero:after{border-color:#16b84b}
 .pay-mark{width:58px;height:58px;flex:0 0 58px;border-radius:50%;display:grid;place-items:center;margin:0;background:#0aaf45;color:#fff;font-size:29px;font-weight:900;box-shadow:0 5px 14px #0aaf4530}
@@ -78,6 +65,21 @@ margin:0 auto;padding:0;border:0;background:transparent;box-shadow:none;text-ali
 .trust-note b{color:var(--teal);font-size:15px}
 .back{grid-column:1/-1;display:inline-block;margin:0 2px;color:#087e75;font-size:13px;font-weight:800}
 .benefit-strip,.refund-guide{border:1px solid #dce5eb;border-radius:14px;background:#fff;padding:15px;display:flex;align-items:center;gap:14px;min-width:0}.benefit-strip{grid-column:1/-1;justify-content:space-around;background:#f0faf3}.benefit{flex:1;text-align:center;font-size:12px;color:#24554c;font-weight:800}.benefit small{display:block;color:#718187;font-weight:500;margin-top:4px}.refund-guide{grid-column:1/-1;background:#fffaf0;border-color:#f3e5c4}.refund-guide h2{font-size:16px;color:#92500d;margin:0 0 5px}.refund-guide p{font-size:12px;color:#6d6250;margin:0;line-height:1.5}.refund-guide a{margin-left:auto;white-space:nowrap}.footer{margin-top:20px;border-color:#e0ece9;color:#849397}
+
+/* Minimal DL / RC post-payment experience — final overrides */
+.top,.order-strip,#receipt,.benefit-strip,.refund-guide,.actions,.trust-note,.back{display:none!important}
+.pay-shell{display:block;max-width:620px;margin:34px auto 0;padding:0;border:0;background:transparent;box-shadow:none}
+.status-hero{display:flex;flex-direction:column;gap:10px;justify-content:center;text-align:center;padding:24px 18px;margin:0 0 14px;border-radius:20px}
+.status-hero #message{text-align:center}
+#fulfilment{display:block;width:100%;padding:26px 22px;border-radius:20px;text-align:center}
+#fulfilment .panel-heading{display:none}
+#fulfilment-message{font-size:14px;color:#536b70;margin:0 0 16px}
+#process-box{margin:14px 0 18px;text-align:left}
+#fulfilment-fields{margin-top:12px;text-align:left}
+#fulfilment-submit{width:100%;min-height:54px;font-size:15px}
+#fulfilment-title{font-size:21px;text-align:center;color:#087e75}
+.footer{display:none}
+
 [hidden]{display:none!important}
 @media(max-width:760px){.pay-shell{grid-template-columns:1fr}.status-hero,.order-strip,.actions,.trust-note,.back,.benefit-strip,.refund-guide,#receipt,#fulfilment{grid-column:1}.status-hero{grid-row:1;justify-content:flex-start;padding:19px 16px}.status-hero h1{color:#102b45}.pay-mark{width:50px;height:50px;flex-basis:50px}#fulfilment{grid-row:2}#receipt{grid-row:3}.benefit-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.refund-guide{align-items:flex-start;flex-wrap:wrap}.refund-guide a{margin-left:0}}
 @media(max-width:600px){.wrap{padding:14px 11px 34px}.top{padding:5px 3px 16px}.pay-shell{padding:0;border-radius:0}.status-hero{padding:18px 13px;border-radius:14px}.pay-mark{width:46px;height:46px;flex-basis:46px;font-size:23px}.order-strip{align-items:flex-start;flex-direction:column;gap:5px}.pay-ref{text-align:left}.receipt-row{font-size:12px}.receipt-row strong{max-width:60%}.actions{display:grid;grid-template-columns:1fr}.actions .pay-action{width:100%}}
@@ -227,7 +229,7 @@ async function runFulfilment(payload){
   $("fulfilment-title").textContent="Your PDF is ready";
   $("fulfilment-message").textContent="Click below to download your PDF.";
   $("fulfilment-fields").hidden=false;
-  $("fulfilment-number").closest("label")?.remove();
+  $("fulfilment-number-label").hidden=true;
   $("fulfilment-number").hidden=true;$("fulfilment-dob-wrap").hidden=true;$("fulfilment-chip-wrap").hidden=true;
   button.hidden=false;button.disabled=false;button.textContent="↓  YOUR PDF IS READY — CLICK TO DOWNLOAD";
  }catch(error){
