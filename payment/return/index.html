@@ -91,6 +91,19 @@ margin:0 auto;padding:0;border:0;background:transparent;box-shadow:none;text-ali
 @media(max-width:760px){.pay-shell{grid-template-columns:1fr}.status-hero,.order-strip,.actions,.trust-note,.back,.benefit-strip,.refund-guide,#receipt,#fulfilment{grid-column:1}.status-hero{grid-row:1;justify-content:flex-start;padding:19px 16px}.status-hero h1{color:#102b45}.pay-mark{width:50px;height:50px;flex-basis:50px}#fulfilment{grid-row:2}#receipt{grid-row:3}.benefit-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.refund-guide{align-items:flex-start;flex-wrap:wrap}.refund-guide a{margin-left:0}}
 @media(max-width:600px){.wrap{padding:14px 11px 34px}.top{padding:5px 3px 16px}.pay-shell{padding:0;border-radius:0}.status-hero{padding:18px 13px;border-radius:14px}.pay-mark{width:46px;height:46px;flex-basis:46px;font-size:23px}.order-strip{align-items:flex-start;flex-direction:column;gap:5px}.pay-ref{text-align:left}.receipt-row{font-size:12px}.receipt-row strong{max-width:60%}.actions{display:grid;grid-template-columns:1fr}.actions .pay-action{width:100%}}
 @media print{body{background:#fff!important}.top,.status-hero,.order-strip,#fulfilment,#retry,#print-receipt,.trust-note,.back,.footer{display:none!important}.pay-shell{max-width:none;margin:0;padding:0;border:0;box-shadow:none}.panel{border:0;padding:0}.receipt{display:block!important}}
+
+#slv-loading-overlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(3,24,35,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;text-align:center}
+#slv-loading-overlay.show{display:flex}
+#slv-loading-overlay .loading-card{width:min(440px,100%);padding:30px 24px;border:1px solid #ffffff2b;border-radius:22px;background:linear-gradient(145deg,#07364e,#07576a);box-shadow:0 24px 80px #0008}
+#slv-loading-overlay .loading-spinner{width:62px;height:62px;margin:0 auto 20px;border:5px solid #ffffff30;border-top-color:#42e5a2;border-right-color:#42e5a2;border-radius:50%;animation:slvOverlaySpin .7s linear infinite}
+#slv-loading-overlay h2{margin:0 0 10px;color:#fff;font-size:21px}
+#slv-loading-overlay p{margin:0;color:#d7eeee;font-size:13px;line-height:1.65}
+#slv-loading-overlay .countdown{margin-top:17px;color:#a7f3d0;font-size:12px;font-weight:800}
+#slv-loading-overlay .loading-bar{height:7px;margin:18px 0 0;overflow:hidden;border-radius:99px;background:#ffffff26}
+#slv-loading-overlay .loading-bar span{display:block;width:35%;height:100%;border-radius:99px;background:linear-gradient(90deg,#0dbb83,#8bf0be);animation:slvOverlayBar 1.2s ease-in-out infinite}
+@keyframes slvOverlaySpin{to{transform:rotate(360deg)}}
+@keyframes slvOverlayBar{0%{transform:translateX(-110%)}100%{transform:translateX(310%)}}
+@media(prefers-reduced-motion:reduce){#slv-loading-overlay .loading-spinner,#slv-loading-overlay .loading-bar span{animation:none}}
 </style>
 </head>
 <body><main class="wrap">
@@ -125,7 +138,7 @@ margin:0 auto;padding:0;border:0;background:transparent;box-shadow:none;text-ali
 <section class="benefit-strip"><div class="benefit">✓ Secure Payment<small>Processed via Cashfree</small></div><div class="benefit">⚡ Fast Processing<small>Provider status verified</small></div><div class="benefit">◈ Data Protection<small>Your details stay protected</small></div><div class="benefit">☏ SLV Support<small>Help with your order ID</small></div></section><section class="refund-guide"><div><h2>↻ &nbsp; Refund Guidance</h2><p>If the provider confirms that no charge was taken and the document cannot be generated, the refund process will be initiated. Track an available refund using your document number and mobile number.</p></div><a class="pay-action secondary" href="../../refund-status/">⌕ &nbsp; CHECK REFUND STATUS</a></section><div class="actions"><button class="pay-action secondary" id="retry" hidden>↻ &nbsp; CHECK PAYMENT AGAIN</button><button class="pay-action" id="print-receipt" hidden>▤ &nbsp; PRINT / SAVE RECEIPT</button><a class="pay-action secondary" href="../../">⌂ &nbsp; BACK TO HOME</a><a class="pay-action" href="../../#modern-services">▤ &nbsp; USE ANOTHER SERVICE</a></div>
 <p class="trust-note"><b>✓</b><span>Payment verification and document delivery are separate steps. A successful payment does not mean the PDF is ready; the download status changes only after a valid PDF is returned. Never pay again for the same order.</span></p>
 <a class="back" href="../../">← Back to SLV home</a>
-</section><footer class="footer">SLV Communications · Secure online services</footer></main>
+</section><div id="slv-loading-overlay" role="alertdialog" aria-modal="true" aria-labelledby="slv-loading-title" aria-describedby="slv-loading-description"><div class="loading-card"><div class="loading-spinner" aria-hidden="true"></div><h2 id="slv-loading-title">Preparing your PDF</h2><p id="slv-loading-description">NiceAPI request is in progress. Please keep this page open and do not press Back or close this page.</p><div class="countdown" id="slv-loading-countdown">Time limit: 30 seconds</div><div class="loading-bar"><span></span></div></div></div><footer class="footer">SLV Communications · Secure online services</footer></main>
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2.57.0";
 const db=createClient("https://fvjtbefsuzhrjimpmdop.supabase.co","sb_publishable_ntLQ0BhfjcRnkxjt6xmRAQ_tBl5LtGD");
@@ -191,6 +204,12 @@ async function check(){
 }
 
 async function runFulfilment(payload){
+ const controller=new AbortController();let timeoutId=null;let countdownId=null;let remaining=30;
+ const overlay=$("slv-loading-overlay");const countdown=$("slv-loading-countdown");
+ overlay.classList.add("show");document.body.style.overflow="hidden";countdown.textContent="Time limit: 30 seconds";
+ const unloadGuard=e=>{e.preventDefault();e.returnValue="Your PDF request is still running. Stay on this page.";return e.returnValue;};window.addEventListener("beforeunload",unloadGuard);
+ countdownId=setInterval(()=>{remaining--;countdown.textContent="Time remaining: "+Math.max(remaining,0)+" seconds";},1000);
+ timeoutId=setTimeout(()=>controller.abort("SLV_30_SECOND_TIMEOUT"),30000);
  if(fulfilmentStarted)return;
  fulfilmentStarted=true;
  const button=$("fulfilment-submit");
@@ -203,7 +222,8 @@ async function runFulfilment(payload){
   const response=await fetch(supabaseUrl+"/functions/v1/dlrc-fulfillment",{
    method:"POST",
    headers:{"Content-Type":"application/json","apikey":publicKey},
-   body:JSON.stringify({order_id:orderId,...payload})
+   body:JSON.stringify({order_id:orderId,...payload}),
+   signal:controller.signal
   });
   const type=response.headers.get("content-type")||"";
   if(response.ok&&type.includes("application/json")&&currentServiceCode==="rc_owner_history"){
@@ -256,15 +276,17 @@ async function runFulfilment(payload){
   $("fulfilment-number").hidden=true;$("fulfilment-dob-wrap").hidden=true;$("fulfilment-chip-wrap").hidden=true;
   button.hidden=false;button.disabled=false;button.textContent="↓  YOUR PDF IS READY — CLICK TO DOWNLOAD";
  }catch(error){
+  const timedOut=controller.signal.aborted;
   $("process-spinner").style.display="none";
   $("process-track").hidden=true;
-  $("process-title").textContent="Request needs attention";
-  $("process-sub").textContent="Do not submit or pay again. Check the message below.";
+  $("process-title").textContent=timedOut?"30-second wait limit reached":"Request needs attention";
+  $("process-sub").textContent="Do not submit again or make another payment. The provider result may still be processing.";
   $("process-track").hidden=true;
-  $("fulfilment-title").textContent="Request status needs checking";
-  $("fulfilment-message").textContent=(error?.message||"Could not confirm the provider response.")+" Please contact SLV Communications if you need help.";
+  $("fulfilment-title").textContent=timedOut?"PDF response not received within 30 seconds":"Request status needs checking";
+  $("fulfilment-message").textContent=timedOut?"We stopped waiting after 30 seconds. This does not confirm that NiceAPI cancelled its request or wallet charge. Do not retry or pay again; contact SLV with your order ID to reconcile the result.":(error?.message||"Could not confirm the provider response.")+" Please contact SLV Communications if you need help.";
   $("refund-action").hidden=false;
  }finally{
+  clearTimeout(timeoutId);clearInterval(countdownId);window.removeEventListener("beforeunload",unloadGuard);overlay.classList.remove("show");document.body.style.overflow="";
   if(!readyPdfBlob)button.disabled=true;
  }
 }
