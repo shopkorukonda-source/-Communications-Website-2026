@@ -51,6 +51,21 @@ body{min-height:100vh;margin:0;background:linear-gradient(180deg,#f1f8f8 0%,#f7f
 @media(max-width:900px){.wrap{padding:16px 18px 32px}.top{margin-bottom:20px}.refund-layout{max-width:620px;grid-template-columns:1fr;gap:15px}.intro{min-height:0;padding:24px 22px}.intro h1{margin:16px 0 9px}.intro-points{grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}.intro-note{margin-top:18px}.lookup-card{padding:25px}.footer{max-width:620px}}
 @media(max-width:520px){.wrap{padding:12px 13px 26px}.top{padding:6px 1px 13px;margin-bottom:15px}.brand{font-size:13px;letter-spacing:.055em}.brand:before{width:31px;height:31px}.pill{font-size:9px;padding:8px 10px}.refund-layout{gap:12px}.intro{padding:20px 18px;border-radius:18px}.iconbox{width:44px;height:44px;border-radius:13px;font-size:22px}.intro h1{font-size:27px;margin:13px 0 8px}.intro p{font-size:12px;line-height:1.6}.intro-points{grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.intro-point{font-size:10px;gap:7px}.intro-point b{width:21px;height:21px;flex:0 0 21px}.intro-note{margin-top:14px;padding:11px 12px;font-size:10px}.lookup-card{padding:20px 16px;border-radius:18px}.card-title .mini{width:38px;height:38px}.card-title h2{font-size:19px}.lookup-card>p{font-size:12px;margin-bottom:15px}.lookup-card label{font-size:11px;margin-top:14px}.lookup-card input{min-height:49px;font-size:13px}.lookup-card button{min-height:51px;margin-top:18px;font-size:12px}.footer{margin-top:18px}}
 @media(prefers-reduced-motion:reduce){.lookup-card button{transition:none}}
+ 
+.status-panel{margin-top:18px;padding:18px;border:1px solid #dce9e9;border-radius:16px;background:#f8fbfc}
+.status-head{display:flex;align-items:center;gap:12px}
+.status-icon{width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:grid;place-items:center;font-size:21px;font-weight:950;background:#e5f8ee;color:#078b54}
+.status-icon.spin{border:4px solid #d9eee5;border-top-color:#079b62;animation:refundSpin .8s linear infinite;font-size:0}
+.status-icon.fail{background:#fff0ed;color:#c62828}
+.status-icon.done{background:#e5f8ee;color:#078b54}
+.status-panel h3{margin:0 0 4px;color:var(--navy);font-size:16px}
+.status-panel p{margin:0;color:#617580;font-size:12px;line-height:1.6}
+.status-track{height:7px;margin:16px 0 8px;border-radius:99px;background:#e5eeee;overflow:hidden}
+.status-track span{display:block;width:42%;height:100%;border-radius:99px;background:linear-gradient(90deg,#079b65,#35d39a);animation:refundProgress 1.35s ease-in-out infinite}
+.status-time{font-size:11px;font-weight:850;color:#087b62}
+@keyframes refundSpin{to{transform:rotate(360deg)}}
+@keyframes refundProgress{0%{transform:translateX(-110%)}100%{transform:translateX(250%)}}
+@media(prefers-reduced-motion:reduce){.status-icon.spin,.status-track span{animation:none}}
 </style>
 </head>
 <body>
@@ -85,13 +100,24 @@ const db=createClient("https://fvjtbefsuzhrjimpmdop.supabase.co","sb_publishable
 const $=id=>document.getElementById(id);
 function row(label,value){const d=document.createElement("div");d.className="refund-row";const s=document.createElement("span");s.textContent=label;const b=document.createElement("strong");b.textContent=value||"—";d.append(s,b);return d}
 function fmt(v){return v?new Date(v).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"}):"—"}
-$("lookup").addEventListener("submit",async e=>{e.preventDefault();const btn=$("submit");btn.disabled=true;$("results").replaceChildren();$("message").textContent="Checking Cashfree refund status…";
+function panel(title,description,mode="working",elapsed=""){const box=document.createElement("section");box.className="status-panel";const head=document.createElement("div");head.className="status-head";const ico=document.createElement("div");ico.className="status-icon "+(mode==="working"?"spin":mode);if(mode!=="working")ico.textContent=mode==="done"?"✓":"!";const body=document.createElement("div");const h=document.createElement("h3");h.textContent=title;const p=document.createElement("p");p.textContent=description;body.append(h,p);head.append(ico,body);box.append(head);if(mode==="working"){const track=document.createElement("div");track.className="status-track";track.innerHTML="<span></span>";const time=document.createElement("div");time.className="status-time";time.textContent=elapsed;box.append(track,time)}return box}
+function elapsedText(start){if(!start)return "Processing time is not available";const sec=Math.max(0,Math.floor((Date.now()-new Date(start).getTime())/1000));return "Time elapsed: "+Math.floor(sec/60)+"m "+(sec%60)+"s"}
+$("lookup").addEventListener("submit",async e=>{e.preventDefault();const btn=$("submit");btn.disabled=true;$("results").replaceChildren();$("message").textContent="Checking your payment and document status…";
 try{const {data,error}=await db.functions.invoke("slv-refund-status",{body:{document_number:$("doc").value.trim(),mobile:$("mobile").value.trim()}});
-if(error)throw error;if(!data?.found){$("message").textContent=data?.message||"No refund record found.";return}
-$("message").textContent=data.message||"Refund records found.";
-for(const r of data.refunds||[]){const card=document.createElement("section");card.className="refund-item";const h=document.createElement("h3");h.textContent=r.service||"Online service";card.append(h);
-const statusLabel=r.status==="success"?"Refund completed":r.status==="pending"?"Refund initiated — processing":r.status==="failed"?"Refund failed":"Refund status needs confirmation";
-card.append(row("Current Cashfree status",statusLabel),row("Refund amount","₹"+Number(r.refund_amount).toFixed(2)),row("SLV refund ID",r.refund_id),row("Cashfree refund ID",r.cashfree_refund_id),row("Initiated date",fmt(r.initiated_at)),row("Expected credit by",r.expected_credit_by?fmt(r.expected_credit_by):"Not available"),row("Bank reference / ARN",r.bank_reference),row("Last update",r.status_description));$("results").append(card)}
+if(error)throw error;if(!data?.found){$("message").textContent=data?.message||"No matching payment record found.";return}
+$("message").textContent="We found your payment record(s). See the latest status below.";
+for(const o of data.orders||[]){const card=document.createElement("section");card.className="refund-item";const h=document.createElement("h3");h.textContent=o.service||"Online service";card.append(h,row("Payment status",o.payment_status),row("Order reference",o.order_id));
+if(o.fulfillment_status==="success"){card.append(panel("PDF generation successful","The provider reported that your PDF was generated. If a download link is not shown here, contact SLV support with this order reference.","done"),row("Provider reference",o.fulfillment_reference||"Not available"))}
+else if(o.fulfillment_status==="processing"||o.fulfillment_status==="not_started"){card.append(panel("Document processing","Your paid request is being checked. Keep this page open and check again shortly. "+(o.fulfillment_message||""),"working",elapsedText(o.created_at)))}
+else if(o.fulfillment_status==="failed"){card.append(panel("Document request failed","The PDF request failed. Refund initiation is not confirmed yet; SLV must verify the provider result and create the refund before it can be shown as initiated.","fail"),row("Details",o.fulfillment_message||"Not available"))}
+else{card.append(panel("Payment received — document status needs verification","We could not confirm whether the provider completed the PDF. Do not pay again or submit another request. SLV must reconcile the provider result before a refund can be initiated.","fail"),row("Details",o.fulfillment_message||"Status pending verification"))}
+$("results").append(card)}
+for(const r of data.refunds||[]){const card=document.createElement("section");card.className="refund-item";const h=document.createElement("h3");h.textContent=(r.service||"Online service")+" — Refund";card.append(h);
+if(r.status==="pending"||r.status==="requested")card.append(panel("Refund initiated","Cashfree has a refund record. Your refund is being processed.","working","Bank credit time depends on your bank."));
+else if(r.status==="success")card.append(panel("Refund completed","Cashfree reports that the refund is successful.","done"));
+else if(r.status==="failed")card.append(panel("Refund failed","Cashfree reports that this refund failed. Please contact SLV support.","fail"));
+else card.append(panel("Refund status being verified","The latest refund status could not be confirmed.","working"));
+card.append(row("Refund amount","₹"+Number(r.refund_amount).toFixed(2)),row("SLV refund ID",r.refund_id),row("Cashfree refund ID",r.cashfree_refund_id),row("Initiated date",fmt(r.initiated_at)),row("Expected credit by",r.expected_credit_by?fmt(r.expected_credit_by):"Not available"),row("Bank reference / ARN",r.bank_reference),row("Last update",r.status_description));$("results").append(card)}
 }catch(err){$("message").textContent="Unable to check status. Please try again later."}finally{btn.disabled=false}});
 </script></body></html>
 </body></html>
