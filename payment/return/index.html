@@ -172,7 +172,7 @@ async function runFulfilment(payload){
  button.disabled=true;
  $("process-box").hidden=false;
  $("process-title").textContent="Sending your document request";
- $("process-sub").textContent="Securely contacting API Nice. Please keep this page open.";
+ $("process-sub").textContent=currentServiceCode==="rc_download"?"Securely contacting Way2API. Please keep this page open.":"Securely contacting API Nice. Please keep this page open.";
  $("fulfilment-message").textContent="Your payment is verified. We are requesting your PDF now.";
  try{
   const response=await fetch(supabaseUrl+"/functions/v1/dlrc-fulfillment",{
@@ -192,7 +192,7 @@ async function runFulfilment(payload){
    $("process-step-1").className="process-step done";
    const state=result.fulfillment_status||"failed";
    $("fulfilment-title").textContent=state==="uncertain"?"Request status needs checking":"Document could not be generated";
-   $("fulfilment-message").textContent=(result.error||"API Nice did not return the PDF.")+" Do not pay again. Contact SLV Communications with order ID "+orderId+".";
+   $("fulfilment-message").textContent=(result.error||(currentServiceCode==="rc_download"?"Way2API did not return the PDF.":"API Nice did not return the PDF."))+" Do not pay again. Contact SLV Communications with order ID "+orderId+".";
    return;
   }
   $("process-title").textContent="PDF received — checking file";
