@@ -58,6 +58,9 @@ margin:0 auto;padding:0;border:0;background:transparent;box-shadow:none;text-ali
 @keyframes slvspin{to{transform:rotate(360deg)}}
 @keyframes slvprogress{0%{transform:translateX(-110%)}100%{transform:translateX(290%)}}
 @keyframes slvpulse{50%{box-shadow:0 0 0 7px #d9f3e1}}
+.refund-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 0;padding:13px 17px;border-radius:12px;background:#b42318;color:#fff;text-decoration:none;font-size:12px;font-weight:900;letter-spacing:.03em;animation:refundBlink 1.1s ease-in-out infinite;box-shadow:0 0 0 0 #ef444466}
+@keyframes refundBlink{0%,100%{opacity:1;box-shadow:0 0 0 0 #ef444466}50%{opacity:.62;box-shadow:0 0 0 7px #ef444422}}
+@media(prefers-reduced-motion:reduce){.refund-action{animation:none}}
 @media(prefers-reduced-motion:reduce){.process-spinner,.process-track span,.process-step.active i{animation:none}}
 
 .secondary{background:#fff;color:#086c31;box-shadow:none;border:1px solid #b8d9c3}
@@ -104,6 +107,7 @@ margin:0 auto;padding:0;border:0;background:transparent;box-shadow:none;text-ali
 <section class="panel" id="fulfilment" hidden>
  <div class="panel-heading"><div class="panel-icon">▣</div><div><h2 id="fulfilment-title">Your Document</h2><p>Your RC / Driving Licence PDF</p></div></div>
  <p id="fulfilment-message">Please wait. Do not close this page.</p>
+ <a id="refund-action" class="refund-action" href="../../refund-status/" hidden>↻ START / CHECK REFUND STATUS</a>
  <div class="process-box" id="process-box" hidden aria-live="polite">
   <div class="process-top"><div class="process-spinner" id="process-spinner" aria-hidden="true"></div><div><div class="process-title" id="process-title">Preparing your document</div><div class="process-sub" id="process-sub">Please keep this page open.</div></div></div>
   <div class="process-track"><span></span></div>
@@ -226,6 +230,7 @@ async function runFulfilment(payload){
    const state=result.fulfillment_status||"failed";
    $("fulfilment-title").textContent=state==="uncertain"?"Request status needs checking":"Document could not be generated";
    $("fulfilment-message").textContent=(result.error||(currentServiceCode==="rc_download"?"Way2API did not return the PDF.":"API Nice did not return the PDF."))+" Please contact SLV Communications if you need help.";
+   $("refund-action").hidden=false;
    return;
   }
   $("process-title").textContent="PDF received — checking file";
@@ -256,6 +261,7 @@ async function runFulfilment(payload){
   $("process-track").hidden=true;
   $("fulfilment-title").textContent="Request status needs checking";
   $("fulfilment-message").textContent=(error?.message||"Could not confirm the provider response.")+" Please contact SLV Communications if you need help.";
+  $("refund-action").hidden=false;
  }finally{
   if(!readyPdfBlob)button.disabled=true;
  }
