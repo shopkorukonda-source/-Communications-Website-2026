@@ -219,11 +219,19 @@ async function runFulfilment(payload){
  $("process-sub").textContent=currentServiceCode==="rc_download"?"Securely contacting NiceAPI. Please keep this page open.":"Securely contacting NiceAPI. Please keep this page open.";
  $("fulfilment-message").textContent=currentServiceCode==="rc_owner_history"?"Your payment is verified. We are retrieving vehicle owner history.":"Your payment is verified. We are requesting your PDF now.";
  try{
-  const response=await fetch(supabaseUrl+"/functions/v1/dlrc-fulfillment",{
+  // Recover an already-saved PDF first. This avoids calling the paid provider twice after a page refresh.
+  let response=await fetch(supabaseUrl+"/functions/v1/dlrc-fulfillment",{
    method:"POST",
    headers:{"Content-Type":"application/json","apikey":publicKey},
-   body:JSON.stringify({order_id:orderId,...payload})
+   body:JSON.stringify({order_id:orderId,action:"download"})
   });
+  if(!response.ok || !(response.headers.get("content-type")||"").includes("application/pdf")){
+   response=await fetch(supabaseUrl+"/functions/v1/dlrc-fulfillment",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","apikey":publicKey},
+    body:JSON.stringify({order_id:orderId,...payload})
+   });
+  }
   const type=response.headers.get("content-type")||"";
   if(response.ok&&type.includes("application/json")&&currentServiceCode==="rc_owner_history"){
    const result=await response.json();
