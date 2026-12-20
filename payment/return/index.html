@@ -11,7 +11,20 @@ body{min-height:100vh;background:#f5f8fb;color:var(--ink)}
 .top{padding:10px 2px 18px;align-items:center;border-bottom:3px solid #13b94b;margin-bottom:20px}
 .brand{font-size:15px;letter-spacing:.1em;color:#102b45;font-weight:900}.brand span{color:#07933b}
 .pill{background:#fff;border-color:#dcebe8;color:#087f75;font-weight:800;letter-spacing:.08em}
-.pay-shell{max-width:1100px;margin:0 auto;padding:0;border:0;background:transparent;box-shadow:none;text-align:left;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:16px;align-items:stretch}
+/* Minimal DL / RC post-payment experience */
+.top,.order-strip,#receipt,.benefit-strip,.refund-guide,.actions,.trust-note,.back{display:none!important}
+.pay-shell{display:block;max-width:620px;margin:34px auto 0;padding:0;border:0;background:transparent;box-shadow:none}
+.status-hero{display:flex;flex-direction:column;gap:10px;justify-content:center;text-align:center;padding:24px 18px;margin:0 0 14px;border-radius:20px}
+.status-hero #message{text-align:center}
+#fulfilment{display:block;width:100%;padding:26px 22px;border-radius:20px;text-align:center}
+#fulfilment .panel-heading{display:none}
+#fulfilment-message{font-size:14px;color:#536b70;margin:0 0 16px}
+#process-box{margin:14px 0 18px;text-align:left}
+#fulfilment-fields{margin-top:12px;text-align:left}
+#fulfilment-submit{width:100%;min-height:54px;font-size:15px}
+#fulfilment-title{font-size:21px;text-align:center;color:#087e75}
+.footer{display:none}
+margin:0 auto;padding:0;border:0;background:transparent;box-shadow:none;text-align:left;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:16px;align-items:stretch}
 .status-hero{grid-column:1/-1;text-align:left;padding:25px 28px;margin-bottom:2px;border-radius:16px;background:linear-gradient(105deg,#e8f8ed,#f5fff7);border:1px solid #cdebd5;color:#102b45;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:18px}.status-hero:after{content:"";position:absolute;inset:auto -3% -55px -3%;height:95px;border-top:3px solid #18c98b;border-radius:50%;transform:rotate(-2deg);opacity:.7}.status-hero #message{color:#526675;text-align:left;margin:0}.status-hero:after{border-color:#16b84b}
 .pay-mark{width:58px;height:58px;flex:0 0 58px;border-radius:50%;display:grid;place-items:center;margin:0;background:#0aaf45;color:#fff;font-size:29px;font-weight:900;box-shadow:0 5px 14px #0aaf4530}
 .pay-shell h1{font-size:clamp(24px,3vw,31px);letter-spacing:-.035em;line-height:1.15;margin:0 0 5px;color:#102b45}
@@ -95,7 +108,7 @@ body{min-height:100vh;background:#f5f8fb;color:var(--ink)}
   <label id="fulfilment-number-label" for="fulfilment-number">Document number</label><input id="fulfilment-number" autocomplete="off">
   <div id="fulfilment-dob-wrap"><label for="fulfilment-dob">Date of birth</label><input id="fulfilment-dob" type="date"></div>
   <div id="fulfilment-chip-wrap" hidden><label for="fulfilment-chiptype">RC Chip Type</label><select id="fulfilment-chiptype"><option value="1">Chip</option><option value="2">Non-Chip</option></select><p>Card design: New BG</p></div>
-  <button class="pay-action" id="fulfilment-submit" type="button">↓ &nbsp; DOWNLOAD PDF</button>
+  <button class="pay-action" id="fulfilment-submit" type="button" hidden>↓ &nbsp; YOUR PDF IS READY — CLICK TO DOWNLOAD</button>
  </div>
 </section>
 <section class="benefit-strip"><div class="benefit">✓ Secure Payment<small>Processed via Cashfree</small></div><div class="benefit">⚡ Fast Processing<small>Provider status verified</small></div><div class="benefit">◈ Data Protection<small>Your details stay protected</small></div><div class="benefit">☏ SLV Support<small>Help with your order ID</small></div></section><section class="refund-guide"><div><h2>↻ &nbsp; Refund Guidance</h2><p>If the provider confirms that no charge was taken and the document cannot be generated, the refund process will be initiated. Track an available refund using your document number and mobile number.</p></div><a class="pay-action secondary" href="../../refund-status/">⌕ &nbsp; CHECK REFUND STATUS</a></section><div class="actions"><button class="pay-action secondary" id="retry" hidden>↻ &nbsp; CHECK PAYMENT AGAIN</button><button class="pay-action" id="print-receipt" hidden>▤ &nbsp; PRINT / SAVE RECEIPT</button><a class="pay-action secondary" href="../../">⌂ &nbsp; BACK TO HOME</a><a class="pay-action" href="../../#modern-services">▤ &nbsp; USE ANOTHER SERVICE</a></div>
@@ -110,6 +123,8 @@ const supabaseUrl="https://fvjtbefsuzhrjimpmdop.supabase.co";
 const publicKey="sb_publishable_ntLQ0BhfjcRnkxjt6xmRAQ_tBl5LtGD";
 let currentServiceCode="";
 let fulfilmentStarted=false;
+let readyPdfBlob=null;
+let readyPdfUrl=null;
 const $=id=>document.getElementById(id);$("order-ref").textContent=orderId||"No order reference found";
 function statusView(heading,message,mark){$("heading").textContent=heading;$("message").textContent=message;$("mark").textContent=mark;}
 async function check(){
@@ -120,13 +135,13 @@ async function check(){
   const {data,error}=await db.functions.invoke("slv-common-payments",{body:{action:"verify_payment",order_id:orderId}});
   if(error)throw error;
   if(data?.status==="success"&&data.receipt){
-   const r=data.receipt;statusView("Payment Successful","Your payment has been verified and received successfully.","✓");
+   const r=data.receipt;statusView("Payment Successful","Your PDF is being prepared. Please wait…","✓");
    $("r-service").textContent=r.service_name||"SLV Online Service";
    $("r-date").textContent=r.paid_at?new Date(r.paid_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"}):"—";
    $("r-order").textContent=r.order_id||orderId;$("r-payment").textContent=r.payment_id||"Not supplied";
    $("r-method").textContent=r.payment_method||"Not supplied";
    $("r-amount").textContent=new Intl.NumberFormat("en-IN",{style:"currency",currency:r.currency||"INR"}).format(Number(r.amount||0));
-   $("receipt").hidden=false;$("print-receipt").hidden=false;
+   $("receipt").hidden=true;$("print-receipt").hidden=true;
    currentServiceCode=r.service_code||"";
    if(currentServiceCode==="dl_download"||currentServiceCode==="rc_download"){
     $("fulfilment").hidden=false;
@@ -135,7 +150,7 @@ async function check(){
     $("fulfilment-number").placeholder=currentServiceCode==="dl_download"?"Enter DL number":"Enter vehicle number";
     $("fulfilment-dob-wrap").hidden=currentServiceCode!=="dl_download";
     $("fulfilment-chip-wrap").hidden=currentServiceCode!=="rc_download";
-    $("fulfilment-fields").hidden=false;
+    $("fulfilment-fields").hidden=true;
     const requestKey=sessionStorage.getItem("slv_dlrc_order_"+currentServiceCode);
     const saved=requestKey?sessionStorage.getItem("slv_dlrc_"+requestKey):null;
     if(saved){
@@ -143,7 +158,7 @@ async function check(){
       if(payload.dob){const [d,m,y]=payload.dob.split("-");$("fulfilment-dob").value=y+"-"+m+"-"+d;}
       runFulfilment(payload);
      }catch(_){$("fulfilment-message").textContent="Please re-enter your document details below.";}
-    }else{$("fulfilment-message").textContent="Payment verified. Enter your document details below to request your PDF.";}
+    }else{$("fulfilment-fields").hidden=false;$("fulfilment-message").textContent="Enter your document details to prepare your PDF.";}
    }
   }else if(data?.status==="pending"){
    const gatewayState=String(data.gateway_order_status||"UNKNOWN").toUpperCase();
@@ -169,7 +184,7 @@ async function runFulfilment(payload){
  if(fulfilmentStarted)return;
  fulfilmentStarted=true;
  const button=$("fulfilment-submit");
- button.disabled=true;
+ button.hidden=true;button.disabled=true;readyPdfBlob=null;
  $("process-box").hidden=false;
  $("process-title").textContent="Sending your document request";
  $("process-sub").textContent=currentServiceCode==="rc_download"?"Securely contacting Way2API. Please keep this page open.":"Securely contacting API Nice. Please keep this page open.";
@@ -201,19 +216,20 @@ async function runFulfilment(payload){
   $("process-step-2").className="process-step active";
   const blob=await response.blob();
   if(blob.size<100||blob.type&&!blob.type.includes("pdf"))throw new Error("The returned file does not appear to be a valid PDF.");
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");
-  a.href=url;a.download=currentServiceCode==="dl_download"?"Driving-Licence.pdf":"RC-Card.pdf";
-  document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),30000);
+  readyPdfBlob=blob;
   $("process-step-2").className="process-step done";
   $("process-step-3").className="process-step done";
   $("process-spinner").style.display="none";
-  $("process-title").textContent="Download started successfully";
-  $("process-sub").textContent="Your PDF has been sent to your device.";
+  $("process-title").textContent="Your PDF is ready";
+  $("process-sub").textContent="Tap the download button below to save your document.";
   $("process-track").hidden=true;
-  $("fulfilment-title").textContent="Document ready";
-  $("fulfilment-message").textContent="Your PDF download has started. If it did not download, check your browser downloads. Do not submit this order again.";
+  $("process-box").hidden=true;
+  $("fulfilment-title").textContent="Your PDF is ready";
+  $("fulfilment-message").textContent="Click below to download your PDF.";
+  $("fulfilment-fields").hidden=false;
+  $("fulfilment-number").closest("label")?.remove();
+  $("fulfilment-number").hidden=true;$("fulfilment-dob-wrap").hidden=true;$("fulfilment-chip-wrap").hidden=true;
+  button.hidden=false;button.disabled=false;button.textContent="↓  YOUR PDF IS READY — CLICK TO DOWNLOAD";
  }catch(error){
   $("process-spinner").style.display="none";
   $("process-track").hidden=true;
@@ -223,10 +239,20 @@ async function runFulfilment(payload){
   $("fulfilment-title").textContent="Request status needs checking";
   $("fulfilment-message").textContent=(error?.message||"Could not confirm the provider response.")+" Do not pay again. Contact SLV Communications with order ID "+orderId+".";
  }finally{
-  button.disabled=true;
+  if(!readyPdfBlob)button.disabled=true;
  }
 }
 $("fulfilment-submit").addEventListener("click",()=>{
+ if(readyPdfBlob){
+  const button=$("fulfilment-submit");button.disabled=true;button.textContent="⏳  DOWNLOADING…";
+  $("fulfilment-message").textContent="Your PDF is downloading. Please wait…";
+  const url=URL.createObjectURL(readyPdfBlob);const a=document.createElement("a");
+  a.href=url;a.download=currentServiceCode==="dl_download"?"Driving-Licence.pdf":"RC-Card.pdf";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+  button.textContent="✓  DOWNLOAD STARTED";$("fulfilment-message").textContent="Your PDF download has started.";
+  return;
+ }
  if(currentServiceCode==="dl_download"){
   const dob=$("fulfilment-dob").value;
   if(!dob){$("fulfilment-message").textContent="Enter your date of birth.";return;}
