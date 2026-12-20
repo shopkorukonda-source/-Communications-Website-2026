@@ -148,6 +148,12 @@
 }
 @media(max-width:370px){.service-grid{grid-template-columns:1fr}.service-head{flex-direction:row;align-items:center}}
 
+.refund-process-card{animation:slvRefundCardBlink 1.25s ease-in-out infinite;box-shadow:0 0 0 0 rgba(180,35,24,.22)!important}
+.refund-process-card .service-icon{background:#fff0ee!important;color:#b42318!important}
+.refund-process-card .refund-process-link{background:#b42318!important;color:#fff!important;border-color:#b42318!important;animation:slvRefundButtonBlink 1.05s ease-in-out infinite}
+@keyframes slvRefundCardBlink{0%,100%{border-color:#e7b4ae;box-shadow:0 0 0 0 rgba(180,35,24,.18)!important}50%{border-color:#b42318;box-shadow:0 0 0 5px rgba(180,35,24,.09)!important}}
+@keyframes slvRefundButtonBlink{0%,100%{opacity:1}50%{opacity:.58}}
+@media(prefers-reduced-motion:reduce){.refund-process-card,.refund-process-card .refund-process-link{animation:none}}
 </style>
 </head>
 <body class="cards-page">
@@ -192,6 +198,11 @@
 </article>
 <article class="service-card rc-click-card" style="--accent:#2caa53;--tint:#e9f8ed" data-category="rto" data-search="driving licence dl download" data-href="../payment/checkout/?service_code=dl_download" role="link" tabindex="0" aria-label="Open Driving Licence Download order form">
 <div class="service-head"><div class="service-icon">🚗</div><h2>Driving Licence (DL)</h2></div><p>Driving Licence download assistance.</p><div class="service-meta"><span class="service-tag">₹50</span><span class="service-kind">PDF Download</span><a class="service-tag" href="../payment/checkout/?service_code=dl_download" aria-label="Order Driving Licence Download for ₹50">Order Now</a></div>
+</article>
+<article class="service-card refund-process-card" style="--accent:#b42318;--tint:#fff0ee" data-category="rto" data-search="refund process refund status failed order payment rto">
+ <div class="service-head"><div class="service-icon">↻</div><h2>Refund Process</h2></div>
+ <p>Check your RTO service refund status using your order details.</p>
+ <div class="service-meta"><span class="service-tag">REFUND SUPPORT</span><a class="service-tag refund-process-link" href="../refund-status/">CHECK / START REFUND</a></div>
 </article>
 <article class="service-card" style="--accent:#8655dc;--tint:#f1eaff" data-category="download" data-search="voter id electoral photo identity card ep ic download">
 <div class="service-head"><div class="service-icon">🗳️</div><h2>Voter ID Download</h2></div><p>Voter ID download assistance. New Voter ID application is not included.</p><div class="service-meta"><span class="service-tag">SERVICE LISTED</span><span class="service-kind">Download only</span></div>
