@@ -147,10 +147,10 @@ async function check(){
    $("r-amount").textContent=new Intl.NumberFormat("en-IN",{style:"currency",currency:r.currency||"INR"}).format(Number(r.amount||0));
    $("receipt").hidden=true;$("print-receipt").hidden=true;
    currentServiceCode=r.service_code||"";
-   if(["dl_download","rc_download","chassis_rc_download","ll_pdf_download"].includes(currentServiceCode)){
+   if(["dl_download","rc_download","chassis_rc_download","ll_pdf_download","rc_owner_history"].includes(currentServiceCode)){
     $("fulfilment").hidden=false;
     $("fulfilment-title").textContent=currentServiceCode==="dl_download"?"Driving Licence PDF":"RC PDF";
-    $("fulfilment-number-label").textContent=currentServiceCode==="dl_download"?"Driving Licence number":currentServiceCode==="chassis_rc_download"?"Vehicle chassis number":currentServiceCode==="ll_pdf_download"?"Learning Licence application number":"Vehicle Registration number";
+    $("fulfilment-number-label").textContent=currentServiceCode==="dl_download"?"Driving Licence number":currentServiceCode==="chassis_rc_download"?"Vehicle chassis number":currentServiceCode==="ll_pdf_download"?"Learning Licence application number":currentServiceCode==="rc_owner_history"?"Vehicle Registration number":"Vehicle Registration number";
     $("fulfilment-number").placeholder=currentServiceCode==="dl_download"?"Enter DL number":currentServiceCode==="chassis_rc_download"?"Enter chassis number":currentServiceCode==="ll_pdf_download"?"Enter LL application number":"Enter vehicle number";
     $("fulfilment-dob-wrap").hidden=currentServiceCode!=="dl_download";
     $("fulfilment-chip-wrap").hidden=currentServiceCode!=="rc_download";
@@ -192,7 +192,7 @@ async function runFulfilment(payload){
  $("process-box").hidden=false;
  $("process-title").textContent="Sending your document request";
  $("process-sub").textContent=currentServiceCode==="rc_download"?"Securely contacting Way2API. Please keep this page open.":"Securely contacting API Nice. Please keep this page open.";
- $("fulfilment-message").textContent="Your payment is verified. We are requesting your PDF now.";
+ $("fulfilment-message").textContent=currentServiceCode==="rc_owner_history"?"Your payment is verified. We are retrieving vehicle owner history.":"Your payment is verified. We are requesting your PDF now.";
  try{
   const response=await fetch(supabaseUrl+"/functions/v1/dlrc-fulfillment",{
    method:"POST",
@@ -200,6 +200,20 @@ async function runFulfilment(payload){
    body:JSON.stringify({order_id:orderId,...payload})
   });
   const type=response.headers.get("content-type")||"";
+  if(response.ok&&type.includes("application/json")&&currentServiceCode==="rc_owner_history"){
+   const result=await response.json();
+   $("process-spinner").style.display="none";$("process-track").hidden=true;$("process-box").hidden=true;
+   $("fulfilment-title").textContent="RC owner history ready";
+   $("fulfilment-message").textContent="Vehicle owner history retrieved successfully.";
+   const fields=result.fields||{};const history=Array.isArray(result.owner_history)?result.owner_history:[];
+   const box=document.createElement("section");box.className="process-box";box.style.marginTop="14px";
+   const heading=document.createElement("h3");heading.textContent="Vehicle details";box.appendChild(heading);
+   const addRow=(label,value)=>{const row=document.createElement("p");row.className="receipt-row";const k=document.createElement("span");k.textContent=label;const v=document.createElement("strong");v.textContent=String(value??"—");row.append(k,v);box.appendChild(row);};
+   addRow("RC Number",fields.rc_number||result.vehicle_number);addRow("Current owner number",fields.current_owner_number);addRow("Current owner name",fields.current_owner_name);
+   const h=document.createElement("h3");h.textContent="Previous owners";box.appendChild(h);
+   if(history.length){history.forEach(item=>addRow("Owner "+String(item.owner_number||""),item.owner_name||"—"));}else{addRow("History","No previous owners returned");}
+   $("fulfilment-fields").after(box);button.hidden=true;return;
+  }
   if(!response.ok||!type.includes("application/pdf")){
    let result={};
    try{result=await response.json();}catch(_){}
@@ -272,6 +286,10 @@ $("fulfilment-submit").addEventListener("click",()=>{
   const llNumber=$("fulfilment-number").value.trim().toUpperCase().replace(/\\s/g,"");
   if(!/^[A-Z0-9\\/-]{5,30}$/.test(llNumber)){$("fulfilment-message").textContent="Enter a valid Learning Licence application number.";return;}
   runFulfilment({llNumber});
+ }else if(currentServiceCode==="rc_owner_history"){
+  const vehicleNumber=$("fulfilment-number").value.trim().toUpperCase().replace(/[\\s-]/g,"");
+  if(!/^[A-Z0-9]{6,15}$/.test(vehicleNumber)){$("fulfilment-message").textContent="Enter a valid vehicle registration number.";return;}
+  runFulfilment({vehicleNumber});
  }
 });
 $("retry").addEventListener("click",check);$("print-receipt").addEventListener("click",()=>window.print());check();
