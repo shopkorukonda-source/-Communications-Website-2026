@@ -71,20 +71,21 @@ $("signupMobile").addEventListener("input",e=>{
 $("loginMobile").addEventListener("input",e=>e.target.value=digits(e.target.value));
 
 $("signupForm").addEventListener("submit",async e=>{
-  e.preventDefault();setBusy(e.currentTarget,true);message("authMessage","");
-  const full_name=$("fullName").value.trim(), mobile=digits($("signupMobile").value), village=$("village").value.trim();
-  if(!/^[6-9][0-9]{9}$/.test(mobile)){message("authMessage","Enter a valid 10-digit Indian mobile number.");setBusy(e.currentTarget,false);return;}
-  if(full_name.length<2||village.length<2){message("authMessage","Enter your full name and village.");setBusy(e.currentTarget,false);return;}
-  pendingRegistration={full_name,mobile,village};
-  try {
-    const {error}=await supabase.auth.signUp({phone:phone(mobile),password:mobile,options:{data:{full_name,village,partner_signup:true}}});
-    if(error) throw error;
-    showMode("otp");
-    message("authMessage","A verification code was requested for +91 "+mobile+". Enter the SMS code to finish registration.",true);
-  } catch(err) {
-    const detail=String(err?.message||"Registration request failed.");
-    message("authMessage",detail.includes("Phone signups are disabled")?"New registrations are currently disabled in Supabase Auth. Admin must enable Phone signups and configure SMS OTP.":detail);
-  } finally { setBusy(e.currentTarget,false); }
+  e.preventDefault();
+  const form=e.currentTarget;setBusy(form,true);message("authMessage","");
+  const full_name=$("fullName").value.trim(),mobile=digits($("signupMobile").value),village=$("village").value.trim();
+  if(!/^[6-9][0-9]{9}$/.test(mobile)){message("authMessage","Enter a valid 10-digit Indian mobile number.");setBusy(form,false);return;}
+  if(full_name.length<2||village.length<2){message("authMessage","Enter your full name and village.");setBusy(form,false);return;}
+  try{
+    await partnerAction({action:"public_partner_signup",full_name,mobile,village});
+    const {error}=await supabase.auth.signInWithPassword({phone:phone(mobile),password:mobile});
+    if(error) throw new Error("Account created, but automatic login failed. Please login using your mobile number as the initial password.");
+    const loaded=await loadPartner();
+    if(!loaded) throw new Error("Account created but partner profile could not be loaded. Please login again.");
+    message("dashboardMessage","Partner account created successfully. Change your initial password for security.",true);
+    form.reset();$("userIdPreview").value="";$("passwordPreview").value="";
+  }catch(err){message("authMessage",err.message||"Partner registration failed.");}
+  finally{setBusy(form,false);}
 });
 $("otpForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!pendingRegistration){message("authMessage","Registration details expired. Please start again.");showMode("signup");return;}
