@@ -118,7 +118,35 @@ $("logoutBtn").addEventListener("click",async()=>{await supabase.auth.signOut();
 $("refreshHistory").addEventListener("click",loadWallet);
 document.querySelectorAll("[data-amount]").forEach(b=>b.addEventListener("click",()=>{$("rechargeAmount").value=b.dataset.amount;}));
 
-$("rechargeForm").addEventListener("submit",async e=>{
+
+async function loadLlrApplications(){
+  const {data:rows,error}=await supabase.from("partner_llr_applications").select("id,application_number,date_of_birth,status,admin_remarks,result_storage_path,wallet_debit,created_at").eq("partner_user_id",partner.user_id).order("created_at",{ascending:false}).limit(100);
+  if(error){$("llrHistory").textContent="LLR history unavailable: "+error.message;return;}
+  $("llrHistory").innerHTML=rows?.length?rows.map(r=>{
+    const date=new Date(r.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"});
+    return '<div class="history-row"><div><b>'+escapeHtml(r.application_number)+'</b><small>'+date+' · ₹'+Number(r.wallet_debit).toFixed(2)+'</small><small>Status: '+escapeHtml(String(r.status).toUpperCase())+'</small>'+(r.admin_remarks?'<small>Admin: '+escapeHtml(r.admin_remarks)+'</small>':'')+'</div><div>'+(r.status==="success"&&r.result_storage_path?'<button type="button" class="secondary-btn llrPdf" data-path="'+escapeHtml(r.result_storage_path)+'">Download PDF</button>':'')+'</div></div>';
+  }).join(""):'<p class="muted">No LLR applications submitted.</p>';
+}
+$("llrForm").addEventListener("submit",async e=>{
+  e.preventDefault();setBusy(e.currentTarget,true);message("dashboardMessage","");
+  const application_number=$("llrNumber").value.trim(),date_of_birth=$("llrDob").value,password=$("llrPassword").value;
+  try{
+    const {data,error}=await supabase.rpc("submit_partner_llr_application",{p_application_number:application_number,p_date_of_birth:date_of_birth,p_application_password:password});
+    if(error)throw error;
+    $("llrPassword").value="";$("llrNumber").value="";$("llrDob").value="";
+    message("dashboardMessage","LLR application submitted. ₹350 debited from wallet.",true);
+    await loadWallet();await loadLlrApplications();
+  }catch(err){message("dashboardMessage",err.message||"LLR submission failed.");}
+  setBusy(e.currentTarget,false);
+});
+$("refreshLlr").addEventListener("click",loadLlrApplications);
+$("llrHistory").addEventListener("click",async e=>{
+  const b=e.target.closest(".llrPdf");if(!b)return;
+  const {data,error}=await supabase.storage.from("partner-llr-results").createSignedUrl(b.dataset.path,60);
+  if(error){message("dashboardMessage",error.message);return;}
+  window.open(data.signedUrl,"_blank","noopener");
+});
+\n$("rechargeForm").addEventListener("submit",async e=>{
   e.preventDefault();setBusy(e.currentTarget,true);message("dashboardMessage","");
   try{
     const amount=Number($("rechargeAmount").value);
