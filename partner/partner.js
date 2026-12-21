@@ -24,7 +24,14 @@ function showAuth(){ $("dashboardView").classList.add("hidden");$("authView").cl
 
 async function partnerAction(payload){
   const {data,error}=await supabase.functions.invoke("partner-portal",{body:payload});
-  if(error) throw new Error(data?.error || error.message || "Partner request failed.");
+  if(error){
+    let detail=data?.error;
+    if(!detail && error.context instanceof Response){
+      try{const body=await error.context.clone().json();detail=body?.error||body?.message;}catch{}
+    }
+    if(!detail && error.message?.includes("non-2xx")) detail="Signup request was rejected by Supabase. Please try Login if this mobile number was registered earlier, or contact SLV support.";
+    throw new Error(detail || error.message || "Partner request failed.");
+  }
   if(data?.error) throw new Error(data.error);
   return data;
 }
@@ -84,7 +91,12 @@ $("signupForm").addEventListener("submit",async e=>{
     if(!loaded) throw new Error("Account created but partner profile could not be loaded. Please login again.");
     message("dashboardMessage","Partner account created successfully. Change your initial password for security.",true);
     form.reset();$("userIdPreview").value="";$("passwordPreview").value="";
-  }catch(err){message("authMessage",err.message||"Partner registration failed.");}
+  }catch(err){
+    const detail=err.message||"Partner registration failed.";
+    message("authMessage",/phone number already registered|phone_exists|already been registered/i.test(detail)
+      ?"This mobile number is already registered in SLV login. Please use Login. If you have not set a password, contact SLV support to recover access."
+      :detail);
+  }
   finally{setBusy(form,false);}
 });
 $("otpForm").addEventListener("submit",async e=>{
@@ -123,7 +135,6 @@ if(passwordForm) passwordForm.addEventListener("submit",async e=>{
 $("logoutBtn").addEventListener("click",async()=>{await supabase.auth.signOut();partner=null;showAuth();showMode("login");});
 $("refreshHistory").addEventListener("click",loadWallet);
 document.querySelectorAll("[data-amount]").forEach(b=>b.addEventListener("click",()=>{$("rechargeAmount").value=b.dataset.amount;}));
-
 
 async function loadLlrApplications(){
   const {data:rows,error}=await supabase.from("partner_llr_applications").select("id,application_number,date_of_birth,status,admin_remarks,result_storage_path,wallet_debit,created_at").eq("partner_user_id",partner.user_id).order("created_at",{ascending:false}).limit(100);
