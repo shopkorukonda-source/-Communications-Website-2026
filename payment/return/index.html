@@ -174,7 +174,7 @@ async function check(){
    if(currentServiceCode==="pan_find"){
     $("fulfilment").hidden=false;$("fulfilment-title").textContent="Find PAN";$("fulfilment-message").textContent="Payment verified. Securely checking the Aadhaar-linked PAN with API Nice…";$("fulfilment-fields").hidden=true;$("process-box").hidden=false;$("process-title").textContent="Verifying Aadhaar-linked PAN";$("process-sub").textContent="Please keep this page open while API Nice responds.";$("process-track").hidden=false;$("refund-action").hidden=true;
     const aadhaar=sessionStorage.getItem("slv_pan_aadhaar_"+orderId);
-    if(!/^\\d{12}$/.test(String(aadhaar||""))){$("process-box").hidden=true;$("fulfilment-title").textContent="Payment successful — details unavailable";$("fulfilment-message").textContent="Your ₹50 payment is verified, but the Aadhaar details are not available in this browser session. Please contact SLV support with your order ID. Do not pay again.";$("refund-action").hidden=false;$("refund-action").textContent="CONTACT / CHECK ORDER STATUS";return;}
+    if(!/^\d{12}$/.test(String(aadhaar||""))){$("process-box").hidden=true;$("fulfilment-title").textContent="Payment successful — details unavailable";$("fulfilment-message").textContent="Your ₹50 payment is verified, but the Aadhaar details are not available in this browser session. Please contact SLV support with your order ID. Do not pay again.";$("refund-action").hidden=false;$("refund-action").textContent="CONTACT / CHECK ORDER STATUS";return;}
     runPanLookup(aadhaar);return;
    }
    if(["dl_download","rc_download","chassis_rc_download","ll_pdf_download","rc_owner_history"].includes(currentServiceCode)){
