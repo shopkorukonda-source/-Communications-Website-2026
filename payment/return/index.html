@@ -137,6 +137,7 @@ margin:0 auto;padding:0;border:0;background:transparent;box-shadow:none;text-ali
   <div id="fulfilment-chip-wrap" hidden><label for="fulfilment-chiptype">RC Chip Type</label><select id="fulfilment-chiptype"><option value="1">Chip</option><option value="2">Non-Chip</option></select><p>Card design: New BG</p></div>
  </div>
  <button class="pay-action" id="fulfilment-submit" type="button" hidden>↓ &nbsp; YOUR PDF IS READY — CLICK TO DOWNLOAD</button>
+ <a class="pay-action" id="pdf-download-link" href="#" hidden style="width:100%;min-height:54px;display:none;align-items:center;justify-content:center">↓ &nbsp; DOWNLOAD YOUR PDF</a>
 </section>
 <section class="benefit-strip"><div class="benefit">✓ Secure Payment<small>Processed via Cashfree</small></div><div class="benefit">⚡ Fast Processing<small>Provider status verified</small></div><div class="benefit">◈ Data Protection<small>Your details stay protected</small></div><div class="benefit">☏ SLV Support<small>Help with your order ID</small></div></section><section class="refund-guide"><div><h2>↻ &nbsp; Refund Guidance</h2><p>If the provider confirms that no charge was taken and the document cannot be generated, the refund process will be initiated. Track an available refund using your document number and mobile number.</p></div><a class="pay-action secondary" href="../../refund-status/">⌕ &nbsp; CHECK REFUND STATUS</a></section><div class="actions"><button class="pay-action secondary" id="retry" hidden>↻ &nbsp; CHECK PAYMENT AGAIN</button><button class="pay-action" id="print-receipt" hidden>▤ &nbsp; PRINT / SAVE RECEIPT</button><a class="pay-action secondary" href="../../">⌂ &nbsp; BACK TO HOME</a><a class="pay-action" href="../../#modern-services">▤ &nbsp; USE ANOTHER SERVICE</a></div>
 <p class="trust-note"><b>✓</b><span>Payment verification and document delivery are separate steps. A successful payment does not mean the PDF is ready; the download status changes only after a valid PDF is returned. Never pay again for the same order.</span></p>
@@ -298,7 +299,11 @@ async function runFulfilment(payload){
   $("fulfilment-number-label").hidden=true;
   $("fulfilment-number").hidden=true;$("fulfilment-dob-wrap").hidden=true;$("fulfilment-chip-wrap").hidden=true;
   $("process-box").hidden=false;
-  button.hidden=false;button.removeAttribute("hidden");button.style.setProperty("display","inline-flex","important");button.disabled=false;button.textContent="↓  DOWNLOAD YOUR PDF";
+  button.hidden=true;button.disabled=true;
+  const downloadLink=$("pdf-download-link");
+  downloadLink.href=URL.createObjectURL(readyPdfBlob);
+  downloadLink.download=currentServiceCode==="dl_download"?"Driving-Licence.pdf":currentServiceCode==="chassis_rc_download"?"RC-Chassis-Download.pdf":currentServiceCode==="ll_pdf_download"?"Learning-Licence.pdf":"RC-Card.pdf";
+  downloadLink.hidden=false;downloadLink.removeAttribute("hidden");downloadLink.style.setProperty("display","inline-flex","important");downloadLink.style.setProperty("visibility","visible","important");
   $("refund-action").hidden=true;
  }catch(error){
   $("process-spinner").style.display="none";
@@ -315,6 +320,13 @@ async function runFulfilment(payload){
   if(!readyPdfBlob)button.disabled=true;
  }
 }
+$("pdf-download-link").addEventListener("click",()=>{
+ const link=$("pdf-download-link");
+ setTimeout(()=>{if(link.href.startsWith("blob:"))URL.revokeObjectURL(link.href);},30000);
+ link.textContent="✓  DOWNLOAD STARTED";link.style.pointerEvents="none";
+ $("fulfilment-message").textContent="Your PDF download has started. Temporary server copy will be deleted.";
+ fetch(supabaseUrl+"/functions/v1/dlrc-fulfillment",{method:"POST",headers:{"Content-Type":"application/json","apikey":publicKey},body:JSON.stringify({order_id:orderId,action:"confirm_download"})}).catch(()=>{});
+});
 $("fulfilment-submit").addEventListener("click",()=>{
  if(readyPdfBlob){
   const button=$("fulfilment-submit");button.disabled=true;button.classList.add("is-downloading");button.textContent="DOWNLOADING…";
