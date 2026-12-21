@@ -299,11 +299,12 @@ async function runFulfilment(payload){
   $("fulfilment-number-label").hidden=true;
   $("fulfilment-number").hidden=true;$("fulfilment-dob-wrap").hidden=true;$("fulfilment-chip-wrap").hidden=true;
   $("process-box").hidden=false;
-  button.hidden=true;button.disabled=true;
+  button.hidden=false;button.removeAttribute("hidden");button.style.setProperty("display","inline-flex","important");button.style.setProperty("visibility","visible","important");button.style.setProperty("opacity","1","important");button.disabled=false;button.textContent="↓  DOWNLOAD YOUR PDF";
   const downloadLink=$("pdf-download-link");
   downloadLink.href=URL.createObjectURL(readyPdfBlob);
   downloadLink.download=currentServiceCode==="dl_download"?"Driving-Licence.pdf":currentServiceCode==="chassis_rc_download"?"RC-Chassis-Download.pdf":currentServiceCode==="ll_pdf_download"?"Learning-Licence.pdf":"RC-Card.pdf";
-  downloadLink.hidden=false;downloadLink.removeAttribute("hidden");downloadLink.style.setProperty("display","inline-flex","important");downloadLink.style.setProperty("visibility","visible","important");
+  downloadLink.hidden=false;downloadLink.removeAttribute("hidden");downloadLink.style.setProperty("display","inline-flex","important");downloadLink.style.setProperty("visibility","visible","important");downloadLink.style.setProperty("opacity","1","important");
+  $("fulfilment-message").textContent="Your PDF is ready. Tap DOWNLOAD YOUR PDF below to save it.";
   $("refund-action").hidden=true;
  }catch(error){
   $("process-spinner").style.display="none";
