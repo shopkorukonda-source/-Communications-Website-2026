@@ -171,6 +171,12 @@ async function check(){
    $("r-amount").textContent=new Intl.NumberFormat("en-IN",{style:"currency",currency:r.currency||"INR"}).format(Number(r.amount||0));
    $("receipt").hidden=true;$("print-receipt").hidden=true;
    currentServiceCode=r.service_code||"";
+   if(currentServiceCode==="pan_find"){
+    $("fulfilment").hidden=false;$("fulfilment-title").textContent="Find PAN";$("fulfilment-message").textContent="Payment verified. Securely checking the Aadhaar-linked PAN with API Nice…";$("fulfilment-fields").hidden=true;$("process-box").hidden=false;$("process-title").textContent="Verifying Aadhaar-linked PAN";$("process-sub").textContent="Please keep this page open while API Nice responds.";$("process-track").hidden=false;$("refund-action").hidden=true;
+    const aadhaar=sessionStorage.getItem("slv_pan_aadhaar_"+orderId);
+    if(!/^\\d{12}$/.test(String(aadhaar||""))){$("process-box").hidden=true;$("fulfilment-title").textContent="Payment successful — details unavailable";$("fulfilment-message").textContent="Your ₹50 payment is verified, but the Aadhaar details are not available in this browser session. Please contact SLV support with your order ID. Do not pay again.";$("refund-action").hidden=false;$("refund-action").textContent="CONTACT / CHECK ORDER STATUS";return;}
+    runPanLookup(aadhaar);return;
+   }
    if(["dl_download","rc_download","chassis_rc_download","ll_pdf_download","rc_owner_history"].includes(currentServiceCode)){
     $("fulfilment").hidden=false;
     $("fulfilment-title").textContent=currentServiceCode==="dl_download"?"Driving Licence PDF":"RC PDF";
@@ -208,6 +214,32 @@ async function check(){
  }catch(e){statusView("Unable to verify payment",e?.message||"Please try again later.","!");$("retry").hidden=false;}
 }
 
+async function runPanLookup(aadhaar){
+ const box=$("fulfilment");let resultBox=$("pan-lookup-result");
+ if(!resultBox){resultBox=document.createElement("div");resultBox.id="pan-lookup-result";resultBox.style.cssText="margin:18px auto 0;padding:18px;border:1px solid #cfe8d7;border-radius:14px;background:#f5fcf7;text-align:center;max-width:440px";$("fulfilment-message").after(resultBox);}
+ $("process-box").hidden=false;$("process-title").textContent="Contacting API Nice";$("process-sub").textContent="Your payment is verified. Please wait for the PAN result.";
+ try{
+  const response=await fetch(supabaseUrl+"/functions/v1/pan-finder",{method:"POST",headers:{"Content-Type":"application/json","apikey":publicKey},body:JSON.stringify({order_id:orderId,aadhaar_number:aadhaar,consent:"Aadhaar holder consent confirmed on SLV Find PAN checkout.",purpose:"KYC and identity verification"})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||data.success!==true){
+   $("process-box").hidden=true;$("fulfilment-title").textContent="PAN lookup could not be completed";resultBox.textContent=data.error||"API Nice did not return a valid PAN result.";
+   $("fulfilment-message").textContent=data.error_code?"The provider rejected this lookup. You may retry using the same paid order.":"Please contact SLV support with your payment reference. Do not pay again.";
+   if(data.error_code){const retry=document.createElement("button");retry.type="button";retry.className="pay-action";retry.textContent="RETRY PAN LOOKUP";retry.addEventListener("click",()=>{retry.disabled=true;runPanLookup(aadhaar);});resultBox.appendChild(document.createElement("br"));resultBox.appendChild(retry);}
+   else{$("refund-action").hidden=false;$("refund-action").textContent="CONTACT / CHECK ORDER STATUS";}
+   return;
+  }
+  const pan=String(data.pan_number||"").trim().toUpperCase();
+  if(!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan))throw new Error("Provider response did not contain a valid PAN number.");
+  sessionStorage.removeItem("slv_pan_aadhaar_"+orderId);sessionStorage.removeItem("slv_pan_mobile_"+orderId);
+  $("process-box").hidden=true;$("fulfilment-title").textContent="PAN lookup successful";$("fulfilment-message").textContent="The PAN linked to the supplied Aadhaar number was retrieved successfully.";
+  resultBox.replaceChildren();const label=document.createElement("small");label.textContent="LINKED PAN NUMBER";label.style.cssText="display:block;color:#547361;font-weight:800;letter-spacing:.06em";
+  const value=document.createElement("strong");value.textContent=pan;value.style.cssText="display:block;margin:12px 0;font-size:28px;letter-spacing:2px;color:#145d38";
+  const copy=document.createElement("button");copy.type="button";copy.className="pay-action";copy.textContent="COPY PAN";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(pan);copy.textContent="COPIED";}catch{copy.textContent="Select PAN manually";}});
+  resultBox.append(label,value,copy);$("refund-action").hidden=true;
+ }catch(error){
+  $("process-box").hidden=true;$("fulfilment-title").textContent="PAN lookup status needs attention";$("fulfilment-message").textContent=error?.message||"Unable to confirm the provider response. Please contact SLV support before retrying; do not pay again.";$("refund-action").hidden=false;$("refund-action").textContent="CONTACT / CHECK ORDER STATUS";
+ }
+}
 async function runFulfilment(payload){
  if(fulfilmentStarted)return;
  fulfilmentStarted=true;
