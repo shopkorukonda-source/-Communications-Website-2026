@@ -19,4 +19,4 @@ await cf.checkout({paymentSessionId:data.payment_session_id,redirectTarget:"_sel
 });
 copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(panValue.textContent);copy.textContent="Copied";setTimeout(()=>copy.textContent="Copy PAN",1600);}catch{show("Copy failed. Please select the PAN manually.","error");}});
 })();
-</script>></body></html>
+</script></body></html>
