@@ -1,0 +1,147 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.0";
+const SUPABASE_URL = "https://fvjtbefsuzhrjimpmdop.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ntLQ0BhfjcRnkxjt6xmRAQ_tBl5LtGD";
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+let pendingRegistration = null;
+let partner = null;
+let cashfreeInstance = null;
+
+function message(target, text, ok=false){const el=$(target);el.textContent=text;el.classList.toggle("success",ok);}
+function digits(v){return String(v||"").replace(/\D/g,"").slice(-10);}
+function phone(v){return "+91"+digits(v);}
+function showMode(mode){
+  ["loginForm","signupForm","otpForm"].forEach(id=>$(id).classList.toggle("hidden",id!==mode+"Form"));
+  $("loginTab").classList.toggle("active",mode==="login");
+  $("signupTab").classList.toggle("active",mode==="signup");
+  $("loginTab").classList.toggle("hidden",mode==="otp");
+  $("signupTab").classList.toggle("hidden",mode==="otp");
+  message("authMessage","");
+}
+function setBusy(form,busy){const b=form.querySelector('button[type="submit"]');if(b){b.disabled=busy;b.dataset.oldText ||= b.textContent;b.textContent=busy?"Please wait…":b.dataset.oldText;}}
+function showDashboard(){ $("authView").classList.add("hidden");$("dashboardView").classList.remove("hidden");}
+function showAuth(){ $("dashboardView").classList.add("hidden");$("authView").classList.remove("hidden");}
+
+async function partnerAction(payload){
+  const {data,error}=await supabase.functions.invoke("partner-portal",{body:payload});
+  if(error) throw new Error(data?.error || error.message || "Partner request failed.");
+  if(data?.error) throw new Error(data.error);
+  return data;
+}
+async function loadPartner(){
+  const {data:{user}}=await supabase.auth.getUser();
+  if(!user) return false;
+  const {data:row,error}=await supabase.from("partner_accounts")
+    .select("user_id,full_name,mobile,village,is_active,must_change_password").eq("user_id",user.id).maybeSingle();
+  if(error||!row||!row.is_active) return false;
+  partner=row;
+  $("partnerName").textContent=row.full_name;
+  $("partnerVillage").textContent=row.village+" · "+row.mobile;
+  showDashboard();
+  $("passwordCard").classList.toggle("hidden",!row.must_change_password);
+  $("walletArea").classList.toggle("hidden",row.must_change_password);
+  if(!row.must_change_password) await loadWallet();
+  return true;
+}
+async function loadWallet(){
+  const {data:wallet,error}=await supabase.from("partner_wallets").select("id,balance").eq("partner_user_id",partner.user_id).maybeSingle();
+  if(error||!wallet){message("dashboardMessage","Wallet details could not be loaded. Refresh or contact support.");return;}
+  $("walletBalance").textContent=Number(wallet.balance||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const {data:rows,error:ledgerError}=await supabase.from("partner_wallet_transactions")
+    .select("entry_type,direction,amount,balance_after,description,created_at")
+    .eq("partner_user_id",partner.user_id).order("created_at",{ascending:false}).limit(30);
+  if(ledgerError){$("historyList").innerHTML='<p class="muted">Transaction history is temporarily unavailable.</p>';return;}
+  $("historyList").innerHTML=rows?.length?rows.map(r=>{
+    const date=new Date(r.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"});
+    const sign=r.direction==="credit"?"+":"−";
+    return '<div class="history-row"><div><b>'+escapeHtml(r.description)+'</b><small>'+date+' · Balance ₹'+Number(r.balance_after).toFixed(2)+'</small></div><div class="history-amount">'+sign+'₹'+Number(r.amount).toFixed(2)+'</div></div>';
+  }).join(""):'<p class="muted">No wallet transactions yet. Your first recharge will appear here.</p>';
+}
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+$("loginTab").addEventListener("click",()=>showMode("login"));
+$("signupTab").addEventListener("click",()=>showMode("signup"));
+$("goSignup").addEventListener("click",()=>showMode("signup"));
+$("goLogin").addEventListener("click",()=>showMode("login"));
+$("backSignup").addEventListener("click",()=>showMode("signup"));
+$("signupMobile").addEventListener("input",e=>{
+  const n=digits(e.target.value);e.target.value=n;
+  $("userIdPreview").textContent=n||"Your mobile number";
+  $("passwordPreview").textContent=n||"Your mobile number";
+});
+$("loginMobile").addEventListener("input",e=>e.target.value=digits(e.target.value));
+
+$("signupForm").addEventListener("submit",async e=>{
+  e.preventDefault();setBusy(e.currentTarget,true);message("authMessage","");
+  const full_name=$("fullName").value.trim(), mobile=digits($("signupMobile").value), village=$("village").value.trim();
+  if(!/^[6-9][0-9]{9}$/.test(mobile)){message("authMessage","Enter a valid 10-digit Indian mobile number.");setBusy(e.currentTarget,false);return;}
+  if(full_name.length<2||village.length<2){message("authMessage","Enter your full name and village.");setBusy(e.currentTarget,false);return;}
+  pendingRegistration={full_name,mobile,village};
+  const {error}=await supabase.auth.signUp({phone:phone(mobile),password:mobile,options:{data:{full_name,village,partner_signup:true}}});
+  setBusy(e.currentTarget,false);
+  if(error){message("authMessage",error.message.includes("Phone signups are disabled")?"Phone registration is not enabled in Supabase Auth. Enable Phone provider and configure an SMS provider first.":error.message);return;}
+  showMode("otp");
+  message("authMessage","A verification code was requested for +91 "+mobile+". Enter the SMS code to finish registration.",true);
+});
+$("otpForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!pendingRegistration){message("authMessage","Registration details expired. Please start again.");showMode("signup");return;}
+  setBusy(e.currentTarget,true);
+  const {data,error}=await supabase.auth.verifyOtp({phone:phone(pendingRegistration.mobile),token:$("otpCode").value.trim(),type:"sms"});
+  if(error){message("authMessage",error.message);setBusy(e.currentTarget,false);return;}
+  try{
+    await partnerAction({action:"register_profile",...pendingRegistration});
+    await loadPartner();
+    message("dashboardMessage","Partner account created. Change your initial password to continue.",true);
+  }catch(err){message("authMessage",err.message);showMode("otp");}
+  setBusy(e.currentTarget,false);
+});
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();setBusy(e.currentTarget,true);message("authMessage","");
+  const mobile=digits($("loginMobile").value);
+  const {error}=await supabase.auth.signInWithPassword({phone:phone(mobile),password:$("loginPassword").value});
+  if(error){message("authMessage",error.message);setBusy(e.currentTarget,false);return;}
+  const loaded=await loadPartner();
+  if(!loaded){await supabase.auth.signOut();showAuth();message("authMessage","Partner account not found or inactive. Complete Sign Up or contact SLV support.");}
+  setBusy(e.currentTarget,false);
+});
+$("passwordForm").addEventListener("submit",async e=>{
+  e.preventDefault();const p=$("newPassword").value;
+  if(p.length<8){message("dashboardMessage","New password must contain at least 8 characters.");return;}
+  if(p!==$("confirmPassword").value){message("dashboardMessage","Passwords do not match.");return;}
+  setBusy(e.currentTarget,true);
+  const {error}=await supabase.auth.updateUser({password:p});
+  if(error){message("dashboardMessage",error.message);setBusy(e.currentTarget,false);return;}
+  try{await partnerAction({action:"complete_password_reset",password:p});partner.must_change_password=false;$("passwordCard").classList.add("hidden");$("walletArea").classList.remove("hidden");await loadWallet();message("dashboardMessage","Password updated successfully.",true);}
+  catch(err){message("dashboardMessage",err.message);}
+  setBusy(e.currentTarget,false);
+});
+$("logoutBtn").addEventListener("click",async()=>{await supabase.auth.signOut();partner=null;showAuth();showMode("login");});
+$("refreshHistory").addEventListener("click",loadWallet);
+document.querySelectorAll("[data-amount]").forEach(b=>b.addEventListener("click",()=>{$("rechargeAmount").value=b.dataset.amount;}));
+
+$("rechargeForm").addEventListener("submit",async e=>{
+  e.preventDefault();setBusy(e.currentTarget,true);message("dashboardMessage","");
+  try{
+    const amount=Number($("rechargeAmount").value);
+    const result=await partnerAction({action:"create_order",amount});
+    if(!result.payment_session_id) throw new Error("Cashfree did not return a payment session.");
+    if(!cashfreeInstance) cashfreeInstance=window.Cashfree({mode:result.environment==="production"?"production":"sandbox"});
+    await cashfreeInstance.checkout({paymentSessionId:result.payment_session_id,redirectTarget:"_self"});
+  }catch(err){message("dashboardMessage",err.message);}
+  setBusy(e.currentTarget,false);
+});
+async function verifyReturnedPayment(){
+  const orderId=new URLSearchParams(location.search).get("order_id");
+  if(!orderId||!/^slvpartner_[a-f0-9]{32}$/.test(orderId))return;
+  history.replaceState({},document.title,location.pathname);
+  try{
+    const result=await partnerAction({action:"verify_payment",order_id:orderId});
+    if(result.status==="success"){message("dashboardMessage","Payment verified. Your wallet has been credited.",true);await loadWallet();}
+    else message("dashboardMessage",result.status==="pending"?"Payment is still pending. Refresh after the gateway confirms it.":"Payment was not completed. No wallet credit was made.");
+  }catch(err){message("dashboardMessage",err.message);}
+}
+(async()=>{
+  const ok=await loadPartner();
+  if(ok) await verifyReturnedPayment();
+  else showAuth();
+})();
