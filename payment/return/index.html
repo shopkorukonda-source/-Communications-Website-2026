@@ -179,7 +179,7 @@ async function check(){
     $("fulfilment-chip-wrap").hidden=currentServiceCode!=="rc_download";
     $("fulfilment-fields").hidden=true;
     const requestKey=sessionStorage.getItem("slv_dlrc_order_"+currentServiceCode);
-    const saved=requestKey?sessionStorage.getItem("slv_dlrc_"+requestKey):null;
+    const saved=r.document_payload?JSON.stringify(r.document_payload):(requestKey?sessionStorage.getItem("slv_dlrc_"+requestKey):null);
     if(saved){
      try{const payload=JSON.parse(saved);$("fulfilment-number").value=payload.dlno||payload.rcno||"";
       if(payload.dob){const [d,m,y]=payload.dob.split("-");$("fulfilment-dob").value=y+"-"+m+"-"+d;}
