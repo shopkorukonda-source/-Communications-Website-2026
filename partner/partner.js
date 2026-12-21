@@ -76,11 +76,15 @@ $("signupForm").addEventListener("submit",async e=>{
   if(!/^[6-9][0-9]{9}$/.test(mobile)){message("authMessage","Enter a valid 10-digit Indian mobile number.");setBusy(e.currentTarget,false);return;}
   if(full_name.length<2||village.length<2){message("authMessage","Enter your full name and village.");setBusy(e.currentTarget,false);return;}
   pendingRegistration={full_name,mobile,village};
-  const {error}=await supabase.auth.signUp({phone:phone(mobile),password:mobile,options:{data:{full_name,village,partner_signup:true}}});
-  setBusy(e.currentTarget,false);
-  if(error){message("authMessage",error.message.includes("Phone signups are disabled")?"Phone registration is not enabled in Supabase Auth. Enable Phone provider and configure an SMS provider first.":error.message);return;}
-  showMode("otp");
-  message("authMessage","A verification code was requested for +91 "+mobile+". Enter the SMS code to finish registration.",true);
+  try {
+    const {error}=await supabase.auth.signUp({phone:phone(mobile),password:mobile,options:{data:{full_name,village,partner_signup:true}}});
+    if(error) throw error;
+    showMode("otp");
+    message("authMessage","A verification code was requested for +91 "+mobile+". Enter the SMS code to finish registration.",true);
+  } catch(err) {
+    const detail=String(err?.message||"Registration request failed.");
+    message("authMessage",detail.includes("Phone signups are disabled")?"New registrations are currently disabled in Supabase Auth. Admin must enable Phone signups and configure SMS OTP.":detail);
+  } finally { setBusy(e.currentTarget,false); }
 });
 $("otpForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!pendingRegistration){message("authMessage","Registration details expired. Please start again.");showMode("signup");return;}
@@ -103,7 +107,8 @@ $("loginForm").addEventListener("submit",async e=>{
   if(!loaded){await supabase.auth.signOut();showAuth();message("authMessage","Partner account not found or inactive. Complete Sign Up or contact SLV support.");}
   setBusy(e.currentTarget,false);
 });
-$("passwordForm").addEventListener("submit",async e=>{
+const passwordForm=$("passwordForm");
+if(passwordForm) passwordForm.addEventListener("submit",async e=>{
   e.preventDefault();const p=$("newPassword").value;
   if(p.length<8){message("dashboardMessage","New password must contain at least 8 characters.");return;}
   if(p!==$("confirmPassword").value){message("dashboardMessage","Passwords do not match.");return;}
@@ -146,7 +151,8 @@ $("llrHistory").addEventListener("click",async e=>{
   if(error){message("dashboardMessage",error.message);return;}
   window.open(data.signedUrl,"_blank","noopener");
 });
-\n$("rechargeForm").addEventListener("submit",async e=>{
+
+$("rechargeForm").addEventListener("submit",async e=>{
   e.preventDefault();setBusy(e.currentTarget,true);message("dashboardMessage","");
   try{
     const amount=Number($("rechargeAmount").value);
