@@ -65,6 +65,18 @@
       </div>
       <div class="history-card"><div class="history-heading"><div><span class="form-kicker">WALLET ACTIVITY</span><h2>Transaction history</h2></div><button id="refreshHistory" class="secondary-btn" type="button">Refresh</button></div><div id="historyList" class="history-list"><p class="muted">Loading transactions…</p></div></div>
     </div>
+      <div class="history-card" id="llrCard">
+        <div class="history-heading"><div><span class="form-kicker">LLR PASS SERVICE</span><h2>Submit LLR application</h2><p class="muted">₹350 will be debited from your partner wallet.</p></div></div>
+        <form id="llrForm">
+          <label for="llrNumber">LLR Application Number</label><input id="llrNumber" maxlength="40" required placeholder="Enter application number">
+          <label for="llrDob">Date of Birth</label><input id="llrDob" type="date" required>
+          <label for="llrPassword">Application Password</label><input id="llrPassword" type="password" maxlength="200" autocomplete="off" required>
+          <button class="primary-btn" type="submit">Submit LLR application · ₹350</button>
+          <p class="hint">Credentials are encrypted before storage and visible only to authorized Admin.</p>
+        </form>
+        <div class="history-heading" style="margin-top:22px"><h2>My LLR applications</h2><button id="refreshLlr" class="secondary-btn" type="button">Refresh</button></div>
+        <div id="llrHistory" class="history-list"><p class="muted">Loading applications…</p></div>
+      </div>
     <div id="dashboardMessage" class="message" role="status" aria-live="polite"></div>
   </section>
   <footer>© SLV Communications · <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a> · <a href="../contact/">Support</a></footer>
