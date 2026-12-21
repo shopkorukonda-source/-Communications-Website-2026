@@ -185,7 +185,7 @@ async function check(){
       if(payload.dob){const [d,m,y]=payload.dob.split("-");$("fulfilment-dob").value=y+"-"+m+"-"+d;}
       runFulfilment(payload);
      }catch(_){$("fulfilment-message").textContent="Please re-enter your document details below.";}
-    }else{$("fulfilment-fields").hidden=false;$("fulfilment-submit").hidden=false;$("fulfilment-submit").disabled=false;$("fulfilment-submit").textContent="PREPARE MY PDF";$("fulfilment-message").textContent="Enter your document details to prepare your PDF.";}
+    }else{$("fulfilment-fields").hidden=true;$("fulfilment-submit").hidden=true;$("fulfilment-submit").disabled=true;$("fulfilment-message").textContent="Payment is successful, but the document details were not received from the pre-payment form. For security, details cannot be edited after payment. Please contact SLV support with your order ID; do not pay again.";$("refund-action").hidden=false;$("refund-action").textContent="CONTACT / CHECK ORDER STATUS";}
    }
   }else if(data?.status==="pending"){
    const gatewayState=String(data.gateway_order_status||"UNKNOWN").toUpperCase();
