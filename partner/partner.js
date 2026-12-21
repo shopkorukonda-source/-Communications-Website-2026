@@ -66,8 +66,8 @@ $("goLogin").addEventListener("click",()=>showMode("login"));
 $("backSignup").addEventListener("click",()=>showMode("signup"));
 $("signupMobile").addEventListener("input",e=>{
   const n=digits(e.target.value);e.target.value=n;
-  $("userIdPreview").textContent=n||"Your mobile number";
-  $("passwordPreview").textContent=n||"Your mobile number";
+  $("userIdPreview").value=n;
+  $("passwordPreview").value=n;
 });
 $("loginMobile").addEventListener("input",e=>e.target.value=digits(e.target.value));
 
