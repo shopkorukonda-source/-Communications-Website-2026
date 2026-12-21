@@ -35,7 +35,7 @@
         <label for="fullName">Full Name</label><input id="fullName" autocomplete="name" maxlength="100" placeholder="Enter your full name" required>
         <label for="signupMobile">Mobile Number</label><input id="signupMobile" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10-digit mobile number" required>
         <label for="village">Village</label><input id="village" autocomplete="address-level2" maxlength="100" placeholder="Enter your village" required>
-        <div class="credential-preview"><div><small>USER ID</small><b id="userIdPreview">Your mobile number</b></div><div><small>INITIAL PASSWORD</small><b id="passwordPreview">Your mobile number</b></div></div>
+        <div class="credential-preview"><div><label for="userIdPreview">USER ID</label><input id="userIdPreview" value="" placeholder="Auto-filled from mobile" readonly></div><div><label for="passwordPreview">INITIAL PASSWORD</label><input id="passwordPreview" type="password" value="" placeholder="Auto-filled from mobile" readonly></div></div>
         <p class="hint">Your mobile number is used as the initial password. You must change it after your first login.</p>
         <button class="primary-btn" type="submit">Continue to mobile verification <span>→</span></button>
         <p class="form-switch">Already registered? <button type="button" id="goLogin">Login</button></p>
