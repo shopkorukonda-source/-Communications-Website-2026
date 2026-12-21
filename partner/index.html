@@ -36,7 +36,7 @@
         <label for="signupMobile">Mobile Number</label><input id="signupMobile" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10-digit mobile number" required>
         <label for="village">Village</label><input id="village" autocomplete="address-level2" maxlength="100" placeholder="Enter your village" required>
         <div class="credential-preview"><div><label for="userIdPreview">USER ID</label><input id="userIdPreview" value="" placeholder="Auto-filled from mobile" readonly></div><div><label for="passwordPreview">INITIAL PASSWORD</label><input id="passwordPreview" type="password" value="" placeholder="Auto-filled from mobile" readonly></div></div>
-        <p class="hint">Your mobile number is used as the initial password. You must change it after your first login.</p>
+        <p class="hint">Your mobile number is used as your initial password.</p>
         <button class="primary-btn" type="submit">Continue to mobile verification <span>→</span></button>
         <p class="form-switch">Already registered? <button type="button" id="goLogin">Login</button></p>
       </form>
@@ -53,10 +53,6 @@
 
   <section id="dashboardView" class="dashboard hidden">
     <div class="dash-heading"><div><span class="eyebrow">PARTNER DASHBOARD</span><h1>Welcome, <em id="partnerName">Partner</em></h1><p id="partnerVillage" class="muted"></p></div><button id="logoutBtn" class="secondary-btn" type="button">Logout</button></div>
-    <div id="passwordCard" class="password-card hidden">
-      <div><b>Secure your account</b><p>Your initial password is your mobile number. Set a new password before continuing.</p></div>
-      <form id="passwordForm"><label for="newPassword">New password</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required><label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required><button class="primary-btn" type="submit">Update password</button></form>
-    </div>
     <div id="walletArea">
       <div class="wallet-card">
         <div class="wallet-top"><span>MY PARTNER WALLET</span><span class="wallet-dot">● ACTIVE</span></div>
