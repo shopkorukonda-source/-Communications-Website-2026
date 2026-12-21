@@ -318,7 +318,7 @@ $("checkout-form").addEventListener("submit",async event=>{
   await cashfree.checkout({paymentSessionId:data.payment_session_id,redirectTarget:"_self"});
  }catch(error){
   hideOrderProgress();
-  $("status").textContent="Unable to connect to the payment service. Please check your internet connection and try again in a new checkout.";
+  $("status").textContent=String(error?.message||"Unable to prepare the payment. No payment was started. Please contact SLV support if the issue continues.");
   button.disabled=true;
   button.textContent="Please retry in a new checkout";
   checkoutStarted=true;
