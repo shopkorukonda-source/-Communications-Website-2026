@@ -292,6 +292,7 @@ $("checkout-form").addEventListener("submit",async event=>{
    action:"create_order",service_code:serviceCode,customer_name:$("name").value.trim(),
    customer_mobile:$("mobile").value.trim(),customer_email:$("email").value.trim(),
    document_consent:["dl_download","rc_download","chassis_rc_download","ll_pdf_download","rc_owner_history"].includes(serviceCode)&&$("rto-consent").checked,
+   document_payload:dlrcPayload,
    reference_type:dlrcPayload?serviceCode:referenceType,reference_id:dlrcPayload?(dlrcPayload.rcno||dlrcPayload.dlno||dlrcPayload.chassisNumber||dlrcPayload.llNumber||dlrcPayload.vehicleNumber).toUpperCase().replace(/[\\s-]/g,""):referenceId,idempotency_key:requestKey
   }});
   if(error)throw error;
