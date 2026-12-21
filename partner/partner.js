@@ -38,9 +38,8 @@ async function loadPartner(){
   $("partnerName").textContent=row.full_name;
   $("partnerVillage").textContent=row.village+" · "+row.mobile;
   showDashboard();
-  $("passwordCard").classList.toggle("hidden",!row.must_change_password);
-  $("walletArea").classList.toggle("hidden",row.must_change_password);
-  if(!row.must_change_password) await loadWallet();
+  $("walletArea").classList.remove("hidden");
+  await loadWallet();
   return true;
 }
 async function loadWallet(){
@@ -91,7 +90,7 @@ $("otpForm").addEventListener("submit",async e=>{
   try{
     await partnerAction({action:"register_profile",...pendingRegistration});
     await loadPartner();
-    message("dashboardMessage","Partner account created. Change your initial password to continue.",true);
+    message("dashboardMessage","Partner account created successfully.",true);
   }catch(err){message("authMessage",err.message);showMode("otp");}
   setBusy(e.currentTarget,false);
 });
