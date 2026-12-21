@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff"><title>SLV Partner Portal</title>
+<link rel="stylesheet" href="./partner.css">
+<script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+</head>
+<body>
+<main class="partner-shell">
+  <header class="partner-header">
+    <a class="partner-brand" href="../"><span class="brand-mark">SLV</span><span><b>SLV COMMUNICATIONS</b><small>PARTNER NETWORK</small></span></a>
+    <a class="home-link" href="../">← Back to website</a>
+  </header>
+
+  <section id="authView" class="auth-layout">
+    <div class="auth-intro">
+      <span class="eyebrow">SLV PARTNER NETWORK</span>
+      <h1>Grow your business<br><em>with SLV.</em></h1>
+      <p>Access your partner wallet, recharge securely and keep track of every transaction from one place.</p>
+      <div class="trust-line"><span>✓</span> Secure account <i></i><span>✓</span> Live wallet balance</div>
+    </div>
+    <div class="auth-card">
+      <div class="tabs"><button id="loginTab" class="tab active" type="button">Login</button><button id="signupTab" class="tab" type="button">Sign Up</button></div>
+      <form id="loginForm" class="form-view">
+        <span class="form-kicker">WELCOME BACK</span><h2>Partner Login</h2><p class="muted">Sign in using your registered mobile number.</p>
+        <label for="loginMobile">User ID / Mobile Number</label><input id="loginMobile" inputmode="numeric" autocomplete="username" maxlength="10" placeholder="10-digit mobile number" required>
+        <label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter password" required>
+        <button class="primary-btn" type="submit">Login <span>→</span></button>
+        <p class="form-switch">New to SLV? <button type="button" id="goSignup">Create partner account</button></p>
+      </form>
+
+      <form id="signupForm" class="form-view hidden">
+        <span class="form-kicker">JOIN OUR NETWORK</span><h2>Become a Partner</h2><p class="muted">Register with your details. Mobile verification is required.</p>
+        <label for="fullName">Full Name</label><input id="fullName" autocomplete="name" maxlength="100" placeholder="Enter your full name" required>
+        <label for="signupMobile">Mobile Number</label><input id="signupMobile" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10-digit mobile number" required>
+        <label for="village">Village</label><input id="village" autocomplete="address-level2" maxlength="100" placeholder="Enter your village" required>
+        <div class="credential-preview"><div><small>USER ID</small><b id="userIdPreview">Your mobile number</b></div><div><small>INITIAL PASSWORD</small><b id="passwordPreview">Your mobile number</b></div></div>
+        <p class="hint">Your mobile number is used as the initial password. You must change it after your first login.</p>
+        <button class="primary-btn" type="submit">Continue to mobile verification <span>→</span></button>
+        <p class="form-switch">Already registered? <button type="button" id="goLogin">Login</button></p>
+      </form>
+
+      <form id="otpForm" class="form-view hidden">
+        <span class="form-kicker">MOBILE VERIFICATION</span><h2>Verify your number</h2><p class="muted">Enter the SMS verification code sent to your mobile.</p>
+        <label for="otpCode">6-digit verification code</label><input id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter OTP" required>
+        <button class="primary-btn" type="submit">Verify &amp; create account <span>→</span></button>
+        <p class="form-switch"><button type="button" id="backSignup">Back to registration</button></p>
+      </form>
+      <div id="authMessage" class="message" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="dashboardView" class="dashboard hidden">
+    <div class="dash-heading"><div><span class="eyebrow">PARTNER DASHBOARD</span><h1>Welcome, <em id="partnerName">Partner</em></h1><p id="partnerVillage" class="muted"></p></div><button id="logoutBtn" class="secondary-btn" type="button">Logout</button></div>
+    <div id="passwordCard" class="password-card hidden">
+      <div><b>Secure your account</b><p>Your initial password is your mobile number. Set a new password before continuing.</p></div>
+      <form id="passwordForm"><label for="newPassword">New password</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required><label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required><button class="primary-btn" type="submit">Update password</button></form>
+    </div>
+    <div id="walletArea">
+      <div class="wallet-card">
+        <div class="wallet-top"><span>MY PARTNER WALLET</span><span class="wallet-dot">● ACTIVE</span></div>
+        <small>Available balance</small><div class="wallet-balance">₹<span id="walletBalance">0.00</span></div>
+        <div class="wallet-bottom"><span>SLV Partner Wallet</span><span>INR · ₹</span></div>
+      </div>
+      <div class="recharge-card">
+        <div><span class="form-kicker">INSTANT RECHARGE</span><h2>Add money to wallet</h2><p class="muted">Secure UPI, cards and net banking through Cashfree.</p></div>
+        <form id="rechargeForm"><label for="rechargeAmount">Recharge amount (₹)</label><input id="rechargeAmount" type="number" min="100" max="50000" step="1" value="500" required><div class="quick-amounts"><button type="button" data-amount="100">₹100</button><button type="button" data-amount="500">₹500</button><button type="button" data-amount="1000">₹1,000</button><button type="button" data-amount="2000">₹2,000</button></div><button class="primary-btn" type="submit">Proceed to payment <span>→</span></button><p class="hint">Minimum ₹100 · Maximum ₹50,000 per recharge. Wallet is credited only after Cashfree confirms successful payment.</p></form>
+      </div>
+      <div class="history-card"><div class="history-heading"><div><span class="form-kicker">WALLET ACTIVITY</span><h2>Transaction history</h2></div><button id="refreshHistory" class="secondary-btn" type="button">Refresh</button></div><div id="historyList" class="history-list"><p class="muted">Loading transactions…</p></div></div>
+    </div>
+    <div id="dashboardMessage" class="message" role="status" aria-live="polite"></div>
+  </section>
+  <footer>© SLV Communications · <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a> · <a href="../contact/">Support</a></footer>
+</main>
+<script type="module" src="./partner.js"></script>
+</body></html>
