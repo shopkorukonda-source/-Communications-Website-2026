@@ -247,6 +247,9 @@ if(["dl_download","rc_download","chassis_rc_download","ll_pdf_download","rc_owne
  $("dob").required=serviceCode==="dl_download";
  $("rc-chip-wrap").hidden=serviceCode!=="rc_download";
  if(serviceCode==="rc_download"){
+  $("pay").textContent="Fetch RC PDF & Continue to Payment";
+  const helper=document.querySelector("#dlrc-fields > p");
+  if(helper)helper.textContent="First, SLV will fetch and validate your RC PDF. The payment gateway opens only after a valid PDF is securely received.";
   $("customer-name-wrap").hidden=true;
   $("customer-email-wrap").hidden=true;
   $("name").required=false;
