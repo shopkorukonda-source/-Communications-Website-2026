@@ -217,6 +217,12 @@ async function runFulfilment(payload){
  countdownId=setInterval(()=>{elapsed++;if(elapsed===30){$("slv-loading-title").textContent="Taking longer than expected";$("slv-loading-description").textContent="NiceAPI is still processing your request. Please keep this page open; do not go back, refresh, or pay again.";countdown.textContent="Still waiting for NiceAPI response…";}else if(elapsed>=60){$("slv-loading-title").textContent="Still processing your document";$("slv-loading-description").textContent="The provider has not replied yet. Your request has not been confirmed as cancelled. Keep this page open and do not submit another request.";countdown.textContent="Waiting for the original request response…";}},1000);
  fulfilmentStarted=true;
  const button=$("fulfilment-submit");
+ // Lock the submitted RC/DL details immediately so they cannot be changed while the paid provider request is running.
+ $("fulfilment-fields").hidden=true;
+ $("fulfilment-number").readOnly=true;
+ $("fulfilment-chiptype").disabled=true;
+ $("fulfilment-dob").readOnly=true;
+ $("refund-action").hidden=true;
  button.hidden=true;button.disabled=true;readyPdfBlob=null;
  $("process-box").hidden=false;
  $("process-title").textContent="Sending your document request";
@@ -288,7 +294,7 @@ async function runFulfilment(payload){
   $("process-spinner").style.display="none";
   $("fulfilment-title").textContent="Your PDF is ready";
   $("fulfilment-message").textContent="Click below to download your PDF.";
-  $("fulfilment-fields").hidden=false;
+  $("fulfilment-fields").hidden=true;
   $("fulfilment-number-label").hidden=true;
   $("fulfilment-number").hidden=true;$("fulfilment-dob-wrap").hidden=true;$("fulfilment-chip-wrap").hidden=true;
   $("process-box").hidden=false;
