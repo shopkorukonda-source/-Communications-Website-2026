@@ -142,7 +142,7 @@ margin:0 auto;padding:0;border:0;background:transparent;box-shadow:none;text-ali
 <section class="benefit-strip"><div class="benefit">✓ Secure Payment<small>Processed via Cashfree</small></div><div class="benefit">⚡ Fast Processing<small>Provider status verified</small></div><div class="benefit">◈ Data Protection<small>Your details stay protected</small></div><div class="benefit">☏ SLV Support<small>Help with your order ID</small></div></section><section class="refund-guide"><div><h2>↻ &nbsp; Refund Guidance</h2><p>If the provider confirms that no charge was taken and the document cannot be generated, the refund process will be initiated. Track an available refund using your document number and mobile number.</p></div><a class="pay-action secondary" href="../../refund-status/">⌕ &nbsp; CHECK REFUND STATUS</a></section><div class="actions"><button class="pay-action secondary" id="retry" hidden>↻ &nbsp; CHECK PAYMENT AGAIN</button><button class="pay-action" id="print-receipt" hidden>▤ &nbsp; PRINT / SAVE RECEIPT</button><a class="pay-action secondary" href="../../">⌂ &nbsp; BACK TO HOME</a><a class="pay-action" href="../../#modern-services">▤ &nbsp; USE ANOTHER SERVICE</a></div>
 <p class="trust-note"><b>✓</b><span>Payment verification and document delivery are separate steps. A successful payment does not mean the PDF is ready; the download status changes only after a valid PDF is returned. Never pay again for the same order.</span></p>
 <a class="back" href="../../">← Back to SLV home</a>
-</section><div id="slv-loading-overlay" role="alertdialog" aria-modal="true" aria-labelledby="slv-loading-title" aria-describedby="slv-loading-description"><div class="loading-card"><div class="loading-spinner" aria-hidden="true"></div><h2 id="slv-loading-title">Preparing your PDF</h2><p id="slv-loading-description">NiceAPI request is in progress. Please keep this page open and do not press Back or close this page.</p><div class="countdown" id="slv-loading-countdown">Time limit: 30 seconds</div><div class="loading-bar"><span></span></div></div></div><footer class="footer">SLV Communications · Secure online services</footer></main>
+</section><div id="slv-loading-overlay" role="alertdialog" aria-modal="true" aria-labelledby="slv-loading-title" aria-describedby="slv-loading-description"><div class="loading-card"><div class="loading-spinner" aria-hidden="true"></div><h2 id="slv-loading-title">Preparing your PDF</h2><p id="slv-loading-description">Your document provider is processing the request. Please keep this page open and do not press Back or close this page.</p><div class="countdown" id="slv-loading-countdown">Time limit: 30 seconds</div><div class="loading-bar"><span></span></div></div></div><footer class="footer">SLV Communications · Secure online services</footer></main>
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2.57.0";
 const db=createClient("https://fvjtbefsuzhrjimpmdop.supabase.co","sb_publishable_ntLQ0BhfjcRnkxjt6xmRAQ_tBl5LtGD");
@@ -212,10 +212,11 @@ async function runFulfilment(payload){
  if(fulfilmentStarted)return;
  fulfilmentStarted=true;
  let countdownId=null;let elapsed=0;
+ const providerName=currentServiceCode==="rc_download"?"TechAssia":"NiceAPI";
  const overlay=$("slv-loading-overlay");const countdown=$("slv-loading-countdown");
  overlay.classList.add("show");document.body.style.overflow="hidden";countdown.textContent="Preparing your PDF · 30-second initial estimate";
  const unloadGuard=e=>{e.preventDefault();e.returnValue="Your PDF request is still running. Stay on this page.";return e.returnValue;};window.addEventListener("beforeunload",unloadGuard);
- countdownId=setInterval(()=>{elapsed++;if(elapsed===30){$("slv-loading-title").textContent="Taking longer than expected";$("slv-loading-description").textContent="NiceAPI is still processing your request. Please keep this page open; do not go back, refresh, or pay again.";countdown.textContent="Still waiting for NiceAPI response…";}else if(elapsed>=60){$("slv-loading-title").textContent="Still processing your document";$("slv-loading-description").textContent="The provider has not replied yet. Your request has not been confirmed as cancelled. Keep this page open and do not submit another request.";countdown.textContent="Waiting for the original request response…";}},1000);
+ countdownId=setInterval(()=>{elapsed++;if(elapsed===30){$("slv-loading-title").textContent="Taking longer than expected";$("slv-loading-description").textContent=providerName+" is still processing your request. Please keep this page open; do not go back, refresh, or pay again.";countdown.textContent="Still waiting for "+providerName+" response…";}else if(elapsed>=60){$("slv-loading-title").textContent="Still processing your document";$("slv-loading-description").textContent="The provider has not replied yet. Your request has not been confirmed as cancelled. Keep this page open and do not submit another request.";countdown.textContent="Waiting for the original request response…";}},1000);
  fulfilmentStarted=true;
  const button=$("fulfilment-submit");
  // Lock the submitted RC/DL details immediately so they cannot be changed while the paid provider request is running.
@@ -227,7 +228,7 @@ async function runFulfilment(payload){
  button.hidden=true;button.disabled=true;readyPdfBlob=null;
  $("process-box").hidden=false;
  $("process-title").textContent="Sending your document request";
- $("process-sub").textContent=currentServiceCode==="rc_download"?"Securely contacting NiceAPI. Please keep this page open.":"Securely contacting NiceAPI. Please keep this page open.";
+ $("process-sub").textContent="Securely contacting "+providerName+". Please keep this page open.";
  $("fulfilment-message").textContent=currentServiceCode==="rc_owner_history"?"Your payment is verified. We are retrieving vehicle owner history.":"Your payment is verified. We are requesting your PDF now.";
  try{
   // Recover an already-saved PDF first. This avoids calling the paid provider twice after a page refresh.
@@ -274,7 +275,7 @@ async function runFulfilment(payload){
    $("process-step-1").className="process-step done";
    const state=result.fulfillment_status||"failed";
    $("fulfilment-title").textContent=state==="uncertain"?"Request status needs checking":"Document could not be generated";
-   $("fulfilment-message").textContent=(result.error||(currentServiceCode==="rc_download"?"NiceAPI did not return the PDF.":"NiceAPI did not return the PDF."))+" Please contact SLV Communications if you need help.";
+   $("fulfilment-message").textContent=(result.error||(currentServiceCode==="rc_download"?"TechAssia did not return the PDF.":"API Nice did not return the PDF."))+" Please contact SLV Communications if you need help.";
    $("refund-action").hidden=false;
    return;
   }
