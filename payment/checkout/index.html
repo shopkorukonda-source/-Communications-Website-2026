@@ -288,11 +288,22 @@ $("checkout-form").addEventListener("submit",async event=>{
    dlrcPayload={vehicleNumber};
   }
   if(dlrcPayload)sessionStorage.setItem("slv_dlrc_"+requestKey,JSON.stringify(dlrcPayload));
+  let preflightId=null;
+  if(serviceCode==="rc_download"){
+   showOrderProgress("Fetching your RC PDF first","SLV is checking the RC provider and securely validating the PDF. Payment will be requested only if the PDF is received.");
+   const {data:preflight,error:preflightError}=await supabase.functions.invoke("slv-rto-preflight",{body:{
+    action:"preflight_rc",rcno:dlrcPayload.rcno,document_consent:$("rto-consent").checked
+   }});
+   if(preflightError)throw preflightError;
+   if(!preflight?.success||!preflight.preflight_id)throw new Error(preflight?.error||"RC PDF could not be verified. No payment was taken.");
+   preflightId=preflight.preflight_id;
+   showOrderProgress("RC PDF verified","Valid PDF received. Preparing your secure payment session now.");
+  }
   const {data,error}=await supabase.functions.invoke("slv-common-payments",{body:{
    action:"create_order",service_code:serviceCode,customer_name:$("name").value.trim(),
    customer_mobile:$("mobile").value.trim(),customer_email:$("email").value.trim(),
    document_consent:["dl_download","rc_download","chassis_rc_download","ll_pdf_download","rc_owner_history"].includes(serviceCode)&&$("rto-consent").checked,
-   document_payload:dlrcPayload,
+   document_payload:dlrcPayload,preflight_id:preflightId,
    reference_type:dlrcPayload?serviceCode:referenceType,reference_id:dlrcPayload?(dlrcPayload.rcno||dlrcPayload.dlno||dlrcPayload.chassisNumber||dlrcPayload.llNumber||dlrcPayload.vehicleNumber).toUpperCase().replace(/[\\s-]/g,""):referenceId,idempotency_key:requestKey
   }});
   if(error)throw error;
