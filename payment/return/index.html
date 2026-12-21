@@ -161,6 +161,7 @@ async function check(){
   const {data,error}=await db.functions.invoke("slv-common-payments",{body:{action:"verify_payment",order_id:orderId}});
   if(error)throw error;
   if(data?.status==="success"&&data.receipt){
+   $("refund-action").hidden=true;
    const r=data.receipt;statusView("Payment Successful","Your PDF is being prepared. Please wait…","");
    $("r-service").textContent=r.service_name||"SLV Online Service";
    $("r-date").textContent=r.paid_at?new Date(r.paid_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"}):"—";
@@ -283,14 +284,16 @@ async function runFulfilment(payload){
   $("process-title").textContent="Your PDF is ready";
   $("process-sub").textContent="Tap the download button below to save your document.";
   $("process-track").hidden=true;
-  $("process-box").hidden=true;
+  $("process-box").hidden=false;
+  $("process-spinner").style.display="none";
   $("fulfilment-title").textContent="Your PDF is ready";
   $("fulfilment-message").textContent="Click below to download your PDF.";
   $("fulfilment-fields").hidden=false;
   $("fulfilment-number-label").hidden=true;
   $("fulfilment-number").hidden=true;$("fulfilment-dob-wrap").hidden=true;$("fulfilment-chip-wrap").hidden=true;
-  $("process-box").hidden=true;
-  button.hidden=false;button.style.display="inline-flex";button.disabled=false;button.textContent="↓  DOWNLOAD YOUR PDF";
+  $("process-box").hidden=false;
+  button.hidden=false;button.removeAttribute("hidden");button.style.setProperty("display","inline-flex","important");button.disabled=false;button.textContent="↓  DOWNLOAD YOUR PDF";
+  $("refund-action").hidden=true;
  }catch(error){
   $("process-spinner").style.display="none";
   $("process-track").hidden=true;
