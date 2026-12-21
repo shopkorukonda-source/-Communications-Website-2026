@@ -295,9 +295,9 @@ $("checkout-form").addEventListener("submit",async event=>{
   if(serviceCode==="rc_download"){
    showOrderProgress("Fetching your RC PDF first","SLV is checking the RC provider and securely validating the PDF. Payment will be requested only if the PDF is received.");
    const {data:preflight,error:preflightError}=await supabase.functions.invoke("slv-rto-preflight",{body:{
-    action:"preflight_rc",rcno:dlrcPayload.rcno,document_consent:$("rto-consent").checked
+    action:"preflight_rc",rcno:dlrcPayload.rcno,cardtype:dlrcPayload.cardtype,chiptype:dlrcPayload.chiptype,document_consent:$("rto-consent").checked
    }});
-   if(preflightError)throw preflightError;
+   if(preflightError){let detail="";try{const context=preflightError.context;if(context&&typeof context.json==="function"){const body=await context.json();detail=body?.error||body?.message||"";}}catch{}throw new Error(detail||preflightError.message||"RC PDF check failed. No payment was taken.");}
    if(!preflight?.success||!preflight.preflight_id)throw new Error(preflight?.error||"RC PDF could not be verified. No payment was taken.");
    preflightId=preflight.preflight_id;
    showOrderProgress("RC PDF verified","Valid PDF received. Preparing your secure payment session now.");
