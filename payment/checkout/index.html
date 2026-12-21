@@ -297,7 +297,29 @@ $("checkout-form").addEventListener("submit",async event=>{
    const {data:preflight,error:preflightError}=await supabase.functions.invoke("slv-rto-preflight",{body:{
     action:"preflight_rc",rcno:dlrcPayload.rcno,cardtype:dlrcPayload.cardtype,chiptype:dlrcPayload.chiptype,document_consent:$("rto-consent").checked
    }});
-   if(preflightError){let detail="";try{const context=preflightError.context;if(context&&typeof context.json==="function"){const body=await context.json();detail=body?.error||body?.message||"";}}catch{}throw new Error(detail||preflightError.message||"RC PDF check failed. No payment was taken.");}
+   async function getFunctionErrorMessage(err,fallback){
+    const context=err?.context;
+    if(context){
+      try{
+        const response=typeof context.clone==="function"?context.clone():context;
+        let raw="";
+        if(typeof response.text==="function")raw=await response.text();
+        if(raw){
+          try{
+            const body=JSON.parse(raw);
+            const message=body?.error||body?.message||body?.details||body?.hint;
+            if(message)return String(message);
+          }catch{}
+          return raw.slice(0,500);
+        }
+        if(response.status)return "Server returned HTTP "+response.status+".";
+      }catch(parseError){}
+    }
+    const message=String(err?.message||"");
+    if(message&&message!=="Edge Function returned a non-2xx status code")return message;
+    return fallback;
+  }
+  if(preflightError)throw new Error(await getFunctionErrorMessage(preflightError,"RC PDF check failed. No payment was taken. Please try again later."));
    if(!preflight?.success||!preflight.preflight_id)throw new Error(preflight?.error||"RC PDF could not be verified. No payment was taken.");
    preflightId=preflight.preflight_id;
    showOrderProgress("RC PDF verified","Valid PDF received. Preparing your secure payment session now.");
@@ -309,7 +331,7 @@ $("checkout-form").addEventListener("submit",async event=>{
    document_payload:dlrcPayload,preflight_id:preflightId,
    reference_type:dlrcPayload?serviceCode:referenceType,reference_id:dlrcPayload?(dlrcPayload.rcno||dlrcPayload.dlno||dlrcPayload.chassisNumber||dlrcPayload.llNumber||dlrcPayload.vehicleNumber).toUpperCase().replace(/[\\s-]/g,""):referenceId,idempotency_key:requestKey
   }});
-  if(error)throw error;
+  if(error)throw new Error(await getFunctionErrorMessage(error,"Payment order could not be created. Please contact SLV support before retrying."));
   if(!data?.success||!data.payment_session_id)throw new Error(data?.error||"Payment session could not be created.");
   $("amount").hidden=false;
   $("amount").textContent=new Intl.NumberFormat("en-IN",{style:"currency",currency:data.currency||"INR"}).format(Number(data.amount));
