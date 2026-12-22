@@ -63,6 +63,7 @@
       <div class="recharge-card">
         <div><span class="form-kicker">INSTANT RECHARGE</span><h2>Add money to wallet</h2><p class="muted">Secure UPI, cards and net banking through Cashfree.</p></div>
         <form id="rechargeForm"><label for="rechargeAmount">Recharge amount (₹)</label><input id="rechargeAmount" type="number" min="100" max="50000" step="1" value="500" required><div class="quick-amounts"><button type="button" data-amount="100">₹100</button><button type="button" data-amount="500">₹500</button><button type="button" data-amount="1000">₹1,000</button><button type="button" data-amount="2000">₹2,000</button></div><button class="primary-btn" type="submit">Proceed to payment <span>→</span></button><p class="hint">Minimum ₹100 · Maximum ₹50,000 per recharge. Wallet is credited only after Cashfree confirms successful payment.</p></form>
+        <div id="rechargeState" class="recharge-state hidden" role="status" aria-live="polite"></div>
       </div>
       <div class="history-card"><div class="history-heading"><div><span class="form-kicker">WALLET ACTIVITY</span><h2>Transaction history</h2></div><button id="refreshHistory" class="secondary-btn" type="button">Refresh</button></div><div id="historyList" class="history-list"><p class="muted">Loading transactions…</p></div></div>
     </div>
@@ -119,5 +120,5 @@
   </section>
   <footer>© SLV Communications · <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a> · <a href="../contact/">Support</a></footer>
 </main>
-<script type="module" src="./partner.js?v=20261222-service-buttons-2"></script>
+<script type="module" src="./partner.js?v=20261222-recharge-motion-1"></script>
 </body></html>
