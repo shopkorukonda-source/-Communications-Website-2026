@@ -183,6 +183,55 @@ $("rechargeForm").addEventListener("submit",async e=>{
   }catch(err){message("dashboardMessage",err.message);}
   setBusy(e.currentTarget,false);
 });
+function documentMessage(text,ok=false){message("documentServiceMessage",text,ok);}
+async function downloadPartnerDocument(orderId,payload,filename){
+  const {data,error}=await supabase.functions.invoke("dlrc-fulfillment",{body:{action:"fulfill",order_id:orderId,...payload}});
+  if(error) throw new Error(error.message||"Document fulfillment failed.");
+  if(!(data instanceof Blob)) throw new Error(data?.error||"Provider did not return a PDF file.");
+  if(data.size<100||data.type&&!data.type.includes("pdf")) throw new Error("Provider response is not a valid PDF.");
+  const url=URL.createObjectURL(data),a=document.createElement("a");
+  a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  await supabase.functions.invoke("dlrc-fulfillment",{body:{action:"confirm_download",order_id:orderId}});
+}
+$("partnerRcForm").addEventListener("submit",async e=>{
+  e.preventDefault();const form=e.currentTarget;setBusy(form,true);documentMessage("");
+  try{
+    const rcno=$("partnerRcNumber").value.trim().toUpperCase().replace(/[\\s-]/g,"");
+    const cardtype=$("partnerRcCardType").value,chiptype=$("partnerRcChipType").value;
+    if(!$("partnerRcConsent").checked) throw new Error("Authorization consent is required.");
+    const {data:pf,error:pfError}=await supabase.functions.invoke("slv-rto-preflight",{body:{action:"preflight_rc",rcno,cardtype,chiptype,document_consent:true}});
+    if(pfError) throw new Error(pf?.error||pfError.message||"RC verification failed.");
+    if(!pf?.success||!pf.preflight_id) throw new Error(pf?.error||"Valid RC PDF was not returned. No wallet debit was made.");
+    const {data:order,error:orderError}=await supabase.rpc("partner_create_document_order",{
+      p_service_code:"rc_download",p_amount:50,p_document_payload:{rcno,cardtype,chiptype},p_preflight_id:pf.preflight_id
+    });
+    if(orderError) throw orderError;
+    documentMessage("RC verified. ₹50 debited. Preparing your PDF…",true);
+    await downloadPartnerDocument(order.order_id,{rcno,cardtype,chiptype},"RC-Card.pdf");
+    await loadWallet();documentMessage("RC PDF downloaded successfully. ₹50 deducted from wallet.",true);
+    form.reset();
+  }catch(err){documentMessage(err.message||"RC download failed.");}
+  finally{setBusy(form,false);}
+});
+$("partnerDlForm").addEventListener("submit",async e=>{
+  e.preventDefault();const form=e.currentTarget;setBusy(form,true);documentMessage("");
+  try{
+    const dlno=$("partnerDlNumber").value.trim().toUpperCase().replace(/\\s/g,""),dob=$("partnerDlDob").value.trim();
+    if(!$("partnerDlConsent").checked) throw new Error("Authorization consent is required.");
+    if(!/^[A-Z0-9]{8,20}$/.test(dlno)||!/^\\d{2}-\\d{2}-\\d{4}$/.test(dob)) throw new Error("Enter a valid DL number and DOB in DD-MM-YYYY format.");
+    const {data:order,error:orderError}=await supabase.rpc("partner_create_document_order",{
+      p_service_code:"dl_download",p_amount:50,p_document_payload:{dlno,dob},p_preflight_id:null
+    });
+    if(orderError) throw orderError;
+    documentMessage("₹50 debited. Requesting your Driving Licence PDF…",true);
+    await downloadPartnerDocument(order.order_id,{dlno,dob},"Driving-Licence.pdf");
+    await loadWallet();documentMessage("Driving Licence PDF downloaded successfully. ₹50 deducted from wallet.",true);
+    form.reset();
+  }catch(err){documentMessage(err.message||"DL download failed.");}
+  finally{setBusy(form,false);}
+});
+
 async function verifyReturnedPayment(){
   const orderId=new URLSearchParams(location.search).get("order_id");
   if(!orderId||!/^slvpartner_[a-f0-9]{32}$/.test(orderId))return;
