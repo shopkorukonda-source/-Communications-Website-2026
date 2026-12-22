@@ -66,6 +66,27 @@
       </div>
       <div class="history-card"><div class="history-heading"><div><span class="form-kicker">WALLET ACTIVITY</span><h2>Transaction history</h2></div><button id="refreshHistory" class="secondary-btn" type="button">Refresh</button></div><div id="historyList" class="history-list"><p class="muted">Loading transactions…</p></div></div>
     </div>
+      <div class="history-card" id="documentServicesCard">
+        <div class="history-heading"><div><span class="form-kicker">DOCUMENT SERVICES</span><h2>RC &amp; Driving Licence Downloads</h2><p class="muted">₹50 per download. Charges are deducted from your partner wallet.</p></div></div>
+        <form id="partnerRcForm">
+          <h3>RC Card Download · ₹50</h3>
+          <label for="partnerRcNumber">Vehicle Registration Number</label><input id="partnerRcNumber" maxlength="15" placeholder="e.g. AP05AB1234" required>
+          <label for="partnerRcCardType">RC Card Type</label><select id="partnerRcCardType"><option value="2">Smart Card</option><option value="1">Normal / Paper</option></select>
+          <label for="partnerRcChipType">Card Format</label><select id="partnerRcChipType"><option value="1">Chip</option><option value="2">Non-Chip</option></select>
+          <label class="consent-line"><input id="partnerRcConsent" type="checkbox" required> I am the vehicle owner or authorized to request this RC document.</label>
+          <button class="primary-btn" type="submit">Verify RC &amp; Debit ₹50</button>
+          <p class="hint">RC PDF is verified before wallet debit. No charge if the provider does not return a valid PDF.</p>
+        </form>
+        <div class="divider"></div>
+        <form id="partnerDlForm">
+          <h3>Driving Licence Download · ₹50</h3>
+          <label for="partnerDlNumber">Driving Licence Number</label><input id="partnerDlNumber" maxlength="20" placeholder="Enter DL number" required>
+          <label for="partnerDlDob">Date of Birth</label><input id="partnerDlDob" type="text" inputmode="numeric" placeholder="DD-MM-YYYY" pattern="\\d{2}-\\d{2}-\\d{4}" required>
+          <label class="consent-line"><input id="partnerDlConsent" type="checkbox" required> I am the licence holder or authorized to request this document.</label>
+          <button class="primary-btn" type="submit">Download DL &amp; Debit ₹50</button>
+        </form>
+        <div id="documentServiceMessage" class="message" role="status" aria-live="polite"></div>
+      </div>
       <div class="history-card" id="llrCard">
         <div class="history-heading"><div><span class="form-kicker">LLR PASS SERVICE</span><h2>Submit LLR application</h2><p class="muted">₹350 will be debited from your partner wallet.</p></div></div>
         <form id="llrForm">
