@@ -67,9 +67,18 @@
       <div class="history-card"><div class="history-heading"><div><span class="form-kicker">WALLET ACTIVITY</span><h2>Transaction history</h2></div><button id="refreshHistory" class="secondary-btn" type="button">Refresh</button></div><div id="historyList" class="history-list"><p class="muted">Loading transactions…</p></div></div>
     </div>
       <div class="service-launcher" aria-label="Partner services">
-        <button type="button" class="service-launch-btn" data-service="rcServicePanel"><span>01</span><b>RC Download</b><small>₹50 per request</small></button>
-        <button type="button" class="service-launch-btn" data-service="dlServicePanel"><span>02</span><b>DL Download</b><small>₹50 per request</small></button>
-        <button type="button" class="service-launch-btn" data-service="llrCard"><span>03</span><b>LLR Application</b><small>₹350 per request</small></button>
+        <button type="button" class="service-launch-btn" data-service="rcServicePanel">
+          <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="5" y="10" width="38" height="27" rx="6" stroke="currentColor" stroke-width="2.5"/><path d="M11 27h26M15 18h8M29 18h5M13 37v3m22-3v3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="15" cy="31" r="2" fill="currentColor"/><circle cx="33" cy="31" r="2" fill="currentColor"/></svg></span>
+          <span class="service-card-copy"><b>RC Download</b><small>Vehicle registration card · ₹50</small></span><span class="service-arrow" aria-hidden="true">→</span>
+        </button>
+        <button type="button" class="service-launch-btn" data-service="dlServicePanel">
+          <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="6" y="8" width="36" height="32" rx="6" stroke="currentColor" stroke-width="2.5"/><circle cx="17" cy="20" r="5" stroke="currentColor" stroke-width="2.3"/><path d="M10 33c1.5-5 12.5-5 14 0M29 17h8M29 23h8M29 29h5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg></span>
+          <span class="service-card-copy"><b>DL Download</b><small>Driving licence card · ₹50</small></span><span class="service-arrow" aria-hidden="true">→</span>
+        </button>
+        <button type="button" class="service-launch-btn" data-service="llrCard">
+          <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M14 5h15l9 9v28H14a5 5 0 0 1-5-5V10a5 5 0 0 1 5-5Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M28 6v10h10M16 25h15M16 31h15M16 37h9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="m28 22 3 3 6-7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="service-card-copy"><b>LLR Application</b><small>Learning licence service · ₹350</small></span><span class="service-arrow" aria-hidden="true">→</span>
+        </button>
       </div>
       <div class="history-card service-panel hidden" id="rcServicePanel">
         <div class="history-heading"><div><span class="form-kicker">RC DOWNLOAD</span><h2>RC Card Download · ₹50</h2><p class="muted">Charge is deducted from your partner wallet.</p></div><button type="button" class="secondary-btn service-back">Back to services</button></div>
