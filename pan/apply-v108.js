@@ -22,6 +22,15 @@ function showRejectPopup(message){
 }
 let dobProcessingActive=false,dobOcrProgressHandler=null;
 const $=id=>document.getElementById(id),form=$("pan-customer-form"),msg=$("pan-form-message"),btn=$("pan-submit-btn");
+const panVerifyConsentRow=$("pan-aadhaar-verify-consent-row"),panVerifyConsent=$("pan-aadhaar-verify-consent"),requestTypeField=$("request_type");
+function syncPanVerifyConsentVisibility(){
+ const isNewPan=String(requestTypeField?.value||"new_pan")==="new_pan";
+ if(panVerifyConsentRow)panVerifyConsentRow.style.display=isNewPan?"block":"none";
+ if(!isNewPan&&panVerifyConsent)panVerifyConsent.checked=false;
+}
+syncPanVerifyConsentVisibility();
+requestTypeField?.addEventListener("change",syncPanVerifyConsentVisibility);
+
 function setProcessing(show,title="Please wait",detail="Your request is being processed securely.",percent=null,result="processing"){
  const isDobStage=/DOB|date of birth|applicant details|matched|mismatch/i.test(String(title||""));
  if(dobProcessingActive&&!isDobStage)return;
