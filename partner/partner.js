@@ -6,6 +6,8 @@ const $ = id => document.getElementById(id);
 let pendingRegistration = null;
 let partner = null;
 let cashfreeInstance = null;
+let idleLogoutTimer = null;
+const IDLE_LOGOUT_MS = 10 * 60 * 1000;
 
 function message(target, text, ok=false){const el=$(target);el.textContent=text;el.classList.toggle("success",ok);}
 function digits(v){return String(v||"").replace(/\D/g,"").slice(-10);}
@@ -19,8 +21,24 @@ function showMode(mode){
   message("authMessage","");
 }
 function setBusy(form,busy){const b=form.querySelector('button[type="submit"]');if(b){b.disabled=busy;b.dataset.oldText ||= b.textContent;b.textContent=busy?"Please wait…":b.dataset.oldText;}}
-function showDashboard(){ $("authView").classList.add("hidden");$("dashboardView").classList.remove("hidden");}
-function showAuth(){ $("dashboardView").classList.add("hidden");$("authView").classList.remove("hidden");}
+function clearIdleLogout(){if(idleLogoutTimer){clearTimeout(idleLogoutTimer);idleLogoutTimer=null;}}
+function scheduleIdleLogout(){
+  clearIdleLogout();
+  if($("dashboardView").classList.contains("hidden")) return;
+  idleLogoutTimer=setTimeout(async()=>{
+    clearIdleLogout();
+    await supabase.auth.signOut();
+    partner=null;
+    showAuth();
+    showMode("login");
+    message("authMessage","You were logged out after 10 minutes of inactivity.");
+  },IDLE_LOGOUT_MS);
+}
+function showDashboard(){ $("authView").classList.add("hidden");$("dashboardView").classList.remove("hidden");scheduleIdleLogout();}
+function showAuth(){clearIdleLogout();$("dashboardView").classList.add("hidden");$("authView").classList.remove("hidden");}
+["pointerdown","keydown","touchstart","scroll","mousemove"].forEach(type=>document.addEventListener(type,()=>{
+  if(!$("dashboardView").classList.contains("hidden")) scheduleIdleLogout();
+},{passive:true}));
 
 async function partnerAction(payload){
   const {data,error}=await supabase.functions.invoke("partner-portal",{body:payload});
@@ -140,8 +158,19 @@ if(passwordForm) passwordForm.addEventListener("submit",async e=>{
   catch(err){message("dashboardMessage",err.message);}
   setBusy(e.currentTarget,false);
 });
-$("logoutBtn").addEventListener("click",async()=>{await supabase.auth.signOut();partner=null;showAuth();showMode("login");});
+$("logoutBtn").addEventListener("click",async()=>{clearIdleLogout();await supabase.auth.signOut();partner=null;showAuth();showMode("login");});
 $("refreshHistory").addEventListener("click",loadWallet);
+function openPartnerService(panelId){
+  document.querySelectorAll(".service-panel").forEach(panel=>panel.classList.add("hidden"));
+  document.querySelector(".service-launcher")?.classList.add("hidden");
+  const panel=$(panelId);if(panel){panel.classList.remove("hidden");panel.scrollIntoView({behavior:"smooth",block:"start"});}
+}
+document.querySelectorAll(".service-launch-btn").forEach(button=>button.addEventListener("click",()=>openPartnerService(button.dataset.service)));
+document.querySelectorAll(".service-back").forEach(button=>button.addEventListener("click",()=>{
+  document.querySelectorAll(".service-panel").forEach(panel=>panel.classList.add("hidden"));
+  document.querySelector(".service-launcher")?.classList.remove("hidden");
+  document.querySelector(".service-launcher")?.scrollIntoView({behavior:"smooth",block:"center"});
+}));
 document.querySelectorAll("[data-amount]").forEach(b=>b.addEventListener("click",()=>{$("rechargeAmount").value=b.dataset.amount;}));
 
 async function loadLlrApplications(){
