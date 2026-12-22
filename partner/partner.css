@@ -11,3 +11,18 @@
 .service-launch-btn b{font-size:15px}.service-launch-btn small{color:var(--muted);font-size:11px}
 .service-panel{scroll-margin-top:18px}.service-panel .history-heading{margin-bottom:14px}
 @media(max-width:600px){.service-launcher{grid-template-columns:1fr;gap:10px}.service-launch-btn{display:grid;grid-template-columns:34px 1fr;align-items:center;column-gap:12px;padding:14px}.service-launch-btn span{grid-row:span 2}.service-launch-btn b{font-size:14px}.service-launch-btn small{margin-top:-5px}}
+
+/* Animated document request states */
+.doc-state{display:flex;align-items:center;gap:13px;margin-top:16px;padding:15px 16px;border-radius:14px;border:1px solid #d9e5f5;background:#f7faff;color:#17345f;animation:docStateIn .28s ease-out both}
+.doc-state-icon{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:900}
+.doc-state-copy{display:flex;flex-direction:column;gap:4px;min-width:0}.doc-state-copy b{font-size:13px}.doc-state-copy small{font-size:11px;line-height:1.5;color:#52657f;overflow-wrap:anywhere}
+.doc-state-processing{background:#eef6ff;border-color:#b9d9ff}.doc-state-processing .doc-state-icon{background:#dceeff}
+.doc-state-spinner{width:22px;height:22px;border:3px solid #9dc8fa;border-top-color:#075bc8;border-radius:50%;display:block;animation:docSpin .75s linear infinite}
+.doc-state-complete{background:#edfbf3;border-color:#a8e4bf;color:#12663c}.doc-state-complete .doc-state-icon{background:#d1f5df}
+.doc-state-check{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#18a65b;color:white;animation:docPop .35s cubic-bezier(.2,.8,.2,1.4) both}
+.doc-state-insufficient{background:#fff8e8;border-color:#f2d28c;color:#895500}.doc-state-insufficient .doc-state-icon{background:#ffedc2}
+.doc-state-wallet{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#e7a321;color:white;font-size:16px}
+.doc-state-rejected{background:#fff1f1;border-color:#f2b9b9;color:#a32323}.doc-state-rejected .doc-state-icon{background:#ffe0e0}
+.doc-state-cross{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#d83a3a;color:white;font-size:25px;line-height:1}
+@keyframes docSpin{to{transform:rotate(360deg)}}@keyframes docPop{0%{transform:scale(.35);opacity:.3}75%{transform:scale(1.18)}100%{transform:scale(1);opacity:1}}@keyframes docStateIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.doc-state,.doc-state-spinner,.doc-state-check{animation:none!important}}
