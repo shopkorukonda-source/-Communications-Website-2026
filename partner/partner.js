@@ -201,16 +201,23 @@ $("llrHistory").addEventListener("click",async e=>{
   window.open(data.signedUrl,"_blank","noopener");
 });
 
+function showRechargeState(kind,title,detail){
+  const el=$("rechargeState");if(!el)return;
+  const icon=kind==="processing"?'<span class="recharge-spinner"></span>':kind==="complete"?'<span class="recharge-check">✓</span>':kind==="pending"?'<span class="recharge-pending-icon">…</span>':'<span class="recharge-error-icon">×</span>';
+  el.className="recharge-state recharge-state-"+kind;
+  el.innerHTML='<span class="recharge-state-icon">'+icon+'</span><span class="recharge-state-copy"><b>'+escapeHtml(title)+'</b><small>'+escapeHtml(detail)+'</small></span>';
+}
 $("rechargeForm").addEventListener("submit",async e=>{
-  e.preventDefault();setBusy(e.currentTarget,true);message("dashboardMessage","");
+  e.preventDefault();const form=e.currentTarget;setBusy(form,true);showRechargeState("processing","Creating secure payment","Please wait while we prepare your Cashfree checkout…");
   try{
     const amount=Number($("rechargeAmount").value);
     const result=await partnerAction({action:"create_order",amount});
     if(!result.payment_session_id) throw new Error("Cashfree did not return a payment session.");
+    showRechargeState("processing","Opening payment gateway","Complete your payment securely. Wallet credit happens only after confirmation.");
     if(!cashfreeInstance) cashfreeInstance=window.Cashfree({mode:result.environment==="production"?"production":"sandbox"});
     await cashfreeInstance.checkout({paymentSessionId:result.payment_session_id,redirectTarget:"_self"});
-  }catch(err){message("dashboardMessage",err.message);}
-  setBusy(e.currentTarget,false);
+  }catch(err){showRechargeState("rejected","Recharge could not be started",err.message||"Please try again.");}
+  setBusy(form,false);
 });
 function documentMessage(text,ok=false){message("documentServiceMessage",text,ok);}
 function showDocumentState(kind,text){
@@ -287,9 +294,10 @@ async function verifyReturnedPayment(){
   history.replaceState({},document.title,location.pathname);
   try{
     const result=await partnerAction({action:"verify_payment",order_id:orderId});
-    if(result.status==="success"){message("dashboardMessage","Payment verified. Your wallet has been credited.",true);await loadWallet();}
-    else message("dashboardMessage",result.status==="pending"?"Payment is still pending. Refresh after the gateway confirms it.":"Payment was not completed. No wallet credit was made.");
-  }catch(err){message("dashboardMessage",err.message);}
+    if(result.status==="success"){showRechargeState("complete","Recharge successful","Payment verified. Your wallet has been credited.");await loadWallet();}
+    else if(result.status==="pending")showRechargeState("pending","Payment confirmation pending","Cashfree has not confirmed the payment yet. Refresh wallet activity shortly.");
+    else showRechargeState("rejected","Payment not completed","No wallet credit was made. You can try again.");
+  }catch(err){showRechargeState("rejected","Recharge verification failed",err.message||"Please refresh and check wallet activity.");}
 }
 (async()=>{
   const ok=await loadPartner();
