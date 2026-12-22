@@ -254,17 +254,17 @@ $("partnerRcForm").addEventListener("submit",async e=>{
   e.preventDefault();const form=e.currentTarget;setBusy(form,true);showDocumentState("processing","Checking RC details and validating the provider PDF. Please wait…");
   try{
     const rcno=$("partnerRcNumber").value.trim().toUpperCase().replace(/[\\s-]/g,"");
-    const cardtype=$("partnerRcCardType").value,chiptype=$("partnerRcChipType").value;
+    const cardtype=$("partnerRcCardType").value,chiptype=$("partnerRcChipType").value,server=$("partnerRcServer").value;
     if(!$("partnerRcConsent").checked) throw new Error("Authorization consent is required.");
-    const {data:pf,error:pfError}=await supabase.functions.invoke("slv-rto-preflight",{body:{action:"preflight_rc",rcno,cardtype,chiptype,document_consent:true}});
+    const {data:pf,error:pfError}=await supabase.functions.invoke("slv-rto-preflight",{body:{action:"preflight_rc",rcno,cardtype,chiptype,server,document_consent:true}});
     if(pfError) throw new Error(pf?.error||pfError.message||"RC verification failed.");
     if(!pf?.success||!pf.preflight_id) throw new Error(pf?.error||"Valid RC PDF was not returned. No wallet debit was made.");
     const {data:order,error:orderError}=await supabase.rpc("partner_create_document_order",{
-      p_service_code:"rc_download",p_amount:50,p_document_payload:{rcno,cardtype,chiptype},p_preflight_id:pf.preflight_id
+      p_service_code:"rc_download",p_amount:50,p_document_payload:{rcno,cardtype,chiptype,server},p_preflight_id:pf.preflight_id
     });
     if(orderError) throw orderError;
     showDocumentState("processing","RC verified. ₹50 debited. Preparing your PDF…");
-    await downloadPartnerDocument(order.order_id,{rcno,cardtype,chiptype},"RC-Card.pdf");
+    await downloadPartnerDocument(order.order_id,{rcno,cardtype,chiptype,server},"RC-Card.pdf");
     await loadWallet();showDocumentState("complete","RC PDF downloaded. ₹50 deducted from your wallet.");
     form.reset();
   }catch(err){documentFailureState(err);}
