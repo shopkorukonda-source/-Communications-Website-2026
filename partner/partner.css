@@ -39,3 +39,22 @@
 .service-arrow{align-self:center;font-size:22px;font-weight:700;color:#1681e8;transition:transform .2s}
 .service-launch-btn:hover .service-arrow{transform:translateX(4px)}
 @media(max-width:760px){.service-launcher{grid-template-columns:1fr;gap:11px}.service-launch-btn{min-height:88px;padding:14px 16px;border-radius:15px}.service-icon{width:52px;height:52px;flex-basis:52px;border-radius:15px}.service-icon svg{width:30px;height:30px}.service-card-copy b{font-size:14px}}
+
+/* Wallet recharge animated feedback */
+.recharge-state{display:flex;align-items:center;gap:13px;margin-top:14px;padding:15px 17px;border-radius:15px;border:1px solid #d9e5f5;background:#f6faff;color:#17345f;animation:rechargeEnter .3s ease-out both}
+.recharge-state-icon{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;background:#e5f1ff}
+.recharge-state-copy{display:flex;flex-direction:column;gap:4px;min-width:0}.recharge-state-copy b{font-size:13px}.recharge-state-copy small{font-size:11px;line-height:1.5;color:#536781}
+.recharge-state-processing{background:#eff7ff;border-color:#b7d9ff}.recharge-spinner{display:block;width:24px;height:24px;border:3px solid #a8cffb;border-top-color:#0769d1;border-radius:50%;animation:rechargeSpin .75s linear infinite}
+.recharge-state-complete{background:#edfbf3;border-color:#a9e4bf;color:#12663c}.recharge-check{width:29px;height:29px;display:grid;place-items:center;border-radius:50%;background:#159653;color:#fff;font-size:20px;font-weight:800;animation:rechargePop .38s cubic-bezier(.2,.8,.2,1.4) both}
+.recharge-state-pending{background:#fff9e9;border-color:#f1d48f;color:#805400}.recharge-pending-icon{font-size:29px;font-weight:900;color:#c18a16;animation:rechargePulse 1s ease-in-out infinite}
+.recharge-state-rejected{background:#fff1f1;border-color:#efbcbc;color:#a32323}.recharge-error-icon{width:29px;height:29px;display:grid;place-items:center;border-radius:50%;background:#d83a3a;color:#fff;font-size:25px;line-height:1;animation:rechargePop .32s ease-out both}
+@keyframes rechargeSpin{to{transform:rotate(360deg)}}@keyframes rechargePop{0%{transform:scale(.35);opacity:.3}75%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}@keyframes rechargePulse{50%{transform:scale(1.15);opacity:.65}}@keyframes rechargeEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.recharge-state,.recharge-spinner,.recharge-check,.recharge-pending-icon,.recharge-error-icon{animation:none!important}}
+/* Keep service icon cards visually prominent */
+.service-launcher{gap:14px;margin:22px 0}
+.service-launch-btn{min-height:124px!important;padding:18px 16px!important;gap:13px!important;border:1px solid #d4e4f7!important;background:linear-gradient(145deg,#fff 0%,#f2f7ff 100%)!important;box-shadow:0 9px 24px rgba(17,73,135,.10)!important}
+.service-icon{width:56px!important;height:56px!important;flex:0 0 56px!important;border-radius:17px!important;background:linear-gradient(145deg,#d9ebff,#bcdcff)!important;color:#075db7!important}
+.service-icon svg{width:36px!important;height:36px!important;stroke-width:2.7}
+.service-card-copy b{font-size:15px!important;font-weight:800!important;color:#12366d!important}
+.service-card-copy small{font-size:11px!important;color:#5c6f89!important}
+@media(max-width:760px){.service-launcher{grid-template-columns:1fr!important}.service-launch-btn{min-height:86px!important}.service-icon{width:50px!important;height:50px!important;flex-basis:50px!important}}
