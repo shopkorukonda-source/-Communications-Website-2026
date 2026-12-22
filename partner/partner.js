@@ -85,7 +85,8 @@ $("signupForm").addEventListener("submit",async e=>{
   if(full_name.length<2||village.length<2){message("authMessage","Enter your full name and village.");setBusy(form,false);return;}
   try{
     await partnerAction({action:"public_partner_signup",full_name,mobile,village});
-    const loginEmail="partner-"+mobile+"@login.onlineslv.com";\n    const {error}=await supabase.auth.signInWithPassword({email:loginEmail,password:mobile});
+    const loginEmail="partner-"+mobile+"@login.onlineslv.com";
+    const {error}=await supabase.auth.signInWithPassword({email:loginEmail,password:mobile});
     if(error) throw new Error("Account created, but automatic login failed. Please login using your mobile number as the initial password.");
     const loaded=await loadPartner();
     if(!loaded) throw new Error("Account created but partner profile could not be loaded. Please login again.");
