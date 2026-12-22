@@ -989,7 +989,14 @@ if(requestType==="new_pan"){
    customer_name:generatedName,
    consent:true
   }});
-  if(error)throw new Error(data?.error||error.message||"PAN verification service could not be reached.");
+  if(error){
+   let providerError=data;
+   try{
+    const response=error.context;
+    if(response&&typeof response.clone==="function")providerError=await response.clone().json();
+   }catch{}
+   throw new Error(providerError?.error||providerError?.message||error.message||"PAN verification service could not be reached.");
+  }
   verification=data;
  }catch(verifyError){
   setProcessing(false);
