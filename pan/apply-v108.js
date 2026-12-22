@@ -961,6 +961,55 @@ form.addEventListener("submit",async e=>{
  delete payload.entered_aadhaar_number; // Keep Aadhaar number only in memory for matching; do not submit or store it.
  delete payload.pan_first_name;delete payload.pan_middle_name;delete payload.pan_last_name;
  if(!payload.consent){msg.textContent="Please confirm the declaration.";showRejectPopup(msg.textContent);return}
+// Existing-PAN and Aadhaar-name verification is mandatory before a NEW PAN request is stored.
+const requestType=String(payload.request_type||"");
+if(requestType==="new_pan"){
+ const verifyConsent=$("pan-aadhaar-verify-consent");
+ if(!verifyConsent?.checked){
+  msg.textContent="Please provide consent for Aadhaar and existing-PAN verification before continuing.";
+  showRejectPopup(msg.textContent);
+  $("pan-aadhaar-verify-consent-row")?.scrollIntoView({behavior:"smooth",block:"center"});
+  return;
+ }
+ btn.disabled=true;btn.textContent="VERIFYING AADHAAR…";
+ setProcessing(true,"Checking existing PAN","Step 1 of 4 · Checking whether a PAN is already linked to this Aadhaar.",18);
+ let verification;
+ try{
+  const {data,error}=await db.functions.invoke("pan-application-verify",{body:{
+   aadhaar_number:enteredAadhaarDigits,
+   customer_name:generatedName,
+   consent:true
+  }});
+  if(error)throw new Error(data?.error||error.message||"PAN verification service could not be reached.");
+  verification=data;
+ }catch(verifyError){
+  setProcessing(false);
+  btn.disabled=false;btn.textContent="SUBMIT PAN REQUEST →";
+  msg.textContent=verifyError?.message||"PAN verification failed. Please retry.";
+  showRejectPopup(msg.textContent);
+  return;
+ }
+ setProcessing(false);
+ if(!verification?.success){
+  btn.disabled=false;btn.textContent="SUBMIT PAN REQUEST →";
+  msg.textContent=verification?.error||"PAN verification could not be completed. Please retry.";
+  showRejectPopup(msg.textContent);
+  return;
+ }
+ if(verification.pan_exists===true){
+  btn.disabled=false;btn.textContent="SUBMIT PAN REQUEST →";
+  msg.textContent=verification.message||"A PAN is already linked to this Aadhaar. A new PAN application cannot continue.";
+  showRejectPopup(msg.textContent);
+  return;
+ }
+ if(verification.name_match!==true){
+  btn.disabled=false;btn.textContent="SUBMIT PAN REQUEST →";
+  msg.textContent="Aadhaar verification did not return a confirmed name match. Please check the applicant name and try again.";
+  showRejectPopup(msg.textContent);
+  return;
+ }
+ msg.textContent="✓ Existing PAN check passed and Aadhaar name matched. Continuing with the application…";
+}
  delete payload.consent;payload.is_minor=minor;
  for(const k of ["notes","father_name","mother_name","guardian_email","guardian_address"])payload[k]=String(payload[k]||"").trim()||null;
  payload.mobile=String(payload.mobile).replace(/\D/g,"");payload.applicant_name=generatedName;
