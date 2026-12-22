@@ -213,6 +213,26 @@ $("rechargeForm").addEventListener("submit",async e=>{
   setBusy(e.currentTarget,false);
 });
 function documentMessage(text,ok=false){message("documentServiceMessage",text,ok);}
+function showDocumentState(kind,text){
+  const el=$("documentServiceMessage");
+  const safe=escapeHtml(text);
+  const icons={
+    processing:'<span class="doc-state-spinner"></span>',
+    complete:'<span class="doc-state-check">✓</span>',
+    insufficient:'<span class="doc-state-wallet">₹</span>',
+    rejected:'<span class="doc-state-cross">×</span>'
+  };
+  el.className="doc-state doc-state-"+kind;
+  el.innerHTML='<span class="doc-state-icon">'+(icons[kind]||icons.rejected)+'</span><span class="doc-state-copy"><b>'+({processing:"Processing your request",complete:"Completed successfully",insufficient:"Insufficient wallet balance",rejected:"Request rejected"}[kind]||"Request failed")+'</b><small>'+safe+'</small></span>';
+}
+function documentFailureState(err){
+  const detail=String(err?.message||"Document request failed.");
+  if(/insufficient.*(wallet|balance)|wallet.*(insufficient|balance)/i.test(detail)){
+    showDocumentState("insufficient",detail+" Please recharge your wallet and try again.");
+  }else{
+    showDocumentState("rejected",detail+" No additional charge was made unless a debit was already confirmed.");
+  }
+}
 async function downloadPartnerDocument(orderId,payload,filename){
   const {data,error}=await supabase.functions.invoke("dlrc-fulfillment",{body:{action:"fulfill",order_id:orderId,...payload}});
   if(error) throw new Error(error.message||"Document fulfillment failed.");
@@ -224,7 +244,7 @@ async function downloadPartnerDocument(orderId,payload,filename){
   await supabase.functions.invoke("dlrc-fulfillment",{body:{action:"confirm_download",order_id:orderId}});
 }
 $("partnerRcForm").addEventListener("submit",async e=>{
-  e.preventDefault();const form=e.currentTarget;setBusy(form,true);documentMessage("");
+  e.preventDefault();const form=e.currentTarget;setBusy(form,true);showDocumentState("processing","Checking RC details and validating the provider PDF. Please wait…");
   try{
     const rcno=$("partnerRcNumber").value.trim().toUpperCase().replace(/[\\s-]/g,"");
     const cardtype=$("partnerRcCardType").value,chiptype=$("partnerRcChipType").value;
@@ -236,15 +256,15 @@ $("partnerRcForm").addEventListener("submit",async e=>{
       p_service_code:"rc_download",p_amount:50,p_document_payload:{rcno,cardtype,chiptype},p_preflight_id:pf.preflight_id
     });
     if(orderError) throw orderError;
-    documentMessage("RC verified. ₹50 debited. Preparing your PDF…",true);
+    showDocumentState("processing","RC verified. ₹50 debited. Preparing your PDF…");
     await downloadPartnerDocument(order.order_id,{rcno,cardtype,chiptype},"RC-Card.pdf");
-    await loadWallet();documentMessage("RC PDF downloaded successfully. ₹50 deducted from wallet.",true);
+    await loadWallet();showDocumentState("complete","RC PDF downloaded. ₹50 deducted from your wallet.");
     form.reset();
-  }catch(err){documentMessage(err.message||"RC download failed.");}
+  }catch(err){documentFailureState(err);}
   finally{setBusy(form,false);}
 });
 $("partnerDlForm").addEventListener("submit",async e=>{
-  e.preventDefault();const form=e.currentTarget;setBusy(form,true);documentMessage("");
+  e.preventDefault();const form=e.currentTarget;setBusy(form,true);showDocumentState("processing","Checking DL details and preparing your document request…");
   try{
     const dlno=$("partnerDlNumber").value.trim().toUpperCase().replace(/\\s/g,""),dob=$("partnerDlDob").value.trim();
     if(!$("partnerDlConsent").checked) throw new Error("Authorization consent is required.");
@@ -253,11 +273,11 @@ $("partnerDlForm").addEventListener("submit",async e=>{
       p_service_code:"dl_download",p_amount:50,p_document_payload:{dlno,dob},p_preflight_id:null
     });
     if(orderError) throw orderError;
-    documentMessage("₹50 debited. Requesting your Driving Licence PDF…",true);
+    showDocumentState("processing","₹50 debited. Requesting your Driving Licence PDF…");
     await downloadPartnerDocument(order.order_id,{dlno,dob},"Driving-Licence.pdf");
-    await loadWallet();documentMessage("Driving Licence PDF downloaded successfully. ₹50 deducted from wallet.",true);
+    await loadWallet();showDocumentState("complete","Driving Licence PDF downloaded. ₹50 deducted from your wallet.");
     form.reset();
-  }catch(err){documentMessage(err.message||"DL download failed.");}
+  }catch(err){documentFailureState(err);}
   finally{setBusy(form,false);}
 });
 
