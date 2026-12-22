@@ -85,7 +85,7 @@ $("signupForm").addEventListener("submit",async e=>{
   if(full_name.length<2||village.length<2){message("authMessage","Enter your full name and village.");setBusy(form,false);return;}
   try{
     await partnerAction({action:"public_partner_signup",full_name,mobile,village});
-    const {error}=await supabase.auth.signInWithPassword({phone:phone(mobile),password:mobile});
+    const loginEmail="partner-"+mobile+"@login.onlineslv.com";\n    const {error}=await supabase.auth.signInWithPassword({email:loginEmail,password:mobile});
     if(error) throw new Error("Account created, but automatic login failed. Please login using your mobile number as the initial password.");
     const loaded=await loadPartner();
     if(!loaded) throw new Error("Account created but partner profile could not be loaded. Please login again.");
@@ -114,7 +114,15 @@ $("otpForm").addEventListener("submit",async e=>{
 $("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();setBusy(e.currentTarget,true);message("authMessage","");
   const mobile=digits($("loginMobile").value);
-  const {error}=await supabase.auth.signInWithPassword({phone:phone(mobile),password:$("loginPassword").value});
+  try{
+    const prepared=await partnerAction({action:"public_partner_login_prepare",mobile});
+    const loginEmail=prepared.login_email||("partner-"+mobile+"@login.onlineslv.com");
+    const {error}=await supabase.auth.signInWithPassword({email:loginEmail,password:$("loginPassword").value});
+    if(error) throw error;
+  }catch(error){
+    message("authMessage",error.message||"Login failed. Check mobile number and password.");
+    setBusy(e.currentTarget,false);return;
+  }
   if(error){message("authMessage",error.message);setBusy(e.currentTarget,false);return;}
   const loaded=await loadPartner();
   if(!loaded){await supabase.auth.signOut();showAuth();message("authMessage","Partner account not found or inactive. Complete Sign Up or contact SLV support.");}
