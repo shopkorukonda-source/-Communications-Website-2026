@@ -66,8 +66,13 @@
       </div>
       <div class="history-card"><div class="history-heading"><div><span class="form-kicker">WALLET ACTIVITY</span><h2>Transaction history</h2></div><button id="refreshHistory" class="secondary-btn" type="button">Refresh</button></div><div id="historyList" class="history-list"><p class="muted">Loading transactions…</p></div></div>
     </div>
-      <div class="history-card" id="documentServicesCard">
-        <div class="history-heading"><div><span class="form-kicker">DOCUMENT SERVICES</span><h2>RC &amp; Driving Licence Downloads</h2><p class="muted">₹50 per download. Charges are deducted from your partner wallet.</p></div></div>
+      <div class="service-launcher" aria-label="Partner services">
+        <button type="button" class="service-launch-btn" data-service="rcServicePanel"><span>01</span><b>RC Download</b><small>₹50 per request</small></button>
+        <button type="button" class="service-launch-btn" data-service="dlServicePanel"><span>02</span><b>DL Download</b><small>₹50 per request</small></button>
+        <button type="button" class="service-launch-btn" data-service="llrCard"><span>03</span><b>LLR Application</b><small>₹350 per request</small></button>
+      </div>
+      <div class="history-card service-panel hidden" id="rcServicePanel">
+        <div class="history-heading"><div><span class="form-kicker">RC DOWNLOAD</span><h2>RC Card Download · ₹50</h2><p class="muted">Charge is deducted from your partner wallet.</p></div><button type="button" class="secondary-btn service-back">Back to services</button></div>
         <form id="partnerRcForm">
           <h3>RC Card Download · ₹50</h3>
           <label for="partnerRcNumber">Vehicle Registration Number</label><input id="partnerRcNumber" maxlength="15" placeholder="e.g. AP05AB1234" required>
@@ -77,7 +82,9 @@
           <button class="primary-btn" type="submit">Verify RC &amp; Debit ₹50</button>
           <p class="hint">RC PDF is verified before wallet debit. No charge if the provider does not return a valid PDF.</p>
         </form>
-        <div class="divider"></div>
+      </div>
+      <div class="history-card service-panel hidden" id="dlServicePanel">
+        <div class="history-heading"><div><span class="form-kicker">DL DOWNLOAD</span><h2>Driving Licence Download · ₹50</h2><p class="muted">Charge is deducted from your partner wallet.</p></div><button type="button" class="secondary-btn service-back">Back to services</button></div>
         <form id="partnerDlForm">
           <h3>Driving Licence Download · ₹50</h3>
           <label for="partnerDlNumber">Driving Licence Number</label><input id="partnerDlNumber" maxlength="20" placeholder="Enter DL number" required>
@@ -87,7 +94,7 @@
         </form>
         <div id="documentServiceMessage" class="message" role="status" aria-live="polite"></div>
       </div>
-      <div class="history-card" id="llrCard">
+      <div class="history-card service-panel hidden" id="llrCard"><div class="history-heading"><button type="button" class="secondary-btn service-back">Back to services</button></div>
         <div class="history-heading"><div><span class="form-kicker">LLR PASS SERVICE</span><h2>Submit LLR application</h2><p class="muted">₹350 will be debited from your partner wallet.</p></div></div>
         <form id="llrForm">
           <label for="llrNumber">LLR Application Number</label><input id="llrNumber" maxlength="40" required placeholder="Enter application number">
