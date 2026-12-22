@@ -123,7 +123,6 @@ $("loginForm").addEventListener("submit",async e=>{
     message("authMessage",error.message||"Login failed. Check mobile number and password.");
     setBusy(e.currentTarget,false);return;
   }
-  if(error){message("authMessage",error.message);setBusy(e.currentTarget,false);return;}
   const loaded=await loadPartner();
   if(!loaded){await supabase.auth.signOut();showAuth();message("authMessage","Partner account not found or inactive. Complete Sign Up or contact SLV support.");}
   setBusy(e.currentTarget,false);
