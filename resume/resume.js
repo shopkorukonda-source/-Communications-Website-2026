@@ -22,10 +22,45 @@ $('#prev-step').onclick=()=>go(step-1);$('#next-step').onclick=()=>{if(step===0&
 $('#add-education').onclick=()=>addRepeat('education');$('#add-experience').onclick=()=>addRepeat('experience');
 form.addEventListener('input',updatePreview);form.addEventListener('change',updatePreview);
 $$('.template-btn').forEach(b=>b.onclick=()=>{template=b.dataset.template;$$('.template-btn').forEach(x=>x.classList.toggle('active',x===b));$('#resume-paper').className='paper template-'+template});
-function printResume(){if(!val('fullName')){switchMode('build');go(0);form.elements.fullName.focus();alert('Please enter your full name first.');return}window.print()}
-$('#download-pdf').onclick=printResume;$('#preview-print').onclick=printResume;
+const supabaseUrl='https://fvjtbefsuzhrjimpmdop.supabase.co';
+const supabaseKey='sb_publishable_ntLQ0BhfjcRnkxjt6xmRAQ_tBl5LtGD';
+let guestSession=null;
+async function callResumeApi(payload){
+ const response=await fetch(supabaseUrl+'/functions/v1/slv-resume',{method:'POST',headers:{'Content-Type':'application/json','apikey':supabaseKey},body:JSON.stringify(payload)});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok||result.error)throw Error(result.error||'Resume service is temporarily unavailable.');
+ return result;
+}
+function collectResume(){
+ return {personal:{fullName:val('fullName'),phone:val('phone'),email:val('email'),location:val('location'),website:val('website'),headline:val('headline')},summary:val('summary'),objective:val('objective'),education:repeats('education'),experience:repeats('experience'),skills:val('skills'),languages:val('languages'),achievements:val('achievements'),interests:val('interests'),fresher:!!form.elements.fresher?.checked};
+}
+async function ensureGuestSession(){if(guestSession)return guestSession;const created=await callResumeApi({action:'create_session'});guestSession={session_id:created.session_id,access_token:created.access_token};return guestSession}
+async function startCheckout(){
+ const status=$('#resume-payment-status'),mobile=$('#resume-mobile').value.replace(/\\D/g,'');
+ if(!val('fullName')){switchMode('build');go(0);form.elements.fullName.focus();status.textContent='Enter your full name before continuing.';return}
+ if(!/^[6-9][0-9]{9}$/.test(mobile)){status.textContent='Enter a valid 10-digit Indian mobile number.';$('#resume-mobile').focus();return}
+ const buttons=[$('#download-pdf'),$('#preview-print')];buttons.forEach(b=>b.disabled=true);
+ try{
+  status.textContent='Saving your resume securely…';
+  const session=await ensureGuestSession(),data=collectResume();
+  await callResumeApi({action:'save',...session,resume_data:data,template,mode});
+  status.textContent='Preparing secure payment…';
+  const payment=await callResumeApi({action:'create_payment',...session,resume_data:data,template,mode,customer_mobile:mobile,customer_name:data.personal.fullName,customer_email:data.personal.email});
+  if(!window.Cashfree)throw Error('Payment window could not load. Please refresh and retry.');
+  const cashfree=Cashfree({mode:payment.environment==='production'?'production':'sandbox'});
+  status.textContent='Complete payment in the secure Cashfree window.';
+  await cashfree.checkout({paymentSessionId:payment.payment_session_id,redirectTarget:'_modal'});
+  status.textContent='Verifying payment with Cashfree…';
+  const verified=await callResumeApi({action:'verify_payment',...session,order_id:payment.order_id});
+  if(!verified.success||verified.payment_status!=='success')throw Error(verified.error||'Payment is not confirmed yet. Do not pay again until the status is checked.');
+  status.textContent='Payment verified. Opening your PDF print dialog…';
+  window.print();
+ }catch(err){status.textContent=err.message||'Could not complete checkout. Please retry.'}
+ finally{buttons.forEach(b=>b.disabled=false)}
+}
+$('#download-pdf').onclick=startCheckout;$('#preview-print').onclick=startCheckout;
 async function extractPdf(file){if(!window.pdfjsLib)throw Error('PDF reader is still loading. Please try again.');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let out=[];for(let i=1;i<=Math.min(doc.numPages,12);i++){const page=await doc.getPage(i),content=await page.getTextContent();out.push(content.items.map(x=>x.str).join(' '))}return out.join('\n')}
 $('#resume-file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const status=$('#upload-status');if(f.size>5*1024*1024){status.textContent='File exceeds 5 MB.';e.target.value='';return}status.textContent='Extracting text locally…';try{let text;if(f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf'))text=await extractPdf(f);else{if(!window.mammoth)throw Error('DOCX reader is still loading. Please try again.');const result=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});text=result.value}$('#extracted-text').value=text.slice(0,20000);status.textContent='Text extracted. Review it carefully before continuing.'}catch(err){status.textContent=err.message||'Could not read this file.'}});
-$('#use-extracted').onclick=()=>{const text=$('#extracted-text').value.trim();if(!text){$('#upload-status').textContent='No text to use yet.';return}switchMode('build');go(1);form.elements.summary.value=text.slice(0,1800);updatePreview();$('#upload-status').textContent='Text copied into the summary field. Please organize all sections manually.'};
+$('#use-extracted').onclick=()=>{const text=$('#extracted-text').value.trim();if(!text){$('#upload-status').textContent='No text to use yet.';return}switchMode('build');mode='upload';go(1);form.elements.summary.value=text.slice(0,1800);updatePreview();$('#upload-status').textContent='Text copied into the summary field. Please organize all sections manually.'};
 addRepeat('education');addRepeat('experience');go(0);updatePreview();
 })();
