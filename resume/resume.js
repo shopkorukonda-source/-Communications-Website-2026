@@ -49,6 +49,7 @@ $('#generate-ai').onclick=async()=>{
 const supabaseUrl='https://fvjtbefsuzhrjimpmdop.supabase.co';
 const supabaseKey='sb_publishable_ntLQ0BhfjcRnkxjt6xmRAQ_tBl5LtGD';
 let guestSession=null;
+let pendingCheckout=null;
 async function callResumeApi(payload){
  const response=await fetch(supabaseUrl+'/functions/v1/slv-resume',{method:'POST',headers:{'Content-Type':'application/json','apikey':supabaseKey},body:JSON.stringify(payload)});
  const result=await response.json().catch(()=>({}));
@@ -69,17 +70,26 @@ async function startCheckout(){
   const session=await ensureGuestSession(),data=collectResume();
   await callResumeApi({action:'save',...session,resume_data:data,template,mode});
   status.textContent='Preparing secure payment…';
-  const paymentKey='resume_'+Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b=>b.toString(16).padStart(2,'0')).join('');
-  const payment=await callResumeApi({action:'create_payment',...session,resume_data:data,template,mode,idempotency_key:paymentKey,customer_mobile:mobile,customer_name:data.personal.fullName,customer_email:data.personal.email});
+  let payment=pendingCheckout;
+  if(!payment){
+   const paymentKey='resume_'+Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b=>b.toString(16).padStart(2,'0')).join('');
+   payment=await callResumeApi({action:'create_payment',...session,resume_data:data,template,mode,idempotency_key:paymentKey,customer_mobile:mobile,customer_name:data.personal.fullName,customer_email:data.personal.email});
+   pendingCheckout=payment;
+  }
   if(!window.Cashfree)throw Error('Payment window could not load. Please refresh and retry.');
   const cashfree=Cashfree({mode:payment.environment==='production'?'production':'sandbox'});
-  status.textContent='Complete payment in the secure Cashfree window.';
+  status.textContent='Complete payment in the secure Cashfree window. If you close it, retry to reopen the same order.';
   await cashfree.checkout({paymentSessionId:payment.payment_session_id,redirectTarget:'_modal'});
   status.textContent='Verifying payment with Cashfree…';
   const verified=await callResumeApi({action:'verify_payment',...session,order_id:payment.order_id});
-  if(!verified.success||verified.payment_status!=='success')throw Error(verified.error||'Payment is not confirmed yet. Do not pay again until the status is checked.');
-  status.textContent='Payment verified. Opening your PDF print dialog…';
-  window.print();
+  if(verified.success&&verified.payment_status==='success'){
+   pendingCheckout=null;
+   status.textContent='Payment verified. Opening your PDF print dialog…';
+   window.print();
+  }else{
+   if(['failed','expired','cancelled','terminated'].includes(String(verified.payment_status||'').toLowerCase()))pendingCheckout=null;
+   throw Error(verified.error||'Payment is not confirmed. The same payment order is retained; do not create another payment.');
+  }
  }catch(err){status.textContent=err.message||'Could not complete checkout. Please retry.'}
  finally{buttons.forEach(b=>b.disabled=false)}
 }
@@ -89,4 +99,5 @@ $('#resume-file').addEventListener('change',async e=>{const f=e.target.files[0];
 $('#use-extracted').onclick=()=>{const text=$('#extracted-text').value.trim();if(!text){$('#upload-status').textContent='No text to use yet.';return}switchMode('build');mode='upload';$('.choice-card').forEach(b=>b.classList.toggle('active',b.dataset.mode==='upload'));go(0);form.elements.summary.value=text.slice(0,1800);updatePreview();$('#upload-status').textContent='Text extracted locally. Add your full name and check each section, then continue to payment.';form.elements.fullName.focus()};
 addRepeat('education');addRepeat('experience');go(0);updatePreview();
 })();
+
 
