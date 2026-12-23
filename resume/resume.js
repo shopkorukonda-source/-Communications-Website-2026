@@ -69,7 +69,8 @@ async function startCheckout(){
   const session=await ensureGuestSession(),data=collectResume();
   await callResumeApi({action:'save',...session,resume_data:data,template,mode});
   status.textContent='Preparing secure payment…';
-  const payment=await callResumeApi({action:'create_payment',...session,resume_data:data,template,mode,customer_mobile:mobile,customer_name:data.personal.fullName,customer_email:data.personal.email});
+  const paymentKey='resume_'+Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b=>b.toString(16).padStart(2,'0')).join('');
+  const payment=await callResumeApi({action:'create_payment',...session,resume_data:data,template,mode,idempotency_key:paymentKey,customer_mobile:mobile,customer_name:data.personal.fullName,customer_email:data.personal.email});
   if(!window.Cashfree)throw Error('Payment window could not load. Please refresh and retry.');
   const cashfree=Cashfree({mode:payment.environment==='production'?'production':'sandbox'});
   status.textContent='Complete payment in the secure Cashfree window.';
@@ -85,6 +86,7 @@ async function startCheckout(){
 $('#download-pdf').onclick=startCheckout;$('#preview-print').onclick=startCheckout;
 async function extractPdf(file){if(!window.pdfjsLib)throw Error('PDF reader is still loading. Please try again.');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let out=[];for(let i=1;i<=Math.min(doc.numPages,12);i++){const page=await doc.getPage(i),content=await page.getTextContent();out.push(content.items.map(x=>x.str).join(' '))}return out.join('\n')}
 $('#resume-file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const status=$('#upload-status');if(f.size>5*1024*1024){status.textContent='File exceeds 5 MB.';e.target.value='';return}status.textContent='Extracting text locally…';try{let text;if(f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf'))text=await extractPdf(f);else{if(!window.mammoth)throw Error('DOCX reader is still loading. Please try again.');const result=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});text=result.value}$('#extracted-text').value=text.slice(0,20000);status.textContent='Text extracted. Review it carefully before continuing.'}catch(err){status.textContent=err.message||'Could not read this file.'}});
-$('#use-extracted').onclick=()=>{const text=$('#extracted-text').value.trim();if(!text){$('#upload-status').textContent='No text to use yet.';return}switchMode('build');mode='upload';go(1);form.elements.summary.value=text.slice(0,1800);updatePreview();$('#upload-status').textContent='Text copied into the summary field. Please organize all sections manually.'};
+$('#use-extracted').onclick=()=>{const text=$('#extracted-text').value.trim();if(!text){$('#upload-status').textContent='No text to use yet.';return}switchMode('build');mode='upload';$('.choice-card').forEach(b=>b.classList.toggle('active',b.dataset.mode==='upload'));go(0);form.elements.summary.value=text.slice(0,1800);updatePreview();$('#upload-status').textContent='Text extracted locally. Add your full name and check each section, then continue to payment.';form.elements.fullName.focus()};
 addRepeat('education');addRepeat('experience');go(0);updatePreview();
 })();
+
