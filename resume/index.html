@@ -84,13 +84,19 @@
         <div class="paper-section" id="pv-skills-wrap"><h3>SKILLS</h3><p id="pv-skills" class="paper-placeholder">Your skills will appear here.</p></div>
         <div class="paper-section" id="pv-extra-wrap"><h3>ADDITIONAL</h3><p id="pv-extra"></p></div>
       </article>
-      <div class="preview-actions"><button type="button" class="secondary-btn" id="preview-print">Print preview</button><button type="button" class="primary-btn" id="download-pdf">Download PDF</button></div>
+      <div class="resume-checkout">
+        <label for="resume-mobile">Mobile number for payment <input id="resume-mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number"></label>
+        <button type="button" class="primary-btn" id="download-pdf">Continue to secure payment</button>
+        <p id="resume-payment-status" aria-live="polite">PDF download is enabled only after verified payment.</p>
+      </div>
+      <div class="preview-actions"><button type="button" class="secondary-btn" id="preview-print">Continue to payment</button></div>
       <p class="preview-disclaimer">PDF export uses your browser's print dialog. Choose “Save as PDF”. Final page layout may vary by browser.</p>
     </aside>
   </div>
   <section class="ai-panel"><div><span class="resume-kicker">OPTIONAL ASSISTANT</span><h2>Improve your resume with AI</h2><p>AI enhancement will be enabled after SLV configures a secure provider and server-side privacy controls. It will never invent qualifications or work history.</p></div><span class="coming-soon">Optional · Not connected yet</span></section>
 </main>
 <footer class="resume-footer">© SLV Communications · <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a> · <a href="../contact/">Contact</a></footer>
+<script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" defer></script>
 <script src="./resume.js" defer></script>
