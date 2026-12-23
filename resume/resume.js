@@ -39,7 +39,7 @@ $('#generate-ai').onclick=async()=>{
   if(typeof ai.summary==='string')form.elements.summary.value=ai.summary.slice(0,1800);
   if(typeof ai.objective==='string')form.elements.objective.value=ai.objective.slice(0,900);
   if(Array.isArray(ai.experience_bullets)){
-   const cards=$('.repeat-card[data-repeat="experience"]');
+   const cards=$$('.repeat-card[data-repeat="experience"]');
    ai.experience_bullets.slice(0,cards.length).forEach((bullets,i)=>{if(typeof bullets==='string'&&bullets.trim())cards[i].querySelector('[data-field="details"]').value=bullets.slice(0,1200)});
   }
   updatePreview();$('#ai-state').textContent='AI available';$('#ai-state').classList.add('ai-ready');status.textContent='AI draft ready. Review every line and correct anything inaccurate before payment.';
