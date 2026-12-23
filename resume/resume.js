@@ -60,7 +60,7 @@ function collectResume(){
 }
 async function ensureGuestSession(){if(guestSession)return guestSession;const created=await callResumeApi({action:'create_session'});guestSession={session_id:created.session_id,access_token:created.access_token};return guestSession}
 async function startCheckout(){
- const status=$('#resume-payment-status'),mobile=$('#resume-mobile').value.replace(/\\D/g,'');
+ const status=$('#resume-payment-status'),mobile=$('#resume-mobile').value.replace(/\D/g,'');
  if(!val('fullName')){switchMode('build');go(0);form.elements.fullName.focus();status.textContent='Enter your full name before continuing.';return}
  if(!/^[6-9][0-9]{9}$/.test(mobile)){status.textContent='Enter a valid 10-digit Indian mobile number.';$('#resume-mobile').focus();return}
  const buttons=[$('#download-pdf'),$('#preview-print')];buttons.forEach(b=>b.disabled=true);
