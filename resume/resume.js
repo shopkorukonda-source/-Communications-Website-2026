@@ -21,7 +21,31 @@ $$('.step-tab').forEach(b=>b.addEventListener('click',()=>go(Number(b.dataset.st
 $('#prev-step').onclick=()=>go(step-1);$('#next-step').onclick=()=>{if(step===0&&!val('fullName')){form.elements.fullName.focus();form.elements.fullName.reportValidity?.();return}if(step<4)go(step+1);else{$('#resume-paper').scrollIntoView({behavior:'smooth',block:'center'})}};
 $('#add-education').onclick=()=>addRepeat('education');$('#add-experience').onclick=()=>addRepeat('experience');
 form.addEventListener('input',updatePreview);form.addEventListener('change',updatePreview);
-$$('.template-btn').forEach(b=>b.onclick=()=>{template=b.dataset.template;$$('.template-btn').forEach(x=>x.classList.toggle('active',x===b));$('#resume-paper').className='paper template-'+template});
+const templates=['classic','modern','ats','harvard','executive','minimal','corporate','elegant','compact','creative','professional','timeline','bold','academic','fresher'];
+$('.template-btn').forEach(b=>b.onclick=()=>{template=templates.includes(b.dataset.template)?b.dataset.template:'classic';$('.template-btn').forEach(x=>x.classList.toggle('active',x===b));$('#resume-paper').className='paper template-'+template});
+$('#generate-ai').onclick=async()=>{
+ const status=$('#ai-status'),button=$('#generate-ai');
+ if(!$('#ai-consent').checked){status.textContent='Please provide consent before sending details to Google Gemini.';return}
+ const data=collectResume();
+ if(!data.personal.fullName||(!data.summary&&!data.objective&&!data.experience.length&&!data.skills)){status.textContent='Add your name and some career, education, experience or skills details first.';return}
+ button.disabled=true;status.textContent='Gemini is preparing your resume wording…';
+ try{
+  const session=await ensureGuestSession();
+  await callResumeApi({action:'save',...session,resume_data:data,template,mode});
+  const result=await callResumeApi({action:'generate_ai',...session,resume_data:data,consent:true});
+  if(!result.resume_data)throw Error('AI did not return a usable resume. Your original details are unchanged.');
+  const ai=result.resume_data;
+  if(typeof ai.headline==='string'&&ai.headline.trim())form.elements.headline.value=ai.headline.slice(0,120);
+  if(typeof ai.summary==='string')form.elements.summary.value=ai.summary.slice(0,1800);
+  if(typeof ai.objective==='string')form.elements.objective.value=ai.objective.slice(0,900);
+  if(Array.isArray(ai.experience_bullets)){
+   const cards=$('.repeat-card[data-repeat="experience"]');
+   ai.experience_bullets.slice(0,cards.length).forEach((bullets,i)=>{if(typeof bullets==='string'&&bullets.trim())cards[i].querySelector('[data-field="details"]').value=bullets.slice(0,1200)});
+  }
+  updatePreview();status.textContent='AI draft ready. Review every line and correct anything inaccurate before payment.';
+ }catch(err){status.textContent=err.message||'AI is unavailable. You can continue with your original resume.'}
+ finally{button.disabled=false}
+};
 const supabaseUrl='https://fvjtbefsuzhrjimpmdop.supabase.co';
 const supabaseKey='sb_publishable_ntLQ0BhfjcRnkxjt6xmRAQ_tBl5LtGD';
 let guestSession=null;
