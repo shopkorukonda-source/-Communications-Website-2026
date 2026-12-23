@@ -61,7 +61,7 @@
           <label>Interests (optional) <input name="interests" maxlength="250"></label>
         </div>
         <div class="editor-actions"><button type="button" class="secondary-btn" id="prev-step" disabled>← Previous</button><button type="button" class="primary-btn" id="next-step">Continue →</button></div>
-        <p class="privacy-note">Your draft stays in this browser in this initial preview. Do not use a shared device for private information.</p>
+        <p class="privacy-note">Your draft remains in this tab until you close or refresh it. Details are sent to SLV only when you request AI generation or start checkout. Avoid shared devices.</p>
       </form>
       <section class="upload-panel" id="upload-panel" hidden>
         <h3>Upload your existing resume</h3><p class="form-hint">PDF or DOCX only, up to 5 MB. Text extraction happens in your browser in this first preview.</p>
@@ -69,7 +69,7 @@
         <p id="upload-status" class="upload-status" aria-live="polite"></p>
         <label>Extracted resume text <textarea id="extracted-text" rows="12" placeholder="Your extracted text will appear here. Review it before using it." maxlength="20000"></textarea></label>
         <button type="button" class="primary-btn" id="use-extracted">Use extracted text in editor</button>
-        <p class="privacy-note">This preview does not upload your file to SLV. Parsing quality depends on the document and scanned PDFs may need OCR.</p>
+        <p class="privacy-note">The file is read locally in your browser and is not uploaded. Scanned PDFs need OCR; verify extracted text before use.</p>
       </section>
     </section>
 
