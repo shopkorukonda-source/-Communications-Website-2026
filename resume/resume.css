@@ -49,3 +49,177 @@
 
 /* Optional local profile photo */
 .field-help{display:block;margin-top:5px;color:#7b8998;font-size:10px;font-weight:500}.photo-upload-preview{display:flex;align-items:center;gap:10px;margin:10px 0;padding:9px;border:1px solid var(--r-line);border-radius:10px;background:#f8fafc}.photo-upload-preview img{width:54px;height:64px;object-fit:cover;border-radius:6px}.photo-upload-preview span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:11px;color:#52657a}.photo-upload-preview button{padding:7px 9px}.paper-profile-photo{float:right;width:76px;height:88px;object-fit:cover;border:1px solid #d5dde6;border-radius:5px;margin:0 0 8px 14px}.paper-head:after{content:"";display:block;clear:both}
+
+
+/* Professional template redesign: stronger typography, spacing and genuinely different layouts */
+.paper{padding:34px 32px;color:#243247;font-size:10px;line-height:1.48;background:#fff;border:1px solid #d8e0e9;box-shadow:0 10px 28px rgba(18,39,64,.10)}
+.paper-head{padding:0 0 17px;border-bottom:2px solid #173b61;min-height:72px}
+.paper-head h2{font-size:27px;letter-spacing:-.035em;font-weight:750;color:#142b49}
+.paper-head>p{font-size:11px;letter-spacing:.025em;margin:6px 0 5px}
+.paper-contact{font-size:8.5px;line-height:1.55;color:#65758a}
+.paper-section{margin-top:17px;min-width:0}
+.paper-section h3{font-size:9px;letter-spacing:.14em;font-weight:800;margin:0 0 8px;color:#147b78}
+.paper-section p{font-size:9.5px;line-height:1.6}
+.paper-entry{margin:0 0 11px;break-inside:avoid}
+.paper-entry b{font-size:10px;line-height:1.4;color:#1c3553}
+.paper-entry small{font-size:8.5px;line-height:1.45;color:#68788b}
+.paper-entry p{font-size:9px;line-height:1.5;margin-top:4px}
+.paper-profile-photo{width:78px;height:92px;object-fit:cover;border:0;border-radius:3px;margin:0 0 8px 16px}
+.paper-placeholder{color:#9aa5b2}
+
+/* ATS Clean — restrained, single-column, machine-readable */
+.paper.template-ats{display:block;padding:34px 36px;border:0;box-shadow:none;font-family:Arial,Helvetica,sans-serif;color:#202a36}
+.template-ats .paper-head{text-align:left;border-bottom:1px solid #293746;padding-bottom:13px}
+.template-ats .paper-head h2{font-size:25px;color:#17212d;letter-spacing:0}
+.template-ats .paper-head>p{color:#34475b;font-size:10px}
+.template-ats .paper-section{margin-top:13px}
+.template-ats .paper-section h3{font-size:9px;color:#263849;border-bottom:1px solid #cbd3dc;padding-bottom:4px;letter-spacing:.1em}
+.template-ats .paper-entry b,.template-ats .paper-section p{color:#26313d}
+
+/* Modern Sidebar — contemporary two-column resume with a clear information rail */
+.paper.template-modern{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.85fr);grid-template-areas:"head head" "summary summary" "experience skills" "education extra";column-gap:22px;align-content:start;padding:0 0 26px;border:0;box-shadow:0 10px 28px rgba(18,39,64,.10);font-family:Inter,"Segoe UI",Arial,sans-serif}
+.template-modern .paper-head{grid-area:head;margin:0;padding:30px 32px 22px;background:#102b4b;border:0;color:#fff}
+.template-modern .paper-head h2{font-size:27px;color:#fff}
+.template-modern .paper-head>p{color:#6fe0d1;font-size:11px}
+.template-modern .paper-contact{color:#d4dfeb}
+.template-modern #pv-summary-wrap{grid-area:summary;margin:0;padding:20px 32px 3px}
+.template-modern #pv-experience-wrap{grid-area:experience;margin:14px 0 0;padding:0 0 0 32px}
+.template-modern #pv-education-wrap{grid-area:education;margin:16px 0 0;padding:0 0 0 32px}
+.template-modern #pv-skills-wrap{grid-area:skills;margin:14px 0 0;padding:13px 17px 15px;background:#eef4f7;border-left:3px solid #0d9488}
+.template-modern #pv-extra-wrap{grid-area:extra;margin:12px 0 0;padding:13px 17px;background:#eef4f7;border-left:3px solid #0d9488}
+.template-modern .paper-section h3{color:#087e78}
+.template-modern .paper-profile-photo{border:2px solid rgba(255,255,255,.7)}
+
+/* Harvard — traditional academic hierarchy */
+.paper.template-harvard{font-family:Georgia,"Times New Roman",serif;padding:36px 38px}
+.template-harvard .paper-head{text-align:center;border-bottom:1px solid #333;padding-bottom:14px}
+.template-harvard .paper-head h2{font-family:Georgia,serif;font-size:25px;letter-spacing:0;color:#171717}
+.template-harvard .paper-head>p{font-family:Arial,sans-serif;color:#333;font-size:10px}
+.template-harvard .paper-contact{font-family:Arial,sans-serif;color:#444}
+.template-harvard .paper-section{margin-top:14px}
+.template-harvard .paper-section h3{font-family:Arial,sans-serif;color:#222;border-bottom:1px solid #aeb5bd;padding-bottom:4px;letter-spacing:.1em}
+.template-harvard .paper-entry b{font-family:Arial,sans-serif;color:#202020}
+
+/* Executive — premium navy and muted gold, strong leadership profile */
+.paper.template-executive{padding:0 0 28px;border:0}
+.template-executive .paper-head{margin:0;padding:31px 34px 24px;background:#132b49;border:0}
+.template-executive .paper-head h2{font-size:28px;color:#fff;letter-spacing:-.02em}
+.template-executive .paper-head>p{color:#e6c477;font-size:11px}
+.template-executive .paper-contact{color:#d8e1ec}
+.template-executive .paper-section{margin:18px 34px 0}
+.template-executive .paper-section h3{color:#9a7738;border-bottom:1px solid #e6dfd0;padding-bottom:5px}
+.template-executive .paper-entry b{color:#1d3553}
+
+/* Corporate — structured blue business layout */
+.paper.template-corporate{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"head head" "summary summary" "experience education" "experience skills" "extra extra";column-gap:22px;align-content:start;padding:0 0 25px}
+.template-corporate .paper-head{grid-area:head;margin:0;padding:27px 31px 20px;border:0;border-bottom:5px solid #1b6b91;background:#f0f5f8}
+.template-corporate #pv-summary-wrap{grid-area:summary;margin:17px 31px 0}
+.template-corporate #pv-experience-wrap{grid-area:experience;margin:17px 0 0 31px}
+.template-corporate #pv-education-wrap{grid-area:education;margin:17px 31px 0 0}
+.template-corporate #pv-skills-wrap{grid-area:skills;margin:13px 31px 0 0;padding:12px;background:#edf4f8}
+.template-corporate #pv-extra-wrap{grid-area:extra;margin:15px 31px 0;padding-top:10px;border-top:1px solid #d8e2ea}
+.template-corporate .paper-section h3{color:#17658a}
+
+/* Minimal — typography-led, generous whitespace */
+.paper.template-minimal{padding:42px 40px;border:0;box-shadow:none;font-family:Inter,"Segoe UI",Arial,sans-serif}
+.template-minimal .paper-head{border:0;padding:0 0 24px}
+.template-minimal .paper-head h2{font-size:29px;font-weight:450;letter-spacing:-.045em;color:#1d2938}
+.template-minimal .paper-head>p{color:#68798b;font-weight:500}
+.template-minimal .paper-section{margin-top:21px}
+.template-minimal .paper-section h3{color:#596b7d;font-size:8px;letter-spacing:.19em}
+.template-minimal .paper-entry b{font-weight:650}
+
+/* Elegant — restrained serif styling and plum accent */
+.paper.template-elegant{padding:38px 38px;font-family:Georgia,"Times New Roman",serif}
+.template-elegant .paper-head{border-bottom:1px solid #b69bad;padding-bottom:17px}
+.template-elegant .paper-head h2{font-family:Georgia,serif;color:#563e58;font-size:27px;font-weight:500}
+.template-elegant .paper-head>p,.template-elegant .paper-section h3{color:#896b86}
+.template-elegant .paper-section h3{letter-spacing:.13em}
+.template-elegant .paper-entry b{font-family:Arial,sans-serif}
+
+/* Compact — dense but readable two-column layout */
+.paper.template-compact{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"head head" "summary summary" "experience education" "skills extra";gap:0 20px;padding:28px 29px;font-size:9px}
+.template-compact .paper-head{grid-area:head;padding-bottom:12px}
+.template-compact #pv-summary-wrap{grid-area:summary}
+.template-compact #pv-experience-wrap{grid-area:experience}
+.template-compact #pv-education-wrap{grid-area:education}
+.template-compact #pv-skills-wrap{grid-area:skills}
+.template-compact #pv-extra-wrap{grid-area:extra}
+.template-compact .paper-section{margin-top:12px}
+.template-compact .paper-entry{margin-bottom:7px}
+.template-compact .paper-section p,.template-compact .paper-entry p{font-size:8.5px}
+
+/* Creative — editorial color block, still print-friendly */
+.paper.template-creative{padding:0 0 25px;border:0}
+.template-creative .paper-head{margin:0;padding:30px 32px 23px;background:#f3edf5;border-bottom:5px solid #886b91}
+.template-creative .paper-head h2{font-family:Georgia,serif;font-size:29px;color:#533d5e}
+.template-creative .paper-head>p,.template-creative .paper-section h3{color:#80618c}
+.template-creative .paper-section{margin-left:32px;margin-right:32px}
+.template-creative .paper-section h3{letter-spacing:.1em}
+
+/* Professional — balanced blue/grey corporate single column */
+.paper.template-professional{padding:34px 36px}
+.template-professional .paper-head{border-left:5px solid #315f83;padding:4px 0 15px 17px}
+.template-professional .paper-head h2{color:#193d5c}
+.template-professional .paper-section h3{color:#315f83;border-bottom:1px solid #dbe4eb;padding-bottom:4px}
+
+/* Timeline — chronology-focused experience */
+.paper.template-timeline{padding:32px 34px}
+.template-timeline #pv-experience-wrap{border-left:2px solid #7eabb6;padding-left:15px;margin-left:4px}
+.template-timeline .paper-entry{position:relative}
+.template-timeline .paper-entry:before{content:"";position:absolute;left:-21px;top:3px;width:8px;height:8px;border-radius:50%;background:#347f8d}
+.template-timeline .paper-section h3{color:#347f8d}
+
+/* Bold — high-contrast contemporary header */
+.paper.template-bold{padding:0 0 25px;border:0}
+.template-bold .paper-head{margin:0;padding:34px 33px 24px;background:#17283d;border:0;border-bottom:6px solid #e1a84c}
+.template-bold .paper-head h2{font-size:29px;color:#fff;letter-spacing:-.025em}
+.template-bold .paper-head>p{color:#f0bd6a}
+.template-bold .paper-contact{color:#d5deea}
+.template-bold .paper-section{margin-left:33px;margin-right:33px}
+.template-bold .paper-section h3{color:#a66c20}
+
+/* Academic — formal scholarly layout */
+.paper.template-academic{padding:36px 38px;font-family:Georgia,"Times New Roman",serif}
+.template-academic .paper-head{text-align:center;border-bottom:1px solid #313b48}
+.template-academic .paper-head h2{font-size:25px;color:#1d2938}
+.template-academic .paper-section h3{font-family:Arial,sans-serif;color:#263b52;border-bottom:1px solid #c8d0d9;padding-bottom:4px}
+.template-academic #pv-education-wrap{order:1}
+
+/* Fresher — education and skills first, no empty-experience emphasis */
+.paper.template-fresher{display:grid;grid-template-columns:1.1fr .9fr;grid-template-areas:"head head" "summary summary" "education skills" "experience experience" "extra extra";gap:0 20px;padding:0 0 25px}
+.template-fresher .paper-head{grid-area:head;margin:0;padding:26px 31px 19px;background:#edf5f7;border:0;border-bottom:3px solid #7aa9b6}
+.template-fresher #pv-summary-wrap{grid-area:summary;margin:16px 31px 0}
+.template-fresher #pv-education-wrap{grid-area:education;margin:16px 0 0 31px}
+.template-fresher #pv-skills-wrap{grid-area:skills;margin:16px 31px 0 0;padding:12px;background:#f0f6f7}
+.template-fresher #pv-experience-wrap{grid-area:experience;margin:16px 31px 0}
+.template-fresher #pv-extra-wrap{grid-area:extra;margin:14px 31px 0;padding-top:10px;border-top:1px solid #d8e4e8}
+.template-fresher .paper-head h2{color:#234d61}
+
+/* A4 print sizing and sensible wrapping for every design */
+@media print{
+ .paper{font-size:10pt!important;line-height:1.45!important;min-height:297mm!important;overflow:visible!important;box-shadow:none!important}
+ .paper-section{break-inside:avoid}
+ .paper-entry{break-inside:avoid}
+ .paper-head{break-inside:avoid}
+ .paper-profile-photo{width:24mm;height:29mm}
+ .paper.template-modern{padding-bottom:12mm!important}
+ .paper.template-modern .paper-head{margin:0!important;padding:13mm 14mm 9mm!important}
+ .template-modern #pv-summary-wrap{padding:8mm 14mm 1mm!important}
+ .template-modern #pv-experience-wrap,.template-modern #pv-education-wrap{padding-left:14mm!important}
+ .template-modern #pv-skills-wrap,.template-modern #pv-extra-wrap{margin-right:10mm!important}
+ .paper.template-corporate,.paper.template-compact,.paper.template-fresher{padding-bottom:10mm!important}
+ .paper.template-corporate .paper-head,.paper.template-fresher .paper-head{padding:10mm 12mm 7mm!important}
+ .paper.template-corporate #pv-summary-wrap,.paper.template-fresher #pv-summary-wrap{margin:7mm 12mm 0!important}
+ .paper.template-corporate #pv-experience-wrap,.paper.template-fresher #pv-education-wrap{margin-left:12mm!important}
+ .paper.template-corporate #pv-education-wrap,.paper.template-fresher #pv-skills-wrap{margin-right:12mm!important}
+ .paper.template-creative .paper-head,.paper.template-bold .paper-head,.paper.template-executive .paper-head{margin:0!important;padding:11mm 13mm 8mm!important}
+ .paper.template-creative .paper-section,.paper.template-bold .paper-section,.paper.template-executive .paper-section{margin-left:13mm!important;margin-right:13mm!important}
+}
+@media(max-width:560px){
+ .template-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .paper.template-modern,.paper.template-corporate,.paper.template-compact,.paper.template-fresher{grid-template-columns:1fr;grid-template-areas:"head" "summary" "experience" "education" "skills" "extra"}
+ .paper.template-modern #pv-experience-wrap,.paper.template-modern #pv-education-wrap{padding-left:22px;margin-right:22px}
+ .paper.template-modern #pv-skills-wrap,.paper.template-modern #pv-extra-wrap{margin-left:22px;margin-right:22px}
+ .paper.template-corporate #pv-experience-wrap,.paper.template-corporate #pv-education-wrap,.paper.template-corporate #pv-skills-wrap,.paper.template-corporate #pv-extra-wrap,.paper.template-fresher #pv-education-wrap,.paper.template-fresher #pv-skills-wrap,.paper.template-fresher #pv-experience-wrap,.paper.template-fresher #pv-extra-wrap{margin-left:22px;margin-right:22px}
+}
