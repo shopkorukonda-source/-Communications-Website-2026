@@ -22,7 +22,7 @@ $$('.step-tab').forEach(b=>b.addEventListener('click',()=>go(Number(b.dataset.st
 $('#prev-step').onclick=()=>go(step-1);$('#next-step').onclick=()=>{if(step===0&&!val('fullName')){form.elements.fullName.focus();form.elements.fullName.reportValidity?.();return}if(step<4)go(step+1);else{$('#resume-paper').scrollIntoView({behavior:'smooth',block:'center'})}};
 $('#add-education').onclick=()=>addRepeat('education');$('#add-experience').onclick=()=>addRepeat('experience');
 form.addEventListener('input',updatePreview);form.addEventListener('change',updatePreview);$('#resume-mobile').addEventListener('input',updateWatermark);
-const templates=['classic','modern','ats','harvard','executive','minimal','corporate','elegant','compact','creative','professional','timeline','bold','academic','fresher'];
+const templates=['classic','modern','ats','harvard','executive','minimal','corporate','elegant','compact','creative','professional','timeline','bold','academic','fresher','walnut-sidebar','rose-sidebar','classic-cv','slate-header','motion-two-column','green-fresher','teal-student','photo-profile','mono-executive','clean-summary','blue-fresher','navy-timeline','bordered-indian','sage-sidebar'];
 $$('.template-btn').forEach(b=>b.onclick=()=>{template=templates.includes(b.dataset.template)?b.dataset.template:'classic';$$('.template-btn').forEach(x=>x.classList.toggle('active',x===b));$('#resume-paper').className='paper template-'+template});
 $('#generate-ai').onclick=async()=>{
  const status=$('#ai-status'),button=$('#generate-ai');
