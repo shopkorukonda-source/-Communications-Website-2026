@@ -23,7 +23,7 @@ $('#prev-step').onclick=()=>go(step-1);$('#next-step').onclick=()=>{if(step===0&
 $('#add-education').onclick=()=>addRepeat('education');$('#add-experience').onclick=()=>addRepeat('experience');
 form.addEventListener('input',updatePreview);form.addEventListener('change',updatePreview);$('#resume-mobile').addEventListener('input',updateWatermark);
 const templates=['classic','modern','ats','harvard','executive','minimal','corporate','elegant','compact','creative','professional','timeline','bold','academic','fresher'];
-$('.template-btn').forEach(b=>b.onclick=()=>{template=templates.includes(b.dataset.template)?b.dataset.template:'classic';$('.template-btn').forEach(x=>x.classList.toggle('active',x===b));$('#resume-paper').className='paper template-'+template});
+$$('.template-btn').forEach(b=>b.onclick=()=>{template=templates.includes(b.dataset.template)?b.dataset.template:'classic';$$('.template-btn').forEach(x=>x.classList.toggle('active',x===b));$('#resume-paper').className='paper template-'+template});
 $('#generate-ai').onclick=async()=>{
  const status=$('#ai-status'),button=$('#generate-ai');
  if(!$('#ai-consent').checked){status.textContent='Please provide consent before sending details to Google Gemini.';return}
