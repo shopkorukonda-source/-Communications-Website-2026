@@ -42,7 +42,7 @@ $('#generate-ai').onclick=async()=>{
    const cards=$('.repeat-card[data-repeat="experience"]');
    ai.experience_bullets.slice(0,cards.length).forEach((bullets,i)=>{if(typeof bullets==='string'&&bullets.trim())cards[i].querySelector('[data-field="details"]').value=bullets.slice(0,1200)});
   }
-  updatePreview();status.textContent='AI draft ready. Review every line and correct anything inaccurate before payment.';
+  updatePreview();$('#ai-state').textContent='AI available';$('#ai-state').classList.add('ai-ready');status.textContent='AI draft ready. Review every line and correct anything inaccurate before payment.';
  }catch(err){status.textContent=err.message||'AI is unavailable. You can continue with your original resume.'}
  finally{button.disabled=false}
 };
