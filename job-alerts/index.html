@@ -778,7 +778,7 @@ if (ready) {
     if(!email){message('Enter your admin email address.');return;}
     const button=el('admin-reset-send');button.disabled=true;message('Sending password reset email...');
     try{
-      const redirectTo=window.location.origin+window.location.pathname+'#admin';
+      const redirectTo='https://onlineslv.com/job-alerts/#admin';
       const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
       if(error){message('Could not send reset email: '+error.message);return;}
       message('If this email belongs to an account, a password reset link has been sent. Check your inbox and spam folder.');
