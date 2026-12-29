@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SLV Job Alerts • Secure Payment</title>
+<script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+<style>
+:root{font-family:Inter,system-ui,Arial,sans-serif;color:#172033;background:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px}
+.card{width:min(100%,460px);background:#fff;border:1px solid #e4e9f1;border-radius:22px;padding:28px;box-shadow:0 18px 55px #1c355015}
+.logo{font-size:13px;font-weight:800;letter-spacing:.12em;color:#1769aa}.title{font-size:25px;margin:12px 0 5px}.muted{color:#64748b;line-height:1.55}
+.amount{font-size:34px;font-weight:800;margin:18px 0}.meta{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #edf0f5}
+button{width:100%;border:0;border-radius:12px;padding:15px;background:#1268c4;color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:22px}
+button:disabled{opacity:.55;cursor:wait}.status{margin-top:16px;padding:12px;border-radius:10px;background:#f1f5f9;color:#334155;line-height:1.5}
+.small{font-size:12px;color:#64748b;margin-top:18px}
+</style></head><body><main class="card">
+<div class="logo">SLV COMMUNICATIONS</div><h1 class="title">Secure Job Alerts Payment</h1>
+<p class="muted">Complete your payment using Cashfree's secure checkout. Your plan activates only after Cashfree confirms payment.</p>
+<div class="meta"><span>Selected plan</span><strong id="plan">Loading…</strong></div>
+<div class="amount" id="amount">—</div>
+<div class="meta"><span>Order ID</span><strong id="order" style="font-size:11px"></strong></div>
+<button id="pay" disabled>Continue to secure payment</button>
+<div class="status" id="status" role="status">Checking your order…</div>
+<p class="small">Do not refresh while payment is in progress. If payment succeeds but the plan does not activate immediately, wait a minute and reopen this page.</p>
+</main>
+<script>
+const PROJECT="https://ofhtblsmtjiipjocwaps.supabase.co";
+const orderId=new URLSearchParams(location.search).get("order_id");
+const $=id=>document.getElementById(id);
+let session=null,cashfree=null;
+function message(t){$("status").textContent=t}
+async function load(){
+ if(!orderId){message("Invalid payment link. Please request a new link on WhatsApp.");return}
+ $("order").textContent=orderId;
+ try{
+  const r=await fetch(PROJECT+"/functions/v1/cashfree-session?order_id="+encodeURIComponent(orderId));
+  const d=await r.json();
+  if(d.status==="paid"){ $("plan").textContent=d.plan.toUpperCase();message("Payment confirmed. Your plan is active. You can return to WhatsApp.");$("pay").style.display="none";return}
+  if(!r.ok||!d.payment_session_id){message("Order status: "+(d.status||d.error||"unavailable")+". Please request a fresh payment link if needed.");return}
+  session=d.payment_session_id;
+  $("plan").textContent=d.plan.toUpperCase();
+  $("amount").textContent="₹"+Number(d.amount).toFixed(2);
+  cashfree=Cashfree({mode:d.environment==="production"?"production":"sandbox"});
+  $("pay").disabled=false;
+  message("Order ready. Continue when you are ready to pay.");
+ }catch(e){message("Unable to load this order. Check your internet and reopen the link.")}
+}
+$("pay").addEventListener("click",async()=>{
+ if(!session||!cashfree)return;
+ $("pay").disabled=true;$("pay").textContent="Opening Cashfree…";
+ try{await cashfree.checkout({paymentSessionId:session,redirectTarget:"_self"});}
+ catch(e){message("Checkout did not open. Please retry or request a new link.");$("pay").disabled=false;$("pay").textContent="Retry secure payment";}
+});
+load();
+</script></body></html>
