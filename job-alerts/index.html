@@ -365,6 +365,23 @@ footer small{color:#718096!important}
 <input id="admin-email" type="email" autocomplete="username" placeholder="Admin email" aria-label="Admin email">
 <input id="admin-password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password">
 <button id="admin-signin" type="button">Sign in</button>
+<button id="admin-forgot-open" type="button" class="admin-link-button">Forgot password?</button>
+</div>
+<div id="admin-reset-request" class="admin-hidden admin-reset-box">
+<p>Enter your registered admin email. We will send a secure password reset link if the account is eligible.</p>
+<div class="admin-form">
+<input id="admin-reset-email" type="email" autocomplete="email" placeholder="Admin email" aria-label="Admin email for password reset">
+<button id="admin-reset-send" type="button">Send reset link</button>
+<button id="admin-reset-cancel" type="button" class="admin-secondary">Back to sign in</button>
+</div>
+</div>
+<div id="admin-password-reset" class="admin-hidden admin-reset-box">
+<p>Choose a new password for your admin account.</p>
+<div class="admin-form">
+<input id="admin-new-password" type="password" autocomplete="new-password" minlength="8" placeholder="New password (at least 8 characters)" aria-label="New password">
+<input id="admin-confirm-password" type="password" autocomplete="new-password" minlength="8" placeholder="Confirm new password" aria-label="Confirm new password">
+<button id="admin-reset-save" type="button">Update password</button>
+</div>
 </div>
 <div id="admin-panel" class="admin-hidden">
 <p><strong>Scraper Draft Notices</strong> — review these incoming notices. Review official notices before approving. Scraper approval requires the secure Supabase approval function.</p>
@@ -745,6 +762,49 @@ if (ready) {
     if(error) { message(error.message); return; }
     message('Signed in.'); await showSession();
   });
+
+  // Password recovery uses Supabase's email recovery flow; no password is sent or stored by this page.
+  el('admin-forgot-open').addEventListener('click', () => {
+    el('admin-reset-email').value=el('admin-email').value.trim();
+    toggle('admin-login',false); toggle('admin-password-reset',false); toggle('admin-reset-request',true);
+    message('Enter your registered admin email to receive a password reset link.');
+  });
+  el('admin-reset-cancel').addEventListener('click', () => {
+    toggle('admin-reset-request',false); toggle('admin-password-reset',false); toggle('admin-login',true);
+    message('');
+  });
+  el('admin-reset-send').addEventListener('click', async () => {
+    const email=el('admin-reset-email').value.trim();
+    if(!email){message('Enter your admin email address.');return;}
+    const button=el('admin-reset-send');button.disabled=true;message('Sending password reset email...');
+    try{
+      const redirectTo=window.location.origin+window.location.pathname+'#admin';
+      const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
+      if(error){message('Could not send reset email: '+error.message);return;}
+      message('If this email belongs to an account, a password reset link has been sent. Check your inbox and spam folder.');
+    }finally{button.disabled=false;}
+  });
+  el('admin-reset-save').addEventListener('click', async () => {
+    const password=el('admin-new-password').value;
+    const confirmPassword=el('admin-confirm-password').value;
+    if(password.length<8){message('Use a password with at least 8 characters.');return;}
+    if(password!==confirmPassword){message('The passwords do not match.');return;}
+    const button=el('admin-reset-save');button.disabled=true;message('Updating password...');
+    try{
+      const {error}=await db.auth.updateUser({password});
+      if(error){message('Password update failed: '+error.message);return;}
+      el('admin-new-password').value='';el('admin-confirm-password').value='';
+      toggle('admin-password-reset',false);
+      message('Password updated successfully. Verifying admin access...');
+      await showSession();
+    }finally{button.disabled=false;}
+  });
+  db.auth.onAuthStateChange((event) => {
+    if(event==='PASSWORD_RECOVERY'){
+      toggle('admin-login',false);toggle('admin-reset-request',false);toggle('admin-password-reset',true);
+      message('Recovery link verified. Set your new password below.');
+    }
+  });
   el('admin-signout').addEventListener('click', async()=>{await db.auth.signOut(); el('admin-notices').replaceChildren(); el('scraper-notices').replaceChildren(); message('Signed out.'); await showSession();});
   el('admin-refresh').addEventListener('click', async () => { const b=el('admin-refresh'); b.disabled=true; try { await loadAllDrafts(); } finally { b.disabled=false; } });
   await showSession();
@@ -823,6 +883,10 @@ header nav a:hover,header nav a:focus-visible{background:#edf4ff!important;color
 #plans .price{color:var(--slv-blue)!important}
 #plans .notice{background:#fff7ec!important;border:1px solid #f6dfc4!important;color:#8a571d!important}
 #admin .admin-form input{border:1px solid #d7e3f3!important;border-radius:10px!important}
+#admin .admin-link-button{background:transparent!important;color:var(--slv-blue)!important;padding:8px 4px!important;text-decoration:underline;box-shadow:none!important}
+#admin .admin-secondary{background:#eef3fa!important;color:#24466d!important;border:1px solid #d7e3f3!important}
+#admin .admin-reset-box{margin-top:14px;padding:14px;border:1px solid var(--slv-line);border-radius:12px;background:#f8fbff}
+#admin .admin-reset-box p{margin:0 0 10px;color:#53647e;font-size:13px}
 #admin .admin-item{background:#fbfcff!important;border:1px solid var(--slv-line)!important;border-radius:11px!important}
 footer{background:var(--slv-deep)!important;border-top:0!important;color:#e6efff!important;padding:28px 15px!important}
 footer strong,footer a{color:#ffb14b!important}
