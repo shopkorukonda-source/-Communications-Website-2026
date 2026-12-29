@@ -799,12 +799,15 @@ if (ready) {
       await showSession();
     }finally{button.disabled=false;}
   });
+  const showPasswordRecoveryForm = () => {
+    toggle('admin-login',false);toggle('admin-reset-request',false);toggle('admin-password-reset',true);
+    message('Recovery link verified. Set your new password below.');
+  };
   db.auth.onAuthStateChange((event) => {
-    if(event==='PASSWORD_RECOVERY'){
-      toggle('admin-login',false);toggle('admin-reset-request',false);toggle('admin-password-reset',true);
-      message('Recovery link verified. Set your new password below.');
-    }
+    if(event==='PASSWORD_RECOVERY') showPasswordRecoveryForm();
   });
+  // Also handle the recovery hash if the auth event completed before this listener was attached.
+  if(new URLSearchParams(window.location.hash.slice(1)).get('type')==='recovery') showPasswordRecoveryForm();
   el('admin-signout').addEventListener('click', async()=>{await db.auth.signOut(); el('admin-notices').replaceChildren(); el('scraper-notices').replaceChildren(); message('Signed out.'); await showSession();});
   el('admin-refresh').addEventListener('click', async () => { const b=el('admin-refresh'); b.disabled=true; try { await loadAllDrafts(); } finally { b.disabled=false; } });
   await showSession();
