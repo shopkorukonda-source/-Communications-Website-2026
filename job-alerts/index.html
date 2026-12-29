@@ -836,31 +836,36 @@ if (ready) {
       const date=job.published_date;if(date){const small=document.createElement('span');small.className='portal-date';small.textContent=(job.organization||'Official source')+' • '+String(date).slice(0,10);b.append(small);}
       b.addEventListener('click',()=>openJobDetails(job,b));box.append(b);
     }
-    // Closing Soon: vertically loop verified upcoming deadlines, bottom-to-top.
-    if(id==='portal-closing'&&visibleItems.length>1){
-      const viewport=document.createElement('div');viewport.className='closing-scroll-viewport';
-      const track=document.createElement('div');track.className='closing-scroll-track';
-      const firstSet=document.createElement('div');firstSet.className='closing-scroll-set';
+    // All dashboard feeds use the same compact, fixed-height upward-scrolling window.
+    const scrollingFeeds=['portal-closing','portal-today','portal-recent','portal-recruitment','portal-admits','portal-results'];
+    if(scrollingFeeds.includes(id)&&visibleItems.length>1){
+      const viewport=document.createElement('div');viewport.className='portal-scroll-viewport';
+      const track=document.createElement('div');track.className='portal-scroll-track';
+      const firstSet=document.createElement('div');firstSet.className='portal-scroll-set';
       while(box.firstChild)firstSet.append(box.firstChild);
       const secondSet=firstSet.cloneNode(true);
       [...secondSet.querySelectorAll('.portal-line')].forEach((clone,index)=>{
         clone.addEventListener('click',()=>firstSet.querySelectorAll('.portal-line')[index]?.click());
       });
       track.append(firstSet,secondSet);viewport.append(track);box.append(viewport);
-      track.style.setProperty('--closing-scroll-duration',Math.max(12,visibleItems.length*5)+'s');
-      box.classList.add('has-closing-scroll');
-    }else if(id==='portal-closing'){
-      box.classList.remove('has-closing-scroll');
+      track.style.setProperty('--portal-scroll-duration',Math.max(14,visibleItems.length*4)+'s');
+      box.classList.add('has-portal-scroll');
+    }else if(scrollingFeeds.includes(id)){
+      box.classList.remove('has-portal-scroll');
     }
   }
   function renderPortal(){
     const now=new Date(),today=localDay(now),soon=new Date(now);soon.setDate(soon.getDate()+7);
     const jobs=publicJobs.filter(j=>jobType(j)==='recruitment');
-    portalList('portal-recent',publicJobs,'No approved notifications available yet.',9);
-    portalList('portal-today',publicJobs.filter(j=>String(j.published_date||'').slice(0,10)===today),'No updates published today. Check New Updates for earlier notices.',6);
-    portalList('portal-recruitment',jobs,'No approved recruitment notifications yet.',8);
-    portalList('portal-admits',publicJobs.filter(j=>categoryMatch(j,'hall')),'No approved admit card updates yet.',8);
-    portalList('portal-results',publicJobs.filter(j=>categoryMatch(j,'result')),'No approved results yet.',8);
+    const getUpdateTime=j=>j.updated_at||j.created_at||j.published_date||'';
+    const sortNewest=(a,b)=>String(getUpdateTime(b)).localeCompare(String(getUpdateTime(a)));
+    const isImportant=j=>j.is_important===true||j.is_featured===true||j.featured===true||String(j.priority||'').toLowerCase()==='high'||String(j.importance||'').toLowerCase()==='high';
+    const latestJobs=[...publicJobs].sort((a,b)=>(Number(isImportant(b))-Number(isImportant(a)))||String(b.published_date||getUpdateTime(b)).localeCompare(String(a.published_date||getUpdateTime(a))));
+    portalList('portal-recent',latestJobs,'No approved notifications available yet.',9);
+    portalList('portal-today',publicJobs.filter(j=>{const d=getUpdateTime(j);return d&&localDay(new Date(d))===today;}).sort(sortNewest),'No jobs updated today. Check New Updates for earlier notices.',6);
+    portalList('portal-recruitment',jobs.sort(sortNewest),'No approved recruitment notifications yet.',8);
+    portalList('portal-admits',publicJobs.filter(j=>categoryMatch(j,'hall')).sort(sortNewest),'No approved admit card updates yet.',8);
+    portalList('portal-results',publicJobs.filter(j=>categoryMatch(j,'result')).sort(sortNewest),'No approved results yet.',8);
     const deadlines=publicJobs.filter(j=>{const d=portalDate(j.last_date);return d&&d>=portalDate(today)&&d<=soon;}).sort((a,b)=>String(a.last_date).localeCompare(String(b.last_date)));
     portalList('portal-closing',deadlines,'Closing dates will appear once verified application deadlines are stored.',6);
     el('portal-ticker-text').textContent=publicJobs.length?`${publicJobs.length} approved notifications available • Select any update to view full details.`:'No approved updates yet. Please check back later.';
@@ -1444,6 +1449,35 @@ header:after{font-size:19px!important;line-height:1.45!important;max-width:560px
 @keyframes slvClosingRise{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 @media(prefers-reduced-motion:reduce){#closing-soon .closing-scroll-track{animation:none!important}}
 @media(max-width:760px){#closing-soon .closing-scroll-viewport{height:160px;max-height:160px}}
+</style>
+
+
+<style id="slv-all-dashboard-feeds-scroll">
+/* Keep the original panel dimensions; animate only the content inside each feed. */
+.portal-main .portal-highlights{align-items:stretch!important}
+.portal-main .portal-highlights>.portal-panel{height:246px!important;min-height:246px!important;display:flex!important;flex-direction:column!important}
+.portal-main .portal-highlights>.portal-panel>.portal-items{flex:1;min-height:0!important;overflow:hidden!important}
+.portal-main #portal-new-updates{height:235px!important;min-height:235px!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+.portal-main #portal-new-updates>.section-top{flex:0 0 auto}
+.portal-main #portal-new-updates>.portal-items{flex:1;min-height:0!important;overflow:hidden!important}
+.portal-main #notification-columns .portal-panel{height:230px!important;min-height:230px!important;display:flex!important;flex-direction:column!important}
+.portal-main #notification-columns .portal-panel>.portal-items{flex:1;min-height:0!important;overflow:hidden!important}
+.portal-scroll-viewport{height:100%;min-height:0;overflow:hidden;position:relative;mask-image:linear-gradient(to bottom,transparent 0,#000 9px,#000 calc(100% - 9px),transparent 100%)}
+.portal-scroll-track{display:flex;flex-direction:column;animation:slvPortalFeedRise var(--portal-scroll-duration,18s) linear infinite;will-change:transform}
+.portal-scroll-set{display:flex;flex-direction:column;flex-shrink:0}
+.portal-scroll-track:hover,.portal-scroll-track:focus-within{animation-play-state:paused}
+.portal-scroll-set .portal-line{flex:0 0 auto;padding:10px 9px!important;line-height:1.4!important}
+#closing-soon .portal-scroll-set .portal-line:before{content:"⏳";margin-right:7px}
+#today-updates .portal-scroll-set .portal-line:before{content:"🟢";margin-right:7px}
+#portal-new-updates .portal-scroll-set .portal-line:before{content:"📰";margin-right:7px}
+#notification-columns .portal-scroll-set .portal-line{padding:9px 8px!important}
+@keyframes slvPortalFeedRise{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+@media(prefers-reduced-motion:reduce){.portal-scroll-track{animation:none!important}}
+@media(max-width:760px){
+ .portal-main .portal-highlights>.portal-panel{height:210px!important;min-height:210px!important}
+ .portal-main #portal-new-updates{height:215px!important;min-height:215px!important}
+ .portal-main #notification-columns .portal-panel{height:210px!important;min-height:210px!important}
+}
 </style>
 
 </body>
