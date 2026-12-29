@@ -830,10 +830,27 @@ if (ready) {
   function portalList(id, items, emptyText, limit=7){
     const box=el(id);box.replaceChildren();
     if(!items.length){const p=document.createElement('div');p.className='portal-empty';p.textContent=emptyText;box.append(p);return;}
-    for(const job of items.slice(0,limit)){
+    const visibleItems=items.slice(0,limit);
+    for(const job of visibleItems){
       const b=document.createElement('button');b.type='button';b.className='portal-line';b.textContent=job.title||'Job notification';
       const date=job.published_date;if(date){const small=document.createElement('span');small.className='portal-date';small.textContent=(job.organization||'Official source')+' • '+String(date).slice(0,10);b.append(small);}
       b.addEventListener('click',()=>openJobDetails(job,b));box.append(b);
+    }
+    // Closing Soon: vertically loop verified upcoming deadlines, bottom-to-top.
+    if(id==='portal-closing'&&visibleItems.length>1){
+      const viewport=document.createElement('div');viewport.className='closing-scroll-viewport';
+      const track=document.createElement('div');track.className='closing-scroll-track';
+      const firstSet=document.createElement('div');firstSet.className='closing-scroll-set';
+      while(box.firstChild)firstSet.append(box.firstChild);
+      const secondSet=firstSet.cloneNode(true);
+      [...secondSet.querySelectorAll('.portal-line')].forEach((clone,index)=>{
+        clone.addEventListener('click',()=>firstSet.querySelectorAll('.portal-line')[index]?.click());
+      });
+      track.append(firstSet,secondSet);viewport.append(track);box.append(viewport);
+      track.style.setProperty('--closing-scroll-duration',Math.max(12,visibleItems.length*5)+'s');
+      box.classList.add('has-closing-scroll');
+    }else if(id==='portal-closing'){
+      box.classList.remove('has-closing-scroll');
     }
   }
   function renderPortal(){
@@ -1414,6 +1431,20 @@ header:after{font-size:19px!important;line-height:1.45!important;max-width:560px
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountNav,{once:true});else mountNav();
 })();
 </script>
+
+
+<style id="slv-closing-soon-scroll">
+#closing-soon .portal-items.has-closing-scroll{padding:0!important;min-height:0!important}
+#closing-soon .closing-scroll-viewport{height:190px;max-height:190px;overflow:hidden;position:relative;mask-image:linear-gradient(to bottom,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%)}
+#closing-soon .closing-scroll-track{display:flex;flex-direction:column;animation:slvClosingRise var(--closing-scroll-duration,18s) linear infinite;will-change:transform}
+#closing-soon .closing-scroll-set{display:flex;flex-direction:column;flex-shrink:0}
+#closing-soon .closing-scroll-track:hover,#closing-soon .closing-scroll-track:focus-within{animation-play-state:paused}
+#closing-soon .portal-line{padding:10px 12px!important;background:linear-gradient(90deg,#fff,#fff9f3)!important;border-bottom:1px solid #f1e4d7!important}
+#closing-soon .portal-line:before{content:"⏳";margin-right:7px}
+@keyframes slvClosingRise{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+@media(prefers-reduced-motion:reduce){#closing-soon .closing-scroll-track{animation:none!important}}
+@media(max-width:760px){#closing-soon .closing-scroll-viewport{height:160px;max-height:160px}}
+</style>
 
 </body>
 </html>
