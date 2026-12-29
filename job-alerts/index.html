@@ -778,7 +778,7 @@ if (ready) {
     if(!email){message('Enter your admin email address.');return;}
     const button=el('admin-reset-send');button.disabled=true;message('Sending password reset email...');
     try{
-      const redirectTo='https://onlineslv.com/job-alerts/#admin';
+      const redirectTo='https://onlineslv.com/job-alerts/';
       const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
       if(error){message('Could not send reset email: '+error.message);return;}
       message('If this email belongs to an account, a password reset link has been sent. Check your inbox and spam folder.');
@@ -801,13 +801,15 @@ if (ready) {
   });
   const showPasswordRecoveryForm = () => {
     toggle('admin-login',false);toggle('admin-reset-request',false);toggle('admin-password-reset',true);
-    message('Recovery link verified. Set your new password below.');
+    message('Recovery session detected. Set your new password below.');
   };
-  db.auth.onAuthStateChange((event) => {
-    if(event==='PASSWORD_RECOVERY') showPasswordRecoveryForm();
+  db.auth.onAuthStateChange((event, session) => {
+    if(event==='PASSWORD_RECOVERY' && session) showPasswordRecoveryForm();
   });
-  // Also handle the recovery hash if the auth event completed before this listener was attached.
-  if(new URLSearchParams(window.location.hash.slice(1)).get('type')==='recovery') showPasswordRecoveryForm();
+  // Do not trust the URL hash alone: only show the recovery form when Supabase has a valid session.
+  const {data:{session:recoverySession}} = await db.auth.getSession();
+  const recoveryHash = new URLSearchParams(window.location.hash.slice(1));
+  if(recoverySession && recoveryHash.get('type')==='recovery') showPasswordRecoveryForm();
   el('admin-signout').addEventListener('click', async()=>{await db.auth.signOut(); el('admin-notices').replaceChildren(); el('scraper-notices').replaceChildren(); message('Signed out.'); await showSession();});
   el('admin-refresh').addEventListener('click', async () => { const b=el('admin-refresh'); b.disabled=true; try { await loadAllDrafts(); } finally { b.disabled=false; } });
   await showSession();
