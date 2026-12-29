@@ -1453,16 +1453,11 @@ header:after{font-size:19px!important;line-height:1.45!important;max-width:560px
 
 
 <style id="slv-all-dashboard-feeds-scroll">
-/* Keep the original panel dimensions; animate only the content inside each feed. */
-.portal-main .portal-highlights{align-items:stretch!important}
-.portal-main .portal-highlights>.portal-panel{height:246px!important;min-height:246px!important;display:flex!important;flex-direction:column!important}
-.portal-main .portal-highlights>.portal-panel>.portal-items{flex:1;min-height:0!important;overflow:hidden!important}
-.portal-main #portal-new-updates{height:235px!important;min-height:235px!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
-.portal-main #portal-new-updates>.section-top{flex:0 0 auto}
-.portal-main #portal-new-updates>.portal-items{flex:1;min-height:0!important;overflow:hidden!important}
-.portal-main #notification-columns .portal-panel{height:230px!important;min-height:230px!important;display:flex!important;flex-direction:column!important}
-.portal-main #notification-columns .portal-panel>.portal-items{flex:1;min-height:0!important;overflow:hidden!important}
-.portal-scroll-viewport{height:100%;min-height:0;overflow:hidden;position:relative;mask-image:linear-gradient(to bottom,transparent 0,#000 9px,#000 calc(100% - 9px),transparent 100%)}
+/* Animate only list contents; preserve the existing panel and card dimensions. */
+#closing-soon .portal-items,#today-updates .portal-items,
+#portal-new-updates .portal-items,
+#notification-columns .portal-items{overflow:hidden!important}
+.portal-scroll-viewport{height:100%;min-height:95px;max-height:180px;overflow:hidden;position:relative;mask-image:linear-gradient(to bottom,transparent 0,#000 9px,#000 calc(100% - 9px),transparent 100%)}
 .portal-scroll-track{display:flex;flex-direction:column;animation:slvPortalFeedRise var(--portal-scroll-duration,18s) linear infinite;will-change:transform}
 .portal-scroll-set{display:flex;flex-direction:column;flex-shrink:0}
 .portal-scroll-track:hover,.portal-scroll-track:focus-within{animation-play-state:paused}
@@ -1473,11 +1468,6 @@ header:after{font-size:19px!important;line-height:1.45!important;max-width:560px
 #notification-columns .portal-scroll-set .portal-line{padding:9px 8px!important}
 @keyframes slvPortalFeedRise{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 @media(prefers-reduced-motion:reduce){.portal-scroll-track{animation:none!important}}
-@media(max-width:760px){
- .portal-main .portal-highlights>.portal-panel{height:210px!important;min-height:210px!important}
- .portal-main #portal-new-updates{height:215px!important;min-height:215px!important}
- .portal-main #notification-columns .portal-panel{height:210px!important;min-height:210px!important}
-}
 </style>
 
 </body>
