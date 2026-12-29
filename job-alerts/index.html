@@ -600,6 +600,38 @@ footer a,footer strong{color:#ffad52!important}
 </div>
 </div>
 <div id="admin-panel" class="admin-hidden">
+
+<div class="admin-publish-card">
+  <h3>➕ Add New Government Job / Notification</h3>
+  <p>Fill the verified notification details. Press Publish to make it live on the public website immediately.</p>
+  <form id="admin-job-form" class="admin-job-form">
+    <div class="admin-job-grid">
+      <label>Job / Notification Title *<input id="aj-title" required maxlength="220" placeholder="e.g. APPSC Group-II Services Recruitment 2026"></label>
+      <label>Department / Organization *<input id="aj-organization" required maxlength="180" placeholder="e.g. Andhra Pradesh Public Service Commission"></label>
+      <label>Notification Type *<select id="aj-type" required><option value="recruitment">Government Job</option><option value="hall_ticket">Admit Card / Hall Ticket</option><option value="result">Result</option><option value="answer_key">Answer Key</option><option value="exam_date">Exam Date / Schedule</option></select></label>
+      <label>State / Region<select id="aj-state"><option value="">Select region</option><option>Andhra Pradesh</option><option>Telangana</option><option>Central Government</option><option>Other</option></select></label>
+      <label>Job Location<input id="aj-location" maxlength="140" placeholder="e.g. Andhra Pradesh"></label>
+      <label>Qualification<input id="aj-qualification" maxlength="180" placeholder="e.g. Any Degree / Inter / 10th"></label>
+      <label>Total Vacancies / Posts<input id="aj-vacancies" maxlength="80" placeholder="e.g. 897"></label>
+      <label>Salary / Pay Scale<input id="aj-salary" maxlength="120" placeholder="e.g. ₹25,000 – ₹75,000"></label>
+      <label>Notification Number<input id="aj-number" maxlength="100" placeholder="e.g. Notification No. 03/2026"></label>
+      <label>Published Date<input id="aj-published" type="date"></label>
+      <label>Application Start Date<input id="aj-start" type="date"></label>
+      <label>Last Date to Apply<input id="aj-last" type="date"></label>
+      <label>Application Fee<input id="aj-fee" maxlength="160" placeholder="e.g. General ₹300, SC/ST ₹150"></label>
+      <label>Age Limit<input id="aj-age" maxlength="120" placeholder="e.g. 18–42 years"></label>
+      <label>Selection Process<input id="aj-selection" maxlength="180" placeholder="e.g. Written Exam, Interview"></label>
+      <label>Exam Date (if announced)<input id="aj-exam" type="date"></label>
+      <label>Application Mode<input id="aj-mode" maxlength="80" placeholder="e.g. Online"></label>
+      <label class="admin-job-wide">Short Description / Important Details<textarea id="aj-description" rows="3" maxlength="1800" placeholder="Brief eligibility, important instructions or update summary"></textarea></label>
+      <label class="admin-job-wide">Official Notification PDF / Page URL *<input id="aj-official" type="url" required placeholder="https://..."></label>
+      <label class="admin-job-wide">Online Application URL<input id="aj-apply" type="url" placeholder="https://..."></label>
+    </div>
+    <label class="admin-job-important"><input id="aj-important" type="checkbox"> Mark as Important Job / Notification</label>
+    <div class="admin-job-form-actions"><button id="aj-publish" type="submit">Publish Job Live</button><button type="reset" class="admin-secondary">Clear Form</button></div>
+    <p id="aj-status" role="status" aria-live="polite"></p>
+  </form>
+</div>
 <p><strong>Scraper Draft Notices</strong> — review these incoming notices. Review official notices before approving. Scraper approval requires the secure Supabase approval function.</p>
 <div class="admin-form"><button id="admin-refresh" type="button">Refresh drafts</button><button id="admin-signout" type="button">Sign out</button></div>
 <p id="scraper-status" role="status" aria-live="polite"></p>
@@ -1054,6 +1086,39 @@ if (ready) {
   const recoveryHash = new URLSearchParams(window.location.hash.slice(1));
   if(recoverySession && recoveryHash.get('type')==='recovery') showPasswordRecoveryForm();
   el('admin-signout').addEventListener('click', async()=>{await db.auth.signOut(); el('admin-notices').replaceChildren(); el('scraper-notices').replaceChildren(); message('Signed out.'); await showSession();});
+
+  el('admin-job-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const button=el('aj-publish'),status=el('aj-status');
+    const value=id=>el(id).value.trim()||null;
+    const official=value('aj-official'),application=value('aj-apply');
+    if(!official||!/^https:\/\//i.test(official)){status.textContent='Enter the official notification URL starting with https://';return;}
+    if(application&&!/^https:\/\//i.test(application)){status.textContent='Application URL must start with https://';return;}
+    button.disabled=true;status.textContent='Publishing notification...';
+    try{
+      const {data,error}=await db.rpc('slv_admin_publish_job',{
+        p_title:value('aj-title'),p_organization:value('aj-organization'),
+        p_notification_type:value('aj-type'),p_state:value('aj-state'),
+        p_location:value('aj-location'),p_qualification:value('aj-qualification'),
+        p_vacancies:value('aj-vacancies'),p_salary:value('aj-salary'),
+        p_notification_number:value('aj-number'),p_published_date:value('aj-published'),
+        p_application_start:value('aj-start'),p_last_date:value('aj-last'),
+        p_application_fee:value('aj-fee'),p_age_limit:value('aj-age'),
+        p_selection_process:value('aj-selection'),p_exam_date:value('aj-exam'),
+        p_application_mode:value('aj-mode'),p_description:value('aj-description'),
+        p_official_url:official,p_application_url:application,
+        p_is_important:el('aj-important').checked
+      });
+      if(error)throw error;
+      status.textContent='Published successfully. This notification is now live on the website.';
+      el('admin-job-form').reset();
+      await loadPublicJobs();
+      await loadDrafts();
+    }catch(error){
+      status.textContent='Publish failed: '+(error?.message||'Unknown error');
+    }finally{button.disabled=false;}
+  });
+
   el('admin-refresh').addEventListener('click', async () => { const b=el('admin-refresh'); b.disabled=true; try { await loadAllDrafts(); } finally { b.disabled=false; } });
   await showSession();
 } else { document.getElementById('public-jobs').textContent='Job feed is not configured yet.'; }
@@ -1496,6 +1561,26 @@ header:after{font-size:19px!important;line-height:1.45!important;max-width:560px
  #public-jobs .premium-job-meta span{white-space:normal}
  #public-jobs .premium-job-actions{grid-column:2;min-width:0;justify-content:flex-start!important;padding-top:12px!important}
 }
+</style>
+
+
+<style id="slv-admin-job-publish-form">
+.admin-publish-card{margin:22px 0;padding:20px;border:1px solid #dce5f0;border-radius:14px;background:linear-gradient(145deg,#f8fbff,#fff);box-shadow:0 7px 22px #092d5d0c}
+.admin-publish-card h3{margin:0 0 5px;color:#082d5d;font-size:19px}
+.admin-publish-card>p{margin:0 0 16px;color:#5c6e84;font-size:13px}
+.admin-job-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.admin-job-grid label{display:flex;flex-direction:column;gap:5px;color:#29415f;font-size:12px;font-weight:750}
+.admin-job-grid input,.admin-job-grid select,.admin-job-grid textarea{width:100%;min-width:0;padding:10px 11px;border:1px solid #d4deeb;border-radius:8px;background:#fff;color:#122b4d;font:13px inherit}
+.admin-job-grid input:focus,.admin-job-grid select:focus,.admin-job-grid textarea:focus{outline:2px solid #b8d3f7;border-color:#0758c9}
+.admin-job-wide{grid-column:1/-1}
+.admin-job-important{display:flex;align-items:center;gap:8px;margin:14px 0;color:#29415f;font-size:13px;font-weight:750}
+.admin-job-important input{width:17px;height:17px}
+.admin-job-form-actions{display:flex;gap:9px;flex-wrap:wrap}
+.admin-job-form-actions button{cursor:pointer;border:0;border-radius:8px;padding:11px 17px;background:#0758b7;color:#fff;font-weight:800}
+.admin-job-form-actions button[type=reset]{background:#e8eef7;color:#193a63}
+.admin-job-form-actions button:disabled{opacity:.55;cursor:wait}
+#aj-status{min-height:20px;margin:10px 0 0;color:#17633a;font-size:13px;font-weight:700}
+@media(max-width:650px){.admin-job-grid{grid-template-columns:1fr}.admin-job-wide{grid-column:auto}.admin-publish-card{padding:14px}}
 </style>
 
 </body>
