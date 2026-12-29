@@ -1317,11 +1317,7 @@ header nav{display:none!important}
   if(plans)right.appendChild(plans);
   const wa=document.createElement('div');wa.className='ref-whatsapp-card';wa.innerHTML='<h3>📢 Get Job Alerts</h3><p>Daily government job updates on WhatsApp</p><a href="#contact">WhatsApp Alerts</a>';right.appendChild(wa);
   layout.appendChild(right);
-  const shortcuts=document.createElement('div');shortcuts.className='ref-dashboard-strip';
-  shortcuts.innerHTML='<div class="ref-shortcut"><b>🌿</b>AP Jobs</div><div class="ref-shortcut"><b>🟠</b>Telangana Jobs</div><div class="ref-shortcut"><b>🏛️</b>Central Jobs</div><div class="ref-shortcut"><b>▣</b>Hall Tickets</div><div class="ref-shortcut"><b>📈</b>Results</div><div class="ref-shortcut"><b>▰</b>All Notifications</div>';
-  const ticker=main.querySelector('.portal-ticker');if(ticker)main.insertBefore(shortcuts,ticker);
-  // Keep the existing interactive category links as the functional shortcut row.
-  if(cats){const q=cats.querySelector('.quick-grid');if(q){shortcuts.replaceWith(q);q.classList.add('ref-dashboard-strip');}}
+  // Existing category shortcuts remain in their section and retain their filter actions.
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',buildReferenceLayout,{once:true});else buildReferenceLayout();
 })();
