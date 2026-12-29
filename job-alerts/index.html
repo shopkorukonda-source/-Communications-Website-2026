@@ -264,6 +264,127 @@ footer small{color:#718096!important}
 @media(max-width:820px){.portal-layout{grid-template-columns:1fr!important;gap:10px!important}.portal-sidebar{position:static!important}}
 @media(max-width:540px){header{padding:9px 12px!important}.hero{padding:24px 12px!important}.hero h2{font-size:25px!important}.container{padding:10px!important}.portal-main section{padding:12px!important}.portal-ticker{display:block!important}.portal-ticker strong,.portal-ticker span{display:block!important}}
 </style>
+<style>
+/* SLV Job Alerts — Government recruitment portal visual theme (layout/functions preserved) */
+:root{
+  --gov-navy:#102b50;--gov-blue:#145da0;--gov-blue2:#0d477f;
+  --gov-saffron:#e58a24;--gov-green:#21845a;--gov-ink:#1d3148;
+  --gov-muted:#64758a;--gov-line:#dce5ee;--gov-bg:#eef3f8;--gov-white:#fff;
+}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+body{background:var(--gov-bg)!important;color:var(--gov-ink)!important;font-family:Inter,"Segoe UI",Arial,sans-serif!important}
+header{
+ position:sticky!important;top:0;z-index:50;background:var(--gov-navy)!important;color:#fff!important;
+ border-bottom:4px solid var(--gov-saffron)!important;box-shadow:0 4px 16px #0c254322!important;
+ padding:9px max(16px,calc((100vw - 1240px)/2))!important;min-height:78px;
+}
+.slv-brand{gap:11px;min-width:220px}
+.slv-brand img.slv-page-logo{width:66px!important;height:58px!important;object-fit:contain!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.slv-brand-text strong{color:#fff!important;font-size:19px!important;letter-spacing:.8px!important}
+.slv-brand-text small{color:#d6e5f5!important;font-size:10px!important}
+header nav{gap:3px!important;flex-wrap:wrap}
+header nav a{color:#e8f1fb!important;font-size:11px!important;font-weight:650;padding:8px 9px!important;border-radius:5px;text-decoration:none}
+header nav a:hover,header nav a:focus-visible{background:#ffffff1c!important;color:#ffd18a!important}
+.hero{
+ position:relative;overflow:hidden;text-align:left!important;
+ background:linear-gradient(112deg,#0c2a4e 0%,#14558f 65%,#1d6a9c 100%)!important;
+ color:#fff!important;border-bottom:5px solid var(--gov-saffron)!important;
+ padding:48px max(18px,calc((100vw - 1180px)/2)) 42px!important;
+}
+.hero:before{content:"";position:absolute;inset:0 auto 0 0;width:7px;background:var(--gov-saffron)}
+.hero:after{content:"";position:absolute;right:5%;bottom:-95px;font-size:260px;font-weight:900;color:#fff;opacity:.045;pointer-events:none}
+.hero .eyebrow{color:#ffd18a!important;font-size:11px!important;letter-spacing:2px!important;font-weight:800}
+.hero h2{color:#fff!important;text-align:left!important;max-width:760px!important;margin:9px 0 13px!important;font-size:clamp(30px,4vw,47px)!important;line-height:1.12!important}
+.hero p{color:#e4effa!important;text-align:left!important;margin:7px 0!important;max-width:760px!important;font-size:14px!important}
+.hero p strong{color:#ffda9c!important;font-size:11px!important;letter-spacing:.3px}
+.hero .btn{background:var(--gov-saffron)!important;color:#172c42!important;border-radius:6px!important;padding:11px 18px!important;font-size:13px!important;font-weight:800!important;box-shadow:0 3px 9px #06182c30}
+.hero .btn.secondary{background:transparent!important;color:#fff!important;border:1px solid #dceafa!important}
+.statstrip{justify-content:flex-start!important;margin:17px 0 0!important}
+.statstrip span{background:#ffffff12!important;border:1px solid #ffffff35!important;color:#f0f6fc!important;border-radius:4px!important}
+.container{max-width:1240px!important;padding:22px 18px 38px!important}
+.portal-layout{grid-template-columns:220px minmax(0,1fr)!important;gap:18px!important}
+.portal-sidebar{background:#fff!important;border:1px solid var(--gov-line)!important;border-radius:8px!important;box-shadow:0 3px 12px #1735530c!important;top:94px!important}
+.portal-sidebar h3{background:var(--gov-blue2)!important;color:#fff!important;border-left:4px solid var(--gov-saffron);font-size:13px!important;letter-spacing:.3px;padding:13px 14px!important}
+.portal-sidebar a{color:#34516e!important;border-bottom:1px solid #edf1f5!important;padding:10px 13px!important;font-size:12px!important}
+.portal-sidebar a:before{color:var(--gov-saffron)!important}
+.portal-sidebar a:hover{background:#edf5fc!important;color:var(--gov-blue2)!important}
+.portal-main{min-width:0}
+.portal-ticker{background:#fff8e9!important;border:1px solid #f0d7ad!important;border-radius:6px!important;box-shadow:0 2px 8px #1c36500a!important}
+.portal-ticker strong{background:var(--gov-saffron)!important;color:#24364a!important;padding:11px 14px!important;font-weight:800}
+.portal-ticker span{color:#455b72!important}
+.portal-highlights{gap:13px!important}
+.portal-panel{border:1px solid var(--gov-line)!important;border-radius:7px!important;box-shadow:0 2px 9px #1735530a!important}
+.portal-panel h3{background:#eaf1f8!important;color:var(--gov-navy)!important;border-bottom:1px solid var(--gov-line)!important;border-left:4px solid var(--gov-blue);padding:11px 13px!important;font-size:13px!important}
+.portal-panel h3 em{color:var(--gov-green)!important;font-weight:800}
+.portal-items{padding:8px 12px!important}
+.portal-line{color:#24547e!important;border-bottom:1px dashed #e4eaf0!important;font-size:12px!important}
+.portal-line:hover{background:#f1f7fc!important;color:var(--gov-blue)!important}
+.portal-date{color:#78899a!important}
+.portal-empty{color:#748397!important}
+.portal-main section,.portal-main section#jobs{background:#fff!important;border:1px solid var(--gov-line)!important;border-radius:8px!important;box-shadow:0 3px 13px #1735530a!important;padding:20px!important;margin-bottom:15px!important}
+.portal-main .section-top h2,.portal-main section h2{color:var(--gov-navy)!important;font-size:18px!important;font-weight:800!important}
+.portal-main .section-top h2:before{content:"";display:inline-block;width:4px;height:17px;background:var(--gov-saffron);margin-right:9px;vertical-align:-3px;border-radius:2px}
+.portal-subtle,.subtle{color:var(--gov-muted)!important}
+.portal-education button,.quick-grid a{
+ background:#f5f8fb!important;border:1px solid #dbe5ef!important;color:#214b73!important;
+ border-radius:6px!important;font-weight:750!important;transition:background .15s,border-color .15s!important
+}
+.portal-education button:hover,.quick-grid a:hover{background:#eaf3fb!important;border-color:#8db5d8!important;color:var(--gov-blue2)!important;transform:translateY(-1px)!important}
+.portal-note{background:#fff8e9!important;border:1px solid #f0dfbf!important;border-left:4px solid var(--gov-saffron)!important;color:#725a31!important;border-radius:5px!important}
+.portal-more{color:var(--gov-blue)!important}
+.job-search{background:#fff!important;border:1px solid #cbd8e5!important;border-radius:6px!important;padding:14px 15px!important}
+.job-search:focus{border-color:var(--gov-blue)!important;box-shadow:0 0 0 3px #145da01b!important}
+.filterbar{gap:7px!important}
+.filterbar button{background:#f5f8fb!important;border:1px solid #d8e2ec!important;color:#36536f!important;border-radius:5px!important;padding:8px 11px!important;font-size:11px!important}
+.filterbar button.active{background:var(--gov-blue2)!important;border-color:var(--gov-blue2)!important;color:#fff!important}
+.job-grid{gap:12px!important}
+.job-card{background:#fff!important;border:1px solid #dbe4ed!important;border-top:3px solid var(--gov-blue)!important;border-radius:7px!important;padding:16px!important;box-shadow:0 2px 8px #1735530b!important;min-height:175px!important}
+.job-card:hover{border-color:#a9c5df!important;border-top-color:var(--gov-saffron)!important;transform:translateY(-2px)!important;box-shadow:0 7px 18px #17355314!important}
+.job-card h3{color:var(--gov-navy)!important;font-size:15px!important;font-weight:800!important}
+.job-card .org{color:#687b90!important}
+.job-card .tag{background:#eaf5ef!important;border:1px solid #cce5d6!important;color:#23714d!important;border-radius:4px!important;font-size:10px!important}
+.job-card a{color:var(--gov-blue)!important;font-weight:800!important}
+.detail-open,.admin-action,#admin .admin-form button{background:var(--gov-blue2)!important;color:#fff!important;border-radius:5px!important;font-weight:750!important}
+.detail-open:hover,.admin-action:hover,#admin .admin-form button:hover{background:var(--gov-navy)!important}
+#plans .plan{border:1px solid var(--gov-line)!important;border-radius:7px!important;background:#fff!important}
+#plans .plan.featured{border:2px solid var(--gov-saffron)!important;background:#fffaf1!important}
+#plans .price{color:var(--gov-blue2)!important}
+#plans .notice{background:#fff8e9!important;border:1px solid #f0dfbf!important;color:#725a31!important}
+#admin .admin-form input{border:1px solid #cbd8e5!important;border-radius:5px!important}
+#admin .admin-item{background:#f8fafc!important;border:1px solid var(--gov-line)!important;border-radius:6px!important}
+footer{background:var(--gov-navy)!important;color:#e6eff8!important;border-top:4px solid var(--gov-saffron)!important;padding:30px 16px!important}
+footer strong,footer a{color:#ffd18a!important}
+footer small{color:#c4d4e5!important}
+.detail-head{background:linear-gradient(110deg,var(--gov-navy),var(--gov-blue2))!important;border-bottom:4px solid var(--gov-saffron)!important}
+.detail-head h2{color:#ffda9c!important}
+.detail-actions a{background:var(--gov-blue2)!important;border-radius:5px!important}
+@media(max-width:1050px){
+ header{position:relative!important;display:block!important;text-align:center!important;padding:11px 14px!important}
+ .slv-brand{justify-content:center!important}
+ header nav{justify-content:center!important;margin-top:8px!important}
+ .hero{padding:38px 22px 34px!important}
+}
+@media(max-width:820px){
+ .portal-layout{grid-template-columns:1fr!important;gap:11px!important}
+ .portal-sidebar{position:static!important;display:flex!important;overflow-x:auto!important;align-items:center!important}
+ .portal-sidebar h3{flex-shrink:0!important;white-space:nowrap!important}
+ .portal-sidebar a{flex-shrink:0!important;white-space:nowrap!important;border:0!important}
+}
+@media(max-width:540px){
+ .hero{padding:29px 17px 27px!important}
+ .hero h2{font-size:27px!important}
+ .hero p{font-size:12px!important}
+ .statstrip{gap:6px!important}
+ .statstrip span{font-size:10px!important;padding:6px 8px!important}
+ .container{padding:11px 9px 24px!important}
+ .portal-main section{padding:13px!important}
+ .portal-highlights{grid-template-columns:1fr!important}
+ .portal-ticker{display:block!important}
+ .portal-ticker strong,.portal-ticker span{display:block!important}
+ .portal-sidebar{margin-bottom:1px}
+ .portal-main .job-grid{grid-template-columns:1fr!important}
+}
+</style>
 </head>
 <body>
 
