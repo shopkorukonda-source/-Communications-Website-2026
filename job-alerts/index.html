@@ -786,6 +786,24 @@ footer a,footer strong{color:#ffad52!important}
   </div>
   <p class="admin-source-note"><strong>Daily routine:</strong> Check new notices first, then application deadlines, admit cards, results, answer keys and apprenticeship openings. Open the original notice and verify dates/eligibility before adding it to SLV Job Alerts. These are source shortcuts, not an automatic scraper.</p>
 </div>
+<div class="admin-publish-card" id="ai-notification-extractor">
+  <h3>🤖 AI Notification Reader — PDF / Official URL</h3>
+  <p>Upload an official PDF or paste its HTTPS notification page. AI will extract a draft for your review. It will NOT publish automatically.</p>
+  <div class="admin-job-grid">
+    <label class="admin-job-wide">Official Notification PDF (max 20 MB)
+      <input id="ai-notice-pdf" type="file" accept="application/pdf,.pdf">
+    </label>
+    <label class="admin-job-wide">OR Official Notification URL
+      <input id="ai-notice-url" type="url" placeholder="https://official.gov.in/notification.pdf">
+    </label>
+  </div>
+  <div class="admin-job-form-actions" style="margin-top:12px">
+    <button type="button" id="ai-extract-button">Read with AI & Fill Review Form</button>
+  </div>
+  <p id="ai-extract-status" role="status" aria-live="polite"></p>
+  <div id="ai-extract-notes" class="notice" hidden></div>
+</div>
+
 <div class="admin-publish-card">
   <h3>➕ Add New Government Job / Notification</h3>
   <p>Fill the verified notification details. Press Publish to make it live on the public website immediately.</p>
@@ -1316,6 +1334,46 @@ if (ready) {
       await loadDrafts();
     }catch(error){
       status.textContent='Publish failed: '+(error?.message||'Unknown error');
+    }finally{button.disabled=false;}
+  });
+
+  // AI-assisted official notification extraction. Extraction fills the existing review form only.
+  el('ai-extract-button').addEventListener('click', async () => {
+    const button=el('ai-extract-button'), status=el('ai-extract-status'), notes=el('ai-extract-notes');
+    const file=el('ai-notice-pdf').files?.[0], url=el('ai-notice-url').value.trim();
+    if(Boolean(file)===Boolean(url)){status.textContent='Choose one PDF file OR enter one official HTTPS URL.';return;}
+    if(file && (file.type!=='application/pdf' || file.size>20*1024*1024)){status.textContent='Select a PDF file smaller than 20 MB.';return;}
+    if(url && !/^https:\/\//i.test(url)){status.textContent='Only HTTPS official URLs are accepted.';return;}
+    button.disabled=true;status.textContent='Reading source and extracting notification details...';notes.hidden=true;notes.textContent='';
+    try{
+      let requestBody;
+      if(file){
+        const path='admin/'+(await db.auth.getUser()).data.user.id+'/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+        const {error:uploadError}=await db.storage.from('job-notification-uploads').upload(path,file,{contentType:'application/pdf',upsert:false});
+        if(uploadError)throw uploadError;
+        requestBody={storage_path:path};
+      }else requestBody={official_url:url};
+      const {data,error}=await db.functions.invoke('slv-ai-notification-extract',{body:requestBody});
+      if(error)throw error;
+      if(!data?.success || !data?.extracted)throw new Error(data?.error||'AI extraction did not return a draft.');
+      const x=data.extracted;
+      const put=(id,value)=>{const node=el(id);if(node && value!==null && value!==undefined && String(value).trim()!=='')node.value=String(value)};
+      put('aj-title',x.title);put('aj-organization',x.organization);put('aj-state',x.state);put('aj-location',x.location);
+      put('aj-qualification',x.qualification);put('aj-vacancies',x.vacancies);put('aj-salary',x.salary);put('aj-number',x.notification_number);
+      put('aj-published',x.published_date);put('aj-start',x.application_start);put('aj-last',x.last_date);put('aj-fee',x.application_fee);
+      put('aj-age',x.age_limit);put('aj-selection',x.selection_process);put('aj-exam',x.exam_date);put('aj-mode',x.application_mode);
+      put('aj-description',x.description);put('aj-official',x.official_url||data.source_url||url);put('aj-apply',x.application_url);
+      const type=String(x.notification_type||'').toLowerCase();
+      const typeMap=type.includes('admit')||type.includes('hall')?'hall_ticket':type.includes('result')?'result':type.includes('answer')?'answer_key':type.includes('exam')||type.includes('schedule')?'exam_date':type.includes('admission')?'admission':'recruitment';
+      put('aj-type',typeMap);el('aj-important').checked=!!x.important;
+      const missing=Array.isArray(x.missing_or_unclear)?x.missing_or_unclear:[];
+      const evidence=Array.isArray(x.evidence_notes)?x.evidence_notes:[];
+      notes.hidden=false;
+      notes.textContent='AI draft loaded into the form. Verify every field against the original notice before publishing. Nothing has been published.\n\nMissing / unclear: '+(missing.join('; ')||'None reported')+'\n\nEvidence notes: '+(evidence.join('; ')||'No page references returned');
+      status.textContent='Extraction complete. Review the filled form below, correct it, then use the existing Publish button.';
+      el('admin-job-form').scrollIntoView({behavior:'smooth',block:'start'});
+    }catch(error){
+      status.textContent='AI extraction failed: '+(error?.message||'Unknown error');
     }finally{button.disabled=false;}
   });
 
