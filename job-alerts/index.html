@@ -511,6 +511,13 @@ footer a,footer strong{color:#ffad52!important}
 @media(max-width:900px){.premium-job-grid{grid-template-columns:1fr!important}}
 @media(max-width:540px){#public-jobs .job-state-heading{font-size:14px!important;padding:10px 12px!important}.premium-job-card{padding:14px!important}.premium-job-title{font-size:16px!important}.premium-job-facts{grid-template-columns:1fr 1fr!important}.premium-job-actions>*{flex:1 1 100%!important}}
 </style>
+<style id="slv-publish-date-filter">
+.slv-date-filter{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:12px 0 18px;padding:13px;border:1px solid #e0e7f0;border-radius:10px;background:#f8fafd}
+.slv-date-filter label{display:flex;flex-direction:column;gap:5px;color:#35516f;font-size:12px;font-weight:750}
+.slv-date-filter input{padding:9px 10px;border:1px solid #d3deeb;border-radius:7px;background:#fff;color:#193653;font:inherit}
+.slv-date-filter button{border:0;border-radius:7px;padding:10px 13px;background:#102f5b;color:#fff;font-weight:700;cursor:pointer}
+@media(max-width:520px){.slv-date-filter label{flex:1 1 140px}.slv-date-filter input{width:100%}}
+</style>
 </head>
 <body>
 
@@ -559,6 +566,11 @@ footer a,footer strong{color:#ffad52!important}
 <section id="jobs">
 <div class="section-top"><div><h2>Latest Government Job Updates</h2><div class="subtle">Only approved notifications from SLV Job Alerts. Always verify on the official website.</div></div><span class="subtle" id="jobs-count">Loading...</span></div>
 <input class="job-search" id="job-search" type="search" placeholder="Search job title, organization or category..." aria-label="Search approved jobs">
+<div class="slv-date-filter" role="group" aria-label="Filter jobs by publish date">
+  <label>Published from <input id="job-date-from" type="date"></label>
+  <label>Published to <input id="job-date-to" type="date"></label>
+  <button id="job-date-clear" type="button">Clear dates</button>
+</div>
 <div class="filterbar" id="job-filters"><button class="active" data-filter="all" type="button">All Updates</button><button data-filter="ap" type="button">Andhra Pradesh</button><button data-filter="tg" type="button">Telangana</button><button data-filter="central" type="button">Central Jobs</button><button data-filter="hall" type="button">Hall Tickets</button><button data-filter="result" type="button">Results</button><button data-filter="answer" type="button">Answer Keys</button><button data-filter="exam" type="button">Exam Dates</button></div>
 <div class="filterbar" id="qualification-filters" aria-label="Qualification filters"><button type="button" class="active" data-qualification="all">All Qualifications</button><button type="button" data-qualification="10th">10th</button><button type="button" data-qualification="12th">Inter</button><button type="button" data-qualification="iti">ITI</button><button type="button" data-qualification="diploma">Diploma</button><button type="button" data-qualification="degree">Degree</button><button type="button" data-qualification="engineering">B.Tech</button><button type="button" data-qualification="pg">PG</button></div><p class="subtle" id="qualification-note">Qualification filters use verified eligibility fields when available; jobs with missing eligibility remain under All Qualifications.</p><div id="public-jobs" class="job-grid"><div class="empty-state">Loading approved job notifications...</div></div>
 </section>
@@ -1065,7 +1077,13 @@ if (ready) {
   };
   function renderPublicJobs() {
     const q=normalize(el('job-search').value).trim();
-    const filtered=publicJobs.filter(j=>categoryMatch(j,activeFilter)&&qualificationMatch(j,activeQualification)&&normalize([j.title,j.organization,j.category,j.qualification,j.eligibility,j.state,j.region].join(' ')).includes(q));
+    const dateFrom=el('job-date-from')?.value||'';
+    const dateTo=el('job-date-to')?.value||'';
+    const filtered=publicJobs.filter(j=>{
+      const published=String(j.published_date||'').slice(0,10);
+      const dateMatch=(!dateFrom||published>=dateFrom)&&(!dateTo||published<=dateTo)&&(!dateFrom&&!dateTo||!!published);
+      return dateMatch&&categoryMatch(j,activeFilter)&&qualificationMatch(j,activeQualification)&&normalize([j.title,j.organization,j.category,j.qualification,j.eligibility,j.state,j.region].join(' ')).includes(q);
+    });
     el('jobs-count').textContent=filtered.length+' of '+publicJobs.length+' approved updates';
     publicGrid.replaceChildren();
     if(!filtered.length){const e=document.createElement('div');e.className='empty-state';e.textContent=publicJobs.length?'No matching approved notifications. Try another search or filter.':'No approved notifications available yet. Please check back later.';publicGrid.append(e);return;}
@@ -1161,6 +1179,9 @@ if (ready) {
   function setQualification(value){activeQualification=value;document.querySelectorAll('#qualification-filters button').forEach(b=>b.classList.toggle('active',b.dataset.qualification===value));renderPublicJobs();}
   document.querySelectorAll('#qualification-filters button').forEach(b=>b.addEventListener('click',()=>setQualification(b.dataset.qualification)));
   el('job-search').addEventListener('input',renderPublicJobs);
+  el('job-date-from').addEventListener('change',()=>{const from=el('job-date-from').value,to=el('job-date-to').value;if(from&&to&&from>to){el('job-date-to').value=from;}renderPublicJobs();});
+  el('job-date-to').addEventListener('change',()=>{const from=el('job-date-from').value,to=el('job-date-to').value;if(from&&to&&to<from){el('job-date-from').value=to;}renderPublicJobs();});
+  el('job-date-clear').addEventListener('click',()=>{el('job-date-from').value='';el('job-date-to').value='';renderPublicJobs();});
   function setFilter(filter){activeFilter=filter;document.querySelectorAll('#job-filters button').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));renderPublicJobs();}
   document.querySelectorAll('#job-filters button').forEach(b=>b.addEventListener('click',()=>setFilter(b.dataset.filter)));
   document.querySelectorAll('[data-quick]').forEach(a=>a.addEventListener('click',()=>setFilter(a.dataset.quick)));
