@@ -1373,7 +1373,15 @@ if (ready) {
       status.textContent='Extraction complete. Review the filled form below, correct it, then use the existing Publish button.';
       el('admin-job-form').scrollIntoView({behavior:'smooth',block:'start'});
     }catch(error){
-      status.textContent='AI extraction failed: '+(error?.message||'Unknown error');
+      let detail=error?.message||'Unknown error';
+      try{
+        const response=error?.context;
+        if(response && typeof response.json==='function'){
+          const payload=await response.json();
+          detail=payload?.details||payload?.error||detail;
+        }
+      }catch(_){}
+      status.textContent='AI extraction failed: '+detail;
     }finally{button.disabled=false;}
   });
 
