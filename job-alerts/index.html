@@ -480,6 +480,37 @@ footer a,footer strong{color:#ffad52!important}
 }
 </style>
 
+
+<style id="slv-premium-job-cards">
+/* Responsive, readable notification cards; each approved notification renders once. */
+#public-jobs{display:block!important;min-width:0!important;width:100%!important;overflow:visible!important}
+#public-jobs .job-state-group{padding:0!important;margin:18px 0 0!important;border:0!important;background:transparent!important;box-shadow:none!important;min-width:0!important}
+#public-jobs .job-state-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin:0 0 12px!important;padding:12px 15px!important;border-radius:10px!important;background:linear-gradient(110deg,#082b55,#145b9e)!important;color:#fff!important;font-size:16px!important;font-weight:800!important}
+#public-jobs .job-state-count{font-size:11px!important;font-weight:700!important;color:#e7f2ff!important;background:#ffffff20!important;padding:5px 9px!important;border-radius:30px!important;white-space:nowrap!important}
+.premium-job-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;width:100%!important;min-width:0!important}
+.premium-job-card{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:11px!important;min-width:0!important;width:100%!important;padding:17px!important;background:#fff!important;border:1px solid #dce5f0!important;border-top:4px solid #0d579d!important;border-radius:13px!important;box-shadow:0 5px 18px #092d6810!important;overflow:hidden!important}
+.premium-job-card:hover{border-color:#efb47d!important;box-shadow:0 9px 24px #092d6818!important;transform:translateY(-2px)!important}
+.premium-job-top{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important}
+.premium-job-type{display:inline-flex!important;background:#eaf3fc!important;color:#14558f!important;border:1px solid #d2e4f5!important;border-radius:30px!important;padding:5px 10px!important;font-size:10px!important;font-weight:850!important;letter-spacing:.35px!important;text-transform:uppercase!important}
+.premium-job-new{background:#e7f7ed!important;color:#167343!important;border:1px solid #c6ead4!important;border-radius:30px!important;padding:4px 8px!important;font-size:10px!important;font-weight:900!important}
+.premium-job-title{margin:0!important;color:#092b50!important;font-size:17px!important;line-height:1.42!important;font-weight:850!important;overflow-wrap:anywhere!important}
+.premium-job-org{margin:0!important;color:#526982!important;font-size:13px!important;font-weight:700!important;line-height:1.45!important}
+.premium-job-facts{display:grid!important;grid-template-columns:1fr 1fr!important;gap:9px!important}
+.premium-job-fact{min-width:0!important;padding:10px 11px!important;border:1px solid #e2eaf3!important;border-radius:9px!important;background:#f7faff!important}
+.premium-job-fact span,.premium-job-qualification>span{display:block!important;margin-bottom:4px!important;color:#6c7f95!important;font-size:9px!important;font-weight:850!important;letter-spacing:.55px!important}
+.premium-job-fact strong{display:block!important;color:#123d69!important;font-size:13px!important;line-height:1.35!important;overflow-wrap:anywhere!important}
+.premium-job-fact.deadline{background:#fff8ed!important;border-color:#f5dfbf!important}
+.premium-job-fact.deadline strong{color:#a84f00!important}
+.premium-job-qualification{min-width:0!important;padding:11px 12px!important;background:#fbfcfe!important;border:1px solid #e7edf4!important;border-radius:9px!important}
+.premium-job-qualification p{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:4!important;overflow:hidden!important;margin:0!important;color:#334b66!important;font-size:12px!important;line-height:1.55!important;overflow-wrap:anywhere!important}
+.premium-job-actions{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important;margin-top:auto!important;padding-top:3px!important}
+.premium-job-actions .detail-open,.premium-job-actions a{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:39px!important;padding:9px 12px!important;border-radius:8px!important;text-decoration:none!important;font-size:11px!important;font-weight:800!important;line-height:1.25!important;white-space:normal!important}
+.premium-job-actions .detail-open{background:#0b559b!important;color:#fff!important;border:1px solid #0b559b!important;cursor:pointer!important}
+.premium-job-actions .job-official-link{background:#fff!important;color:#0b559b!important;border:1px solid #cbdced!important}
+.premium-job-actions .premium-apply-link{background:#f07808!important;color:#fff!important;border:1px solid #f07808!important}
+@media(max-width:900px){.premium-job-grid{grid-template-columns:1fr!important}}
+@media(max-width:540px){#public-jobs .job-state-heading{font-size:14px!important;padding:10px 12px!important}.premium-job-card{padding:14px!important}.premium-job-title{font-size:16px!important}.premium-job-facts{grid-template-columns:1fr 1fr!important}.premium-job-actions>*{flex:1 1 100%!important}}
+</style>
 </head>
 <body>
 
@@ -1039,44 +1070,39 @@ if (ready) {
     publicGrid.replaceChildren();
     if(!filtered.length){const e=document.createElement('div');e.className='empty-state';e.textContent=publicJobs.length?'No matching approved notifications. Try another search or filter.':'No approved notifications available yet. Please check back later.';publicGrid.append(e);return;}
     const stateOrder=['Andhra Pradesh','Telangana','Central Government','Other / State not specified'];
-    const typeLabels={hall:'Hall Ticket',result:'Result',answer:'Answer Key',exam:'Exam Date',recruitment:'Job Notification'};
+    const typeLabels={hall:'Hall Ticket',result:'Result',answer:'Answer Key',exam:'Exam Date',recruitment:'Job Notification',admission:'Admission'};
+    const dateLabel=value=>{if(!value)return 'Check notification';const d=new Date(String(value).slice(0,10)+'T00:00:00');return Number.isNaN(d.getTime())?'Check notification':d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});};
     for(const stateName of stateOrder){
       const stateJobs=filtered.filter(j=>stateBucket(j)===stateName);
       if(!stateJobs.length)continue;
       const stateSection=document.createElement('section');stateSection.className='job-state-group';
-      const stateHeading=document.createElement('h3');stateHeading.className='job-state-heading';stateHeading.textContent=stateName;
-      const stateCount=document.createElement('span');stateCount.textContent=stateJobs.length+' updates';stateHeading.append(stateCount);stateSection.append(stateHeading);
-      const qualificationOrder=['10th Pass','Inter / 12th','ITI','Diploma','B.Tech / Engineering','Degree','Post Graduation','Other qualification','Qualification not specified'];
-      for(const qualificationName of qualificationOrder){
-        const groupJobs=stateJobs.filter(j=>qualificationBuckets(j).includes(qualificationName));
-        if(!groupJobs.length)continue;
-        const group=document.createElement('div');group.className='job-qualification-group';
-        const heading=document.createElement('h4');heading.className='job-qualification-heading';heading.textContent=qualificationName;group.append(heading);
-        for(const job of groupJobs){
-          const row=document.createElement('article');row.className='job-list-row premium-job-row';
-          const brand=document.createElement('div');brand.className='job-row-brand';
-          const initials=(job.organization||job.title||'JOB').split(/[^A-Za-z0-9]+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join('')||'JOB';
-          brand.textContent=initials;
-          const main=document.createElement('div');main.className='job-row-main';
-          const title=document.createElement('h3');title.textContent=job.title||'Job notification';
-          const org=document.createElement('p');org.className='job-row-org';org.textContent=job.organization||'Official recruitment';
-          const meta=document.createElement('div');meta.className='job-row-meta premium-job-meta';
-          const vacancies=document.createElement('span');vacancies.textContent='♟ Posts: '+(job.vacancies||'See notification');
-          const qualification=document.createElement('span');qualification.textContent='◆ Qualification: '+(job.qualification||job.educational_qualification||job.education||job.eligibility||'Check official notice');
-          const deadline=document.createElement('span');deadline.textContent='▣ Last Date: '+(job.last_date?new Date(job.last_date+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'See notification');
-          meta.append(vacancies,qualification,deadline);main.append(title,org,meta);
-          const actions=document.createElement('div');actions.className='job-row-actions premium-job-actions';
-          const published=job.published_date?new Date(job.published_date+'T00:00:00'):null;
-          if(published&&!Number.isNaN(published.getTime())&&(Date.now()-published.getTime())<=7*86400000&&(Date.now()-published.getTime())>=0){const badge=document.createElement('span');badge.className='job-new-badge';badge.textContent='NEW';actions.append(badge);}
-          const detailButton=document.createElement('button');detailButton.type='button';detailButton.className='detail-open';detailButton.textContent='▣ Notification';detailButton.addEventListener('click',()=>openJobDetails(job,detailButton));actions.append(detailButton);
-          if(typeof job.official_url==='string'&&/^https:\/\/[^\s]+$/i.test(job.official_url)){
-            const link=document.createElement('a');link.href=job.official_url;link.target='_blank';link.rel='noopener noreferrer';link.className='job-official-link';link.textContent='Apply Now ↗';actions.append(link);
-          }
-          row.append(brand,main,actions);group.append(row);
-        }
-        stateSection.append(group);
+      const stateHeading=document.createElement('h3');stateHeading.className='job-state-heading';
+      const stateTitle=document.createElement('span');stateTitle.textContent=stateName;
+      const stateCount=document.createElement('span');stateCount.className='job-state-count';stateCount.textContent=stateJobs.length+' '+(stateJobs.length===1?'update':'updates');
+      stateHeading.append(stateTitle,stateCount);stateSection.append(stateHeading);
+      const cards=document.createElement('div');cards.className='premium-job-grid';
+      for(const job of stateJobs){
+        const card=document.createElement('article');card.className='premium-job-card';
+        const top=document.createElement('div');top.className='premium-job-top';
+        const type=document.createElement('span');type.className='premium-job-type';type.textContent=typeLabels[job.type]||typeLabels[job.category]||'Government Update';top.append(type);
+        const published=job.published_date?new Date(String(job.published_date).slice(0,10)+'T00:00:00'):null;
+        if(published&&!Number.isNaN(published.getTime())&&(Date.now()-published.getTime())<=7*86400000&&(Date.now()-published.getTime())>=0){const fresh=document.createElement('span');fresh.className='premium-job-new';fresh.textContent='NEW';top.append(fresh);}
+        const title=document.createElement('h3');title.className='premium-job-title';title.textContent=job.title||'Government job notification';
+        const org=document.createElement('p');org.className='premium-job-org';org.textContent=job.organization||'Official recruitment authority';
+        const facts=document.createElement('div');facts.className='premium-job-facts';
+        const fact=(label,value,cls='')=>{const box=document.createElement('div');box.className='premium-job-fact '+cls;const small=document.createElement('span');small.textContent=label;const strong=document.createElement('strong');strong.textContent=value;box.append(small,strong);return box;};
+        facts.append(fact('TOTAL VACANCIES',job.vacancies||'See notification'),fact('LAST DATE',dateLabel(job.last_date),'deadline'));
+        const qualification=document.createElement('div');qualification.className='premium-job-qualification';
+        const qlabel=document.createElement('span');qlabel.textContent='ELIGIBILITY / QUALIFICATION';
+        const qvalue=document.createElement('p');qvalue.textContent=job.qualification||job.educational_qualification||job.education||job.eligibility||'Refer to the official notification for eligibility details.';
+        qualification.append(qlabel,qvalue);
+        const actions=document.createElement('div');actions.className='premium-job-actions';
+        const detailButton=document.createElement('button');detailButton.type='button';detailButton.className='detail-open';detailButton.textContent='View Full Details';detailButton.addEventListener('click',()=>openJobDetails(job,detailButton));actions.append(detailButton);
+        if(typeof job.official_url==='string'&&/^https:\/\/[^\s]+$/i.test(job.official_url)){const link=document.createElement('a');link.href=job.official_url;link.target='_blank';link.rel='noopener noreferrer';link.className='job-official-link';link.textContent='Official Notification ↗';actions.append(link);}
+        if(typeof job.application_url==='string'&&/^https:\/\/[^\s]+$/i.test(job.application_url)){const link=document.createElement('a');link.href=job.application_url;link.target='_blank';link.rel='noopener noreferrer';link.className='premium-apply-link';link.textContent='Apply Online ↗';actions.append(link);}
+        card.append(top,title,org,facts,qualification,actions);cards.append(card);
       }
-      publicGrid.append(stateSection);
+      stateSection.append(cards);publicGrid.append(stateSection);
     }
   }
   // Homepage portal lists use the same approved jobs; never publish draft candidates.
