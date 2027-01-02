@@ -23,11 +23,35 @@ button:disabled{opacity:.55;cursor:wait}.status{margin-top:16px;padding:12px;bor
 </main>
 <script>
 const PROJECT="https://ofhtblsmtjiipjocwaps.supabase.co";
-const params=new URLSearchParams(location.search);\nconst orderId=params.get("order_id");\nconst subscriptionId=params.get("subscription_id");
+const params=new URLSearchParams(location.search);
+const orderId=params.get("order_id");
+const subscriptionId=params.get("subscription_id");
 const $=id=>document.getElementById(id);
 let session=null,cashfree=null;
 function message(t){$("status").textContent=t}
+async function loadSubscription(){
+ if(!subscriptionId){message("Invalid AutoPay link. Please request a new link on WhatsApp.");return}
+ $("order").textContent=subscriptionId;
+ try{
+  const r=await fetch(PROJECT+"/functions/v1/cashfree-subscription-session?subscription_id="+encodeURIComponent(subscriptionId));
+  const d=await r.json();
+  if(!r.ok){message("Mandate status: "+(d.status||d.error||"unavailable")+". Please request a fresh AutoPay link if needed.");return}
+  $("plan").textContent=(d.plan||"").toUpperCase()+" · UPI AUTOPAY";
+  $("amount").textContent="₹"+Number(d.amount).toFixed(2)+" / month";
+  if(d.status==="ACTIVE"){
+   $("pay").style.display="none";
+   message("UPI AutoPay mandate approved. Your plan activates after the first recurring payment is confirmed.");
+   return;
+  }
+  if(!d.subscription_session_id){message("Mandate status: "+(d.status||"pending")+". Please reopen the link or contact support.");return}
+  session=d.subscription_session_id;
+  cashfree=Cashfree({mode:d.environment==="production"?"production":"sandbox"});
+  $("pay").disabled=false;
+  message("Review the monthly amount and approve the UPI AutoPay mandate in your UPI app.");
+ }catch(e){message("Unable to load this mandate. Check your internet and reopen the link.")}
+}
 async function load(){
+ if(subscriptionId){await loadSubscription();return}
  if(!orderId){message("Invalid payment link. Please request a new link on WhatsApp.");return}
  $("order").textContent=orderId;
  try{
