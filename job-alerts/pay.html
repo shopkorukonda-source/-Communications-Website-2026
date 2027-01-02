@@ -23,7 +23,7 @@ button:disabled{opacity:.55;cursor:wait}.status{margin-top:16px;padding:12px;bor
 </main>
 <script>
 const PROJECT="https://ofhtblsmtjiipjocwaps.supabase.co";
-const orderId=new URLSearchParams(location.search).get("order_id");
+const params=new URLSearchParams(location.search);\nconst orderId=params.get("order_id");\nconst subscriptionId=params.get("subscription_id");
 const $=id=>document.getElementById(id);
 let session=null,cashfree=null;
 function message(t){$("status").textContent=t}
@@ -46,7 +46,7 @@ async function load(){
 $("pay").addEventListener("click",async()=>{
  if(!session||!cashfree)return;
  $("pay").disabled=true;$("pay").textContent="Opening Cashfree…";
- try{await cashfree.checkout({paymentSessionId:session,redirectTarget:"_self"});}
+ try{if(subscriptionId){await cashfree.checkout({subsSessionId:session,redirectTarget:"_self"});}else{await cashfree.checkout({paymentSessionId:session,redirectTarget:"_self"});}}
  catch(e){message("Checkout did not open. Please retry or request a new link.");$("pay").disabled=false;$("pay").textContent="Retry secure payment";}
 });
 load();
